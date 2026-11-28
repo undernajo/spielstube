@@ -140,7 +140,6 @@
           <div class="wer-ans"><button type="button" class="wer-a a-ja" data-werjudge="1">✓ Richtig</button><button type="button" class="wer-a a-nein" data-werjudge="0">✗ Falsch</button></div>` : ""}`)
         : myTurn ? `<div class="wer-me">🎯 Du tippst auf „${esc(st.guess.text)}“</div><p class="muted small">⚖️ Das Spiel hat den Namen nicht sicher erkannt – die anderen prüfen, ob es stimmt …</p>`
         : `<div class="wer-ask"><b>${esc(nameOf(st.turn))}</b> tippt auf <b>„${esc(st.guess.text)}“</b></div>
-          <div class="fq-cmp"><div class="sec"><span>🎯 Gesucht</span><b>${p ? esc(p.n) : "…"}</b></div><div class="none"><span>💬 Getippt</span><b>${esc(st.guess.text)}</b></div></div>
           ${seated ? `<p class="muted small">Das Spiel hat den Namen nicht sicher erkannt. Ist es dieselbe Person?</p>
           <div class="wer-ans"><button type="button" class="wer-a a-ja" data-werjudge="1">✓ Richtig</button><button type="button" class="wer-a a-nein" data-werjudge="0">✗ Falsch</button></div>` : ""}`;
     } else {
