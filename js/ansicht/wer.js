@@ -132,10 +132,8 @@
         + ((myTurn || G.isHost) && Object.keys(st.q.answers).length && st.need.some((id) => !st.q.answers[id]) ? `<div class="wer-row"><button type="button" id="wer-resolve" class="btn ghost sm">Nicht warten – jetzt auswerten</button></div>` : "")
         + (seated && !st.solved[me] ? notes(me, "Dein Notizzettel") : "");
     } else if (st.step === "judge") {
-      const p = person(st.turn);
       body = st.guess.loud ? (myTurn ? `<div class="wer-me">🗣️ Sag laut, wer du bist!</div><p class="muted small">⚖️ Die anderen tippen an, ob du richtig liegst …</p>`
         : `<div class="wer-ask">🗣️ <b>${esc(nameOf(st.turn))}</b> rät jetzt laut.</div>
-          <div class="fq-cmp"><div class="sec"><span>🎯 Gesucht</span><b>${p ? esc(p.n) : "…"}</b></div></div>
           ${seated ? `<p class="muted small">Hat ${esc(nameOf(st.turn))} die Person richtig genannt?</p>
           <div class="wer-ans"><button type="button" class="wer-a a-ja" data-werjudge="1">✓ Richtig</button><button type="button" class="wer-a a-nein" data-werjudge="0">✗ Falsch</button></div>` : ""}`)
         : myTurn ? `<div class="wer-me">🎯 Du tippst auf „${esc(st.guess.text)}“</div><p class="muted small">⚖️ Das Spiel hat den Namen nicht sicher erkannt – die anderen prüfen, ob es stimmt …</p>`
