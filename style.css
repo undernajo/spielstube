@@ -3606,6 +3606,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .fq-bubble2 .q { font: 700 clamp(1.3rem, 2.8vw, 1.8rem)/1.25 Fredoka, sans-serif; overflow-wrap: anywhere; }
 .fq-card .fq-form { display: grid; gap: 8px; }
 .fq-card .fq-form textarea { width: 100%; min-height: 96px; resize: vertical; font-size: 1.15rem; padding: 14px 16px; border-radius: 14px; box-sizing: border-box; }
+.fq-card .fq-form input#fq-own { font-size: 1.1rem; padding: 12px 16px; border-radius: 14px; box-sizing: border-box; }
 .fq-card .fq-row { display: flex; gap: 10px; justify-content: flex-end; } .fq-card .fq-row .btn { padding: 12px 20px; }
 .fq-card .fq-hint { margin: 0; }
 .fq-wait2 { display: flex; align-items: center; gap: 14px; padding: 22px; border-radius: 18px; background: rgba(255, 255, 255, .04); border: 1.5px dashed rgba(255, 255, 255, .16); font-size: 1.1rem; }

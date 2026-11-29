@@ -328,11 +328,11 @@
 
     // ---------------- Antwort sucht Frage ----------------
     frage: { T: 10.5, still: 6.4, build(st, A, T) {
-      st.innerHTML = `<div class="dm-fsecret"><span>🔒 Nur Anna sieht</span><div>Kategorie <b>Religion</b> · Antwort <b class="big">3</b></div></div>
+      st.innerHTML = `<div class="dm-fsecret"><span>🔒 Nur Anna sieht</span><div>Kategorie <b>Tiere</b> · Antwort <b class="big">8</b></div></div>
         <div class="dm-flab" style="top:58px;color:${C.anna}">Anna erfindet eine Frage dazu:</div>
-        <div class="dm-fin" style="top:74px"><span class="t" id="fq">Wie viele Weise kamen zur Krippe?</span><span class="caret"></span></div>
+        <div class="dm-fin" style="top:74px"><span class="t" id="fq">Wie viele Beine hat eine Spinne?</span><span class="caret"></span></div>
         <div class="dm-flab" id="fl2" style="top:112px;color:${C.berta}">Berta antwortet:</div>
-        <div class="dm-fin" id="fa" style="top:128px"><span class="t" id="ft">3</span><span class="caret"></span></div>
+        <div class="dm-fin" id="fa" style="top:128px"><span class="t" id="ft">8</span><span class="caret"></span></div>
         <div class="dm-note" id="fr" style="top:166px;color:#5fe39a;font-size:13px">✓ Richtig – Punkt für Berta!</div>
         <div class="dm-note" id="fx" style="top:184px;color:#fff;font-weight:600;font-size:10.5px">Falsch geantwortet? Dann bekommt Anna den Punkt.</div>
         <div class="dm-chips" style="top:206px"><div class="dm-chip" style="--pc:${C.anna}"><i></i>Anna ${vals(0)}</div><div class="dm-chip" id="cB" style="--pc:${C.berta}"><i></i>Berta ${vals(0, 1)}</div></div>`;

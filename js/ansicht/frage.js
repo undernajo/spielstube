@@ -62,15 +62,17 @@
     let body = "";
     if (st.step === "write") {
       const choose = iAsk && priv && priv.options;
-      if (choose) body = `<div class="fq-lbl">Wähle eine Antwort <small>– zu der dir die gemeinste Frage einfällt · 🤫 nur du siehst sie</small></div>
-        <div class="fq-choices">${priv.options.map((o, i) => `<button type="button" class="fq-choice ${pickSel === i ? "on" : ""}" data-fqpick="${i}"><b>${esc(o.answer)}</b></button>`).join("")}</div>`;
-      else if (iAsk) body = priv ? secret(priv.answer) : `<div class="fq-secret"><span>Gesuchte Antwort</span><b>…</b></div>`;
+      const catNow = choose ? (pickSel != null ? priv.options[pickSel].cat : null) : st.cat;
+      if (choose) body = `<div class="fq-lbl">Wähle eine Kategorie <small>– in der dir eine knifflige Frage einfällt</small></div>
+        <div class="fq-choices">${priv.options.map((o, i) => `<button type="button" class="fq-choice ${pickSel === i ? "on" : ""}" data-fqpick="${i}"><b>${esc(o.cat)}</b></button>`).join("")}</div>`;
       if (iAsk) body += `
         <form class="fq-form" autocomplete="off"><label for="fq-q" class="fq-lbl">Deine Frage</label>
-          <textarea id="fq-q" rows="3" maxlength="300" placeholder="${choose ? (pickSel != null ? `Eine Frage, deren Antwort „${esc(priv.options[pickSel].answer)}“ ist …` : "Wähle oben zuerst eine Antwort …") : `Eine Frage, deren Antwort „${priv ? esc(priv.answer) : "…"}“ ist …`}"></textarea>
+          <textarea id="fq-q" rows="3" maxlength="300" placeholder="${catNow ? `Eine Frage zur Kategorie „${esc(catNow)}“ …` : "Wähle oben zuerst eine Kategorie …"}"></textarea>
+          <label for="fq-own" class="fq-lbl">Richtige Antwort <small>– 🤫 sieht der andere erst bei der Auflösung</small></label>
+          <input id="fq-own" maxlength="80" placeholder="Die Antwort auf deine Frage …">
           <div class="fq-row"><button type="button" id="fq-pass" class="btn ghost">Passen</button><button class="btn primary">Frage stellen</button></div></form>
-        <p class="muted small fq-hint">Die Frage soll in die Kategorie passen und eindeutig sein.<span class="fq-keys"> Enter schickt ab, Umschalt+Enter macht eine neue Zeile.</span></p>`;
-      else body = `${waiting(st.asker, st.choices > 1 ? `wählt eine von ${st.choices} Antworten und denkt sich eine Frage aus` : "denkt sich eine Frage aus", "✍️")}`;
+        <p class="muted small fq-hint">Frag etwas, das du selbst sicher weißt, der andere aber vielleicht nicht – eindeutig muss es sein.</p>`;
+      else body = `${waiting(st.asker, st.choices > 1 ? `wählt eine von ${st.choices} Kategorien und denkt sich eine Frage aus` : "denkt sich eine Frage aus", "✍️")}`;
     } else if (st.step === "answer") {
       body = bubble + (iGuess
         ? `<form class="du-form fq-aform quiz-form" autocomplete="off"><input id="fq-a" maxlength="80" placeholder="Deine Antwort …" enterkeyhint="send"><button class="btn primary">Antworten</button></form>`
@@ -148,24 +150,28 @@
       const i = Number(b.dataset.fqpick); fqPick = { code: v.code, round: st.round, i };
       app.querySelectorAll("[data-fqpick]").forEach((x) => x.classList.toggle("on", x === b));
       const ta = app.querySelector("#fq-q"), o = priv && priv.options && priv.options[i];
-      if (ta && o) { ta.placeholder = `Eine Frage, deren Antwort „${o.answer}“ ist …`; ta.focus(); }
+      if (ta && o) { ta.placeholder = `Eine Frage zur Kategorie „${o.cat}“ …`; ta.focus(); }
     });
     const qf = app.querySelector(".fq-form");
     if (qf) {
-      const ta = qf.querySelector("#fq-q");
+      const ta = qf.querySelector("#fq-q"), own = qf.querySelector("#fq-own");
       // Entwurf bleibt nur innerhalb derselben Runde erhalten (z. B. beim Neuzeichnen), danach ist das Feld leer
       const dKey = "s10-fq-draft", dId = [v.code, st.round, st.asker].join(":");
-      try { const d = JSON.parse(sessionStorage.getItem(dKey) || "null"); if (d && d.id === dId) ta.value = d.text; else sessionStorage.removeItem(dKey); } catch (e) {}
-      ta.oninput = () => { try { sessionStorage.setItem(dKey, JSON.stringify({ id: dId, text: ta.value })); } catch (e) {} };
+      try { const d = JSON.parse(sessionStorage.getItem(dKey) || "null"); if (d && d.id === dId) { ta.value = d.text; own.value = d.own || ""; } else sessionStorage.removeItem(dKey); } catch (e) {}
+      ta.oninput = () => { try { sessionStorage.setItem(dKey, JSON.stringify({ id: dId, text: ta.value, own: own.value })); } catch (e) {} };
+      own.oninput = ta.oninput;
       ta.focus();
-      ta.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); qf.requestSubmit(); } };
+      // Enter in der Frage springt zur Antwort, solange die noch fehlt
+      ta.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!own.value.trim()) own.focus(); else qf.requestSubmit(); } };
       qf.onsubmit = (e) => {
-        e.preventDefault(); const t = ta.value.trim(); if (!t) return;
+        e.preventDefault(); const t = ta.value.trim(); if (!t) return ta.focus();
+        const ans = own.value.trim();
+        if (!ans) return own.focus();
         const k = "q" + st.round; if (fqSent === k) return; fqSent = k;
         try { sessionStorage.removeItem("s10-fq-draft"); } catch (e) {}
         const pk = fqPick && fqPick.round === st.round && fqPick.code === v.code ? fqPick.i : null; // aktuelle Wahl, nicht die vom Zeichnen
         if (priv && priv.options && pk == null) { const ch = app.querySelector(".fq-choices"); if (ch) { ch.classList.remove("shake"); void ch.offsetWidth; ch.classList.add("shake"); } fqSent = null; return; }
-        send({ type: "fqQuestion", round: st.round, text: t, pick: pk });
+        send({ type: "fqQuestion", round: st.round, text: t, pick: pk, answer: ans });
       };
     }
     const af = app.querySelector(".du-form");

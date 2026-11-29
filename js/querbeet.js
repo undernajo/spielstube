@@ -21,7 +21,7 @@
     oben: { kind: "karte", name: "Von oben", short: "3 Satellitenbilder", rule: "Erkennt den Ort von oben und tippt ihn auf der Karte an – wer früh tippt, bekommt mehr." },
     slf: { kind: "wort", name: "Stadt, Land, Fluss", short: "2 Buchstaben", rule: "Ein Buchstabe, sechs Kategorien. Wer fertig ist, ruft Stopp – dann bleiben noch 10 Sekunden." },
     duell: { kind: "wort", two: true, name: "Listen-Duell", short: "bis 3 Punkte", rule: "Abwechselnd Antworten aus der Liste nennen – wer patzt, verliert die Runde." },
-    frage: { kind: "wort", two: true, name: "Antwort sucht Frage", short: "bis 3 Punkte", rule: "Zur vorgegebenen Antwort eine Frage erfinden – der andere muss sie beantworten." },
+    frage: { kind: "wort", two: true, name: "Antwort sucht Frage", short: "bis 3 Punkte", rule: "Zur vorgegebenen Kategorie eine knifflige Frage samt Antwort erfinden – der andere muss sie beantworten." },
     schaetzen: { kind: "wissen", name: "Schätzen", short: "5 Schätzfragen", rule: "Eine Zahl schätzen – wer am nächsten dran ist, gewinnt die Runde." },
     hinweis: { kind: "wissen", name: "Hinweis für Hinweis", short: "4 Begriffe", rule: "Alle 10 Sekunden kommt ein leichterer Hinweis. Wer früh richtig rät, bekommt mehr – aber nur ein Versuch!" },
     siebzehn: { kind: "karten", name: "Siebzehn und Vier", short: "bis 3 Siege", rule: "Weitere Karte ziehen oder aufhören – wer am nächsten an 21 liegt, gewinnt die Runde. Wer zuerst 3 Runden gewinnt, gewinnt die Etappe – spätestens nach 8 Runden ist Schluss." },
@@ -47,7 +47,7 @@
     oben: { steps: ["Ein Ort *von oben* – das Bild zoomt langsam heraus.", "*Tippe auf der Karte*, wo das ist.", "*Je näher und je früher*, desto mehr Punkte."], win: "Die meisten Punkte nach allen Bildern." },
     slf: { steps: ["Ein *Buchstabe*, sechs Kategorien.", "Zu jeder Kategorie *ein Wort* mit diesem Anfangsbuchstaben.", "Wer fertig ist, ruft *Stopp* – dann bleiben noch 10 Sekunden."], win: "Die meisten Punkte (Antworten, die *sonst keiner hat*, zählen mehr)." },
     duell: { steps: ["Ein Thema mit fester Liste, z. B. „die 10 größten Städte …“.", "*Abwechselnd* je eine Antwort nennen.", "*Falsch, doppelt oder zu spät* = Runde verloren. Sind alle gefunden, zählt die Runde nicht."], win: "Wer die meisten Runden gewinnt." },
-    frage: { steps: ["Einer bekommt eine *Antwort* und eine Kategorie.", "Er *erfindet eine Frage* dazu – der andere muss sie beantworten.", "*Richtig beantwortet* = Punkt für den Antwortenden, sonst für den Fragesteller."], win: "Wer die meisten Runden gewinnt." },
+    frage: { steps: ["Einer bekommt eine *Kategorie*, z. B. Sport.", "Er *erfindet eine knifflige Frage* samt Antwort – eine, die er selbst weiß. Der andere muss sie beantworten.", "*Richtig beantwortet* = Punkt für den Antwortenden, sonst für den Fragesteller."], win: "Wer die meisten Runden gewinnt." },
     siebzehn: { steps: ["Jeder bekommt *zwei Karten* (Unter 2, Ober 3, König 4, Ass 11).", "*Weitere Karte* ziehen oder *genug* – alle gleichzeitig.", "*Am nächsten an 21* gewinnt die Runde. Über 21 = raus, Gleichstand vorne zählt für keinen."], win: "Wer zuerst *3 Runden* gewinnt – nach spätestens *8 Runden* zählen die meisten Rundensiege." },
     bus: { steps: ["An jeder Station *tippen alle*: Figur oder Zahl? Höher oder tiefer? Zwischen oder außerhalb? Farbe? Wert?", "Richtig = Punkte in deinen *Topf* – die Stationen werden immer wertvoller.", "Ab Station 2 kannst du *aussteigen* und den Topf sichern. Falsch = Topf weg."], win: "Die meisten Punkte nach der Fahrt." },
     stich: { steps: ["Runde 1 mit *1 Karte*, jede Runde *eine mehr*. Alle sagen *geheim* an, wie viele Stiche sie holen.", "*Farbe bedienen* – die höchste Karte holt den Stich, *Trumpf sticht*.", "*Genau getroffen* = Punkte, daneben = Abzug."], win: "Die meisten Punkte nach allen Runden." },
@@ -207,7 +207,7 @@
       case "wer": return { theme: st ? "suedtirol" : "mix", level: pro ? "alle" : "leicht", hint: "bereich", end: "erster" };
       case "auktion": return { per: 5, reveal: "ende", hammer: "aus" }; // 5 Produkte, Kassensturz am Ende, ohne Zeitdruck
       case "duell": return { target: 3, timer: "0" }; // ohne Zeitlimit
-      case "frage": return { target: 3, write: "0", answer: "0", choices: level === "leicht" ? "3" : "1" }; // leicht: 3 Antworten zur Auswahl, sonst eine vorgegeben
+      case "frage": return { target: 3, write: "0", answer: "0", choices: level === "leicht" ? "3" : "1" }; // leicht: 3 Kategorien zur Auswahl, sonst eine vorgegeben
     }
     return {};
   }

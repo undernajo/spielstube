@@ -1,17 +1,15 @@
 // „Antwort sucht Frage“ – Spiellogik (läuft beim Gastgeber, testbar in Node). Zustand in s.frage.
-// Zwei Spieler. Der Fragensteller bekommt eine Kategorie und eine Antwort (z. B. Religion → 3) und denkt sich
-// eine passende Frage aus. Der andere beantwortet sie: richtig = Punkt für ihn, sonst Punkt für den Fragensteller.
-// Die gesuchte Antwort sieht bis zur Auflösung nur der Fragensteller (privat, wie Handkarten).
-// Wahlweise bekommt der Fragensteller zu der einen Kategorie drei Antworten und sucht sich eine aus.
+// Zwei Spieler. Der Fragensteller bekommt eine Kategorie (wahlweise drei zur Auswahl) und denkt sich eine Frage samt
+// Antwort aus – eine, die er selbst weiß, der andere aber vielleicht nicht. Der andere beantwortet sie:
+// richtig = Punkt für ihn, sonst Punkt für den Fragensteller. Die Antwort sieht bis zur Auflösung nur der Fragensteller.
 (function (root) {
   const TARGETS = [3, 5, 7];
-  const CHOICES = { "3": { name: "3 Antworten zur Auswahl", n: 3 }, "1": { name: "1 Antwort (vorgegeben)", n: 1 } };
+  const CHOICES = { "3": { name: "3 zur Auswahl", n: 3 }, "1": { name: "1 vorgegeben", n: 1 } };
   const WRITE = { "60": { name: "1 Minute", ms: 60000 }, "120": { name: "2 Minuten", ms: 120000 }, "180": { name: "3 Minuten", ms: 180000 }, "300": { name: "5 Minuten", ms: 300000 }, "0": { name: "ohne Zeitlimit", ms: 0 } };
   const ANSWER = { "15": { name: "15 Sekunden", ms: 15000 }, "30": { name: "30 Sekunden", ms: 30000 }, "45": { name: "45 Sekunden", ms: 45000 }, "60": { name: "1 Minute", ms: 60000 }, "0": { name: "ohne Zeitlimit", ms: 0 } };
-  const data = () => root.SCHLAU10_FRAGE || [];
+  const themes = () => root.SCHLAU10_FRAGE || [];
   const L = () => root.S10Logic;
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const keyOf = (ci, ai) => data()[ci].cat + "|" + data()[ci].answers[ai][0];
 
   // Zahlen auch als Wort: „3“ = „drei“
   const ONES = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn",
@@ -26,18 +24,21 @@
   }
   const norm = (x) => String(x).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
     .normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "");
-  function variants(a) {
-    const v = [a[0], ...(a[1] || [])];
-    if (/^\d+$/.test(a[0])) v.push(...numWords(Number(a[0])));
-    return v;
-  }
-  function correct(a, text) {
+  // „sieben“ → 7, „7“ → 7, sonst null
+  function wordNum(text) {
     const g = norm(text);
-    if (!g) return false;
-    const vs = variants(a);
-    if (vs.some((v) => norm(v) === g)) return true;
-    if (/^\d+$/.test(a[0])) { const m = String(text).match(/\d+/g); return !!m && m.length === 1 && m[0] === a[0]; } // „3 Könige“ zählt bei 3
-    return L().textMatches(a[0], text, vs.slice(1), false);
+    if (/^\d+$/.test(g)) return Number(g);
+    for (let n = 0; n <= 100; n++) if (numWords(n).some((w) => norm(w) === g)) return n;
+    return numWords(1000).some((w) => norm(w) === g) ? 1000 : null;
+  }
+  // Antwort des Antwortenden mit der des Fragestellers vergleichen; Zahlen auch als Wort, „3 Könige“ zählt bei 3
+  function correct(answer, text) {
+    const g = norm(text);
+    if (!g || !norm(answer)) return false;
+    if (norm(answer) === g) return true;
+    const na = wordNum(answer);
+    if (na != null) { if (wordNum(text) === na) return true; const m = String(text).match(/\d+/g); return !!m && m.length === 1 && Number(m[0]) === na; }
+    return L().textMatches(answer, text, [], false);
   }
 
   function start(s, opts, now) {
@@ -48,41 +49,33 @@
     const write = WRITE[String(opts.write)] ? String(opts.write) : "0";
     const answer = ANSWER[String(opts.answer)] ? String(opts.answer) : "0";
     const choices = CHOICES[String(opts.choices)] ? String(opts.choices) : "3";
-    const avoid = new Set(opts.avoid || []);
-    const all = []; data().forEach((c, ci) => c.answers.forEach((_, ai) => all.push([ci, ai])));
-    const fresh = shuffle(all.filter(([ci, ai]) => !avoid.has(keyOf(ci, ai)))), old = shuffle(all.filter(([ci, ai]) => avoid.has(keyOf(ci, ai))));
+    const order = shuffle(themes().map((_, i) => i));
     s.game = "frage"; s.phase = "frage";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
-    s.frage = { opts: { target, write, answer, choices }, seats, score: { [seats[0]]: 0, [seats[1]]: 0 }, order: [...fresh, ...old], li: -1, cur: null, options: [], avoid: [...avoid], round: 0,
+    s.frage = { opts: { target, write, answer, choices }, seats, score: { [seats[0]]: 0, [seats[1]]: 0 }, order, own: "", li: -1, cur: null, options: [], round: 0,
       asker: seats[Math.random() < 0.5 ? 0 : 1], history: [] };
     s.players.forEach((p) => { p.waiting = false; p.status = "active"; });
     nextRound(s, now);
     return true;
   }
   const other = (st, id) => st.seats.find((x) => x !== id);
-  const cur = (st) => { const [ci, ai] = st.cur || st.order[st.li]; return { cat: data()[ci].cat, a: data()[ci].answers[ai] }; };
+  // st.cur ist die Nummer der Kategorie, die Antwort (st.own) tippt der Fragensteller selbst
+  const cat = (st) => themes()[st.cur != null ? st.cur : st.order[st.li]];
 
   function nextRound(s, now) {
     const st = s.frage;
     st.round++;
     if (st.round > 1) st.asker = other(st, st.asker); // abwechselnd fragen
     pick(st);
-    st.question = ""; st.guess = ""; st.result = null; st.step = "write"; st.appeal = false;
+    st.own = ""; st.question = ""; st.guess = ""; st.result = null; st.step = "write"; st.appeal = false;
     setDeadline(st, now, "write");
   }
-  // nächste Aufgabe aus dem Stapel; bei Auswahl kommen zwei weitere Antworten derselben Kategorie dazu
-  // (bevorzugt noch nicht gespielte). Vorgewählt ist die erste.
+  // nächste Kategorie aus dem gemischten Stapel; bei Auswahl kommen die folgenden dazu. Vorgewählt ist die erste.
   function pick(st) {
     st.li = (st.li + 1) % st.order.length;
-    const [ci, ai] = st.order[st.li];
-    st.cur = [ci, ai]; st.options = [[ci, ai]];
-    const n = CHOICES[st.opts.choices || "1"].n;
-    if (n > 1) {
-      const played = new Set([...(st.avoid || []), ...st.history.map((h) => h.key)]);
-      const others = shuffle(data()[ci].answers.map((_, k) => k).filter((k) => k !== ai));
-      others.sort((x, y) => played.has(keyOf(ci, x)) - played.has(keyOf(ci, y))); // ungespielte zuerst
-      others.slice(0, n - 1).forEach((k) => st.options.push([ci, k]));
-    }
+    const n = Math.min(CHOICES[st.opts.choices || "1"].n, st.order.length);
+    st.cur = st.order[st.li]; st.options = [st.cur];
+    for (let k = 1; st.options.length < n; k++) st.options.push(st.order[(st.li + k) % st.order.length]);
   }
   const multi = (st) => st.options && st.options.length > 1;
   function setDeadline(st, now, kind) {
@@ -94,7 +87,7 @@
     st.score[winner]++;
     st.result = { winner, why };
     st.complaint = null; // Beschwerde über eine unpassende Frage: { state: "open" | "accepted" | "rejected" }
-    st.history.push({ key: keyOf(...st.cur), winner });
+    st.history.push({ cat: cat(st), winner });
     st.deadline = 0;
     st.step = st.score[winner] >= st.opts.target ? "final" : "reveal";
   }
@@ -116,6 +109,9 @@
         if (st.step !== "write" || pid !== st.asker || a.round !== st.round) return false;
         const q = String(a.text || "").trim().slice(0, 300);
         if (!q) return false;
+        const own = String(a.answer || "").trim().slice(0, 80);
+        if (!own) return false;
+        st.own = own;
         if (multi(st) && a.pick != null) { const i = Number(a.pick); if (!Number.isInteger(i) || i < 0 || i >= st.options.length) return false; st.cur = st.options[i]; }
         st.question = q; st.step = "answer"; setDeadline(st, now, "answer");
         return true;
@@ -128,7 +124,7 @@
         const g = String(a.text || "").trim().slice(0, 80);
         if (!g) return false;
         st.guess = g;
-        if (correct(cur(st).a, g)) finish(s, guesser, "right");
+        if (correct(st.own, g)) finish(s, guesser, "right");
         else { st.step = "check"; st.deadline = 0; st.appeal = false; } // nicht erkannt – der Antwortende sieht die Lösung: „Weiter“ oder Einspruch
         return true;
       }
@@ -163,31 +159,29 @@
     return false;
   }
 
-  // Die gesuchte Antwort bekommt während der Runde nur der Fragensteller
+  // Die Antwort (und die Auswahl der Kategorien) bekommt während der Runde nur der Fragensteller
   function privateState(s, id) {
     const st = s.frage;
     if (!st || id !== st.asker || st.step === "reveal" || st.step === "final") return null;
-    const out = { roundNo: st.round, li: st.li, answer: cur(st).a[0] };
-    // Auswahl: alle drei Antworten mit Kategorie, solange die Frage noch nicht gestellt ist
-    if (st.step === "write" && multi(st)) out.options = st.options.map(([ci, ai]) => ({ answer: data()[ci].answers[ai][0] }));
+    const out = { roundNo: st.round, li: st.li, answer: st.own };
+    if (st.step === "write" && multi(st)) out.options = st.options.map((o) => ({ cat: themes()[o] }));
     return out;
   }
 
   function publicState(s, now) {
     const st = s.frage;
     if (!st) return null;
-    const c = cur(st), open = st.step === "reveal" || st.step === "final";
+    const open = st.step === "reveal" || st.step === "final";
     return {
       step: st.step, round: st.round, seats: st.seats.slice(), score: { ...st.score }, target: st.opts.target, asker: st.asker, guesser: other(st, st.asker),
-      cat: c.cat, choices: st.options ? st.options.length : 1, question: st.step === "write" ? "" : st.question, guess: st.step === "judge" || st.step === "check" || open ? st.guess : "", li: st.li, appeal: !!st.appeal,
+      cat: st.step === "write" && multi(st) ? "" : cat(st), choices: st.options ? st.options.length : 1, question: st.step === "write" ? "" : st.question, guess: st.step === "judge" || st.step === "check" || open ? st.guess : "", li: st.li, appeal: !!st.appeal,
       deadlineIn: st.deadline ? Math.max(0, st.deadline - now) : 0,
       timerMs: (st.step === "write" ? WRITE[st.opts.write] : ANSWER[st.opts.answer]).ms,
       writeName: WRITE[st.opts.write].name, answerName: ANSWER[st.opts.answer].name,
-      answer: open || st.step === "check" || st.step === "judge" ? c.a[0] : null, result: st.result ? { ...st.result } : null, history: st.history.slice(),
+      answer: open || st.step === "check" || st.step === "judge" ? st.own : null, result: st.result ? { ...st.result } : null, history: st.history.slice(),
       complaint: st.complaint ? { ...st.complaint } : null,
     };
   }
 
-  const curKey = (st) => keyOf(...(st.cur || st.order[st.li]));
-  root.S10Frage = { curKey, start, apply, tick, publicState, privateState, correct, numWords, keyOf, TARGETS, WRITE, ANSWER, CHOICES };
+  root.S10Frage = { start, apply, tick, publicState, privateState, correct, numWords, TARGETS, WRITE, ANSWER, CHOICES };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -133,6 +133,8 @@ const DEEP = {
     // bei „3 Antworten zur Auswahl“ (Standard) zuerst eine Antwort wählen
     if (await asker.evaluate(() => { const c = document.querySelector("[data-fqpick]"); if (c) c.click(); return !!c; })) await sleep(800);
     await asker.type("#fq-q", "Was ist das für eine Testfrage?");
+    if (!(await asker.evaluate(() => !!document.querySelector("#fq-own")))) return errs.push("Antwort sucht Frage: kein Feld für die Antwort");
+    await asker.type("#fq-own", "Testantwort");
     await asker.evaluate(() => document.querySelector(".fq-form").requestSubmit());
     if (!(await until(guesser, "#fq-a"))) return errs.push("Antwort sucht Frage: Antwortfeld erscheint nicht");
     await guesser.type("#fq-a", "etwas ganz anderes");

@@ -9,7 +9,7 @@
   // Speicher im Browser. Einstellungen und „schon gespielt“-Listen merkt sich der Gastgeber pro Stube (Schlüssel „…@CODE“):
   // - Einstellungen: pro Stube; eine neue Stube übernimmt die zuletzt benutzten (die globale Kopie ist immer die letzte)
   // - gespielte Fragen und die Erklärkarte: nur pro Stube – eine neue Stube beginnt frisch (Erklärung an, alles ungespielt)
-  const ROOM_SEEN = ["s10-seen", "s10-geo-seen", "s10-quiz-seen", "s10-land-seen", "s10-du-seen", "s10-fw-seen", "s10-fq-seen", "s10-wer-seen", "s10-tick-seen", "s10-kurios-seen", "s10-au-seen", "s10-intro"];
+  const ROOM_SEEN = ["s10-seen", "s10-geo-seen", "s10-quiz-seen", "s10-land-seen", "s10-du-seen", "s10-fw-seen", "s10-wer-seen", "s10-tick-seen", "s10-kurios-seen", "s10-au-seen", "s10-intro"];
   const ROOM_OPTS = ["s10-game", "s10-sets", "s10-target", "s10-geo", "s10-kg", "s10-quiz", "s10-qb", "s10-land", "s10-hl", "s10-du", "s10-fw", "s10-fq", "s10-watten", "s10-schnapsen",
     "s10-wl", "s10-alm", "s10-kurios", "s10-auktion", "s10-tick", "s10-wer", "s10-seil-opts", "s10-jagd", "s10-slf"];
   let storeRoom = null; // Code der Stube, die man gerade als Gastgeber führt
@@ -126,9 +126,8 @@
   const WAND = window.S10Wand, WANDDATA = window.SCHLAU10_WAND || [];
   let fwOpts = Object.assign({ cats: [] }, store.get("s10-fw") || {}); // in der Lobby gewählte Kategorien (Rest wird ausgelost)
   const fwAllKeys = () => WANDDATA.flatMap((c) => WAND.PTS.flatMap((pt, r) => c.q[pt].map((_, i) => WAND.keyOf(c.key, r, i))));
-  const FQ = window.S10Frage, FQDATA = window.SCHLAU10_FRAGE || [];
+  const FQ = window.S10Frage;
   let fqOpts = Object.assign({ target: 5, write: "0", answer: "0", choices: "3" }, store.get("s10-fq") || {});
-  const fqAllKeys = () => FQDATA.flatMap((c, ci) => c.answers.map((_, ai) => FQ.keyOf(ci, ai)));
   const WAT = window.S10Watten, WCARDS = window.S10WattenCards;
   let wattenOpts = Object.assign({ target: 15, weli: "schell" }, store.get("s10-watten") || {});
   const SCH = window.S10Schnapsen;
@@ -585,10 +584,10 @@
     if (type.startsWith("fw")) return S.phase === "wand" && WAND.apply(S, pid, action, host, now);
     if (type === "start" && action.game === "frage") {
       if (!host || S.phase !== "lobby") return false;
-      return FQ.start(S, { ...action.opts, avoid: store.get("s10-fq-seen") || [] }, now);
+      return FQ.start(S, action.opts, now);
     }
     if (type === "fqRestart" && S.phase === "frage" && S.frage && S.frage.step === "final")
-      return FQ.start(S, { ...S.frage.opts, avoid: store.get("s10-fq-seen") || [] }, now);
+      return FQ.start(S, S.frage.opts, now);
     if (type.startsWith("fq")) return S.phase === "frage" && FQ.apply(S, pid, action, host, now);
     if (type === "duRestart" && S.phase === "duell" && S.duell && S.duell.step === "final")
       return DU.start(S, { ...S.duell.opts, avoid: store.get("s10-du-seen") || [] }, now);
@@ -677,7 +676,7 @@
       case "slf": SLF.start(S, { ...o, free: true }, now); break;
       case "duell": ok = DU.start(S, { ...o, free: true, avoid: store.get("s10-du-seen") || [] }, now); break;
       case "wand": ok = WAND.start(S, { ...o, avoid: store.get("s10-fw-seen") || [] }, now); break;
-      case "frage": ok = FQ.start(S, { ...o, free: true, avoid: store.get("s10-fq-seen") || [] }, now); break;
+      case "frage": ok = FQ.start(S, { ...o, free: true }, now); break;
       case "schaetzen": case "hinweis": case "umriss": ok = QZ.start(S, { ...o, free: true }, now); break;
       case "siebzehn": case "stich": case "bus": ok = KG.start(S, { ...o, free: true }, now); break;
       case "alm": ok = ALM.start(S, { ...o, free: true }); break;
@@ -841,10 +840,6 @@
     if (view.wand && view.wand.last) { // gespielte Fragen merken – erst wieder, wenn alle durch sind
       const k = view.wand.last.key, seen = store.get("s10-fw-seen") || [];
       if (!seen.includes(k)) { const all = fwAllKeys(), next = seen.concat(k).filter((x) => all.includes(x)); store.set("s10-fw-seen", all.every((x) => next.includes(x)) ? [k] : next); }
-    }
-    if (view.frage) { // gespielte Aufgaben merken – erst wieder, wenn alle durch sind
-      const k = FQ.curKey(S.frage), seen = store.get("s10-fq-seen") || [];
-      if (S.frage.step !== "write" && !seen.includes(k)) { const all = fqAllKeys(), next = seen.concat(k).filter((x) => all.includes(x)); store.set("s10-fq-seen", all.every((x) => next.includes(x)) ? [k] : next); }
     }
     if (view.duell) { // gespielte Themen merken: sie kommen erst wieder, wenn alle einmal dran waren (wie bei Zehnkampf)
       const q = view.duell.list.q, seen = store.get("s10-du-seen") || [];
@@ -1983,7 +1978,6 @@
     quiz: () => { S.quizSeen = {}; store.set("s10-quiz-seen", {}); },
     land: () => { S.landSeen = {}; store.set("s10-land-seen", {}); },
     duell: () => store.set("s10-du-seen", []),
-    frage: () => store.set("s10-fq-seen", []),
     wer: () => store.set("s10-wer-seen", []),
     tick: () => store.set("s10-tick-seen", []),
     kurios: () => store.set("s10-kurios-seen", []),
@@ -2911,7 +2905,7 @@
       return `<p class="muted small">Ab 2 Spielern · ${lb.wer.ask === "tippen" ? "Fragen eintippen" : "laut fragen"} · ${esc((WER.THEMES[lb.wer.theme] || WER.THEMES.mix).name)}${lb.wer.level === "alle" ? "" : " (nur sehr bekannte)"} · ${lb.wer.hint === "bereich" ? "Bereich wird verraten" : "ohne Hinweis"} · ${lb.wer.end === "erster" ? "bis der Erste errät" : "bis alle erraten haben"}</p>`;
     }
     if (view.game === "frage" && lb.frage) {
-      return `<p class="muted small">Zu zweit · bis ${lb.frage.target} Punkte · ${lb.frage.choices === "1" ? "1 Antwort vorgegeben" : "3 Antworten zur Auswahl"} · ${esc((FQ.WRITE[lb.frage.write] || FQ.WRITE["0"]).name)} zum Ausdenken · ${esc((FQ.ANSWER[lb.frage.answer] || FQ.ANSWER["0"]).name)} zum Antworten</p>`;
+      return `<p class="muted small">Zu zweit · bis ${lb.frage.target} Punkte · ${lb.frage.choices === "1" ? "1 Kategorie vorgegeben" : "3 Kategorien zur Auswahl"} · ${esc((FQ.WRITE[lb.frage.write] || FQ.WRITE["0"]).name)} zum Ausdenken · ${esc((FQ.ANSWER[lb.frage.answer] || FQ.ANSWER["0"]).name)} zum Antworten</p>`;
     }
     if (view.game === "wand" && lb.wand) {
       const names = lb.wand.cats.map((k) => { const c = WANDDATA.find((x) => x.key === k); return c ? c.ico + " " + esc(c.name) : ""; }).filter(Boolean);
@@ -3196,26 +3190,23 @@
   function fqSettingsHtml() {
     const n = playing().length;
     const sel = (id, obj, val) => `<select id="${id}">${Object.entries(obj).map(([k, t]) => `<option value="${k}" ${String(val) === k ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>`;
-    const seen = store.get("s10-fq-seen") || [], all = fqAllKeys(), fresh = all.filter((k) => !seen.includes(k)).length;
     return `<label class="field"><span>Spielen bis</span><select id="fq-target">${FQ.TARGETS.map((t) =>
         `<option value="${t}" ${Number(fqOpts.target) === t ? "selected" : ""}>${t} Punkte</option>`).join("")}</select></label>
-      <label class="field"><span>Antworten für den Fragensteller</span>${sel("fq-choices", FQ.CHOICES, fqOpts.choices)}</label>
+      <label class="field"><span>Kategorien für den Fragensteller</span>${sel("fq-choices", FQ.CHOICES, fqOpts.choices)}</label>
       <label class="field"><span>Zeit zum Frage-Ausdenken</span>${sel("fq-write", FQ.WRITE, fqOpts.write)}</label>
       <label class="field"><span>Zeit zum Antworten</span>${sel("fq-answer", FQ.ANSWER, fqOpts.answer)}</label>
-      ${freshHtml(fresh, all.length, "Aufgaben", "frage")}
       <button id="start" class="btn primary big" ${n < 2 ? "disabled" : ""}>Spiel starten</button>
       ${playerNoteHtml(n, true)}`;
   }
   const fqRulesHtml = `
     <details class="rules"><summary>Regeln: Antwort sucht Frage</summary>
       <ul>
-        <li>Einer ist <b>Fragensteller</b>: Er bekommt eine <b>Kategorie</b> und eine <b>Antwort</b>, z. B. „Religion“ und „3“. Die Antwort sieht nur er.</li>
-        <li>Er denkt sich eine <b>Frage</b> aus, die in die Kategorie passt und genau diese Antwort hat – z. B. „Wie viele Weise kamen zur Krippe?“.</li>
-        <li>Mit <b>„3 Antworten zur Auswahl“</b> (einstellbar in der Lobby) bekommt der Fragensteller zur Kategorie drei Antworten und sucht sich die aus, zu der ihm die kniffligste Frage einfällt.</li>
+        <li>Einer ist <b>Fragensteller</b>: Er bekommt eine <b>Kategorie</b>, z. B. „Sport“ – mit <b>„3 zur Auswahl“</b> (einstellbar in der Lobby) darf er sich eine von drei aussuchen.</li>
+        <li>Er tippt eine <b>Frage</b> und die <b>richtige Antwort</b> dazu – am besten etwas, das er selbst sicher weiß, der andere aber vielleicht nicht, z. B. „Wie viele Halswirbel hat eine Giraffe?“ – „7“. Die Frage muss eindeutig sein. Die Antwort sieht nur er.</li>
         <li>Der andere sieht die Frage und tippt seine <b>Antwort</b>. Stimmt sie, bekommt <b>er</b> den Punkt – sonst der <b>Fragensteller</b>.</li>
         <li>Wird die Antwort nicht erkannt (z. B. „die drei Könige“), sieht der Antwortende die Lösung: „Weiter“, wenn er danebenlag, oder „⚖️ Einspruch“ – dann entscheidet der Fragensteller ehrlich, ob sie zählt. Im selben Moment kann er auch „👎 Die Frage war unpassend“ melden.</li>
         <li>Fällt dem Fragensteller keine Frage ein, kann er <b>passen</b> – dann bekommt der andere den Punkt (ebenso, wenn die Zeit abläuft); antwortet der andere nicht rechtzeitig, der Fragensteller.</li>
-        <li><b>Beschwerde:</b> Findet der Antwortende beim Ansehen der Lösung die Frage unpassend (passt nicht zur Antwort oder Kategorie, nicht eindeutig), tippt er „👎 Die Frage war unpassend“ (auch möglich, wenn seine Zeit abgelaufen ist). Gibt der Fragensteller ihm recht, zählt die Runde nicht.</li>
+        <li><b>Beschwerde:</b> Findet der Antwortende beim Ansehen der Lösung die Frage unpassend (passt nicht zur Antwort oder Kategorie, nicht eindeutig, Antwort falsch), tippt er „👎 Die Frage war unpassend“ (auch möglich, wenn seine Zeit abgelaufen ist). Gibt der Fragensteller ihm recht, zählt die Runde nicht.</li>
         <li>Die Rollen wechseln jede Runde. Wer zuerst die Zielpunkte hat, gewinnt.</li>
       </ul>
     </details>`;
