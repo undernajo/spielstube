@@ -3765,18 +3765,26 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .du-arena .du-list.many.ranked .du-no { display: grid; width: 24px; height: 24px; font-size: .72rem; flex: none; }
 
 /* Anruf beenden (nur für mich): roter Hörer im Kamera-Fenster; im großen Anruf-Fenster zusätzlich eine Knopfleiste unten */
-#camdock .camhang { background: #d93c4b; color: #fff; border-color: #d93c4b; }
-#camdock .camhang:hover { background: #ef4b5a; }
-#camdock .camhang { display: inline-block; transform: rotate(135deg); }
 #camdock .camctl { display: none; }
 #camdock.stage .camctl { display: flex; justify-content: center; gap: 12px; padding-top: 12px; }
 #camdock .camctl-b { min-width: 56px; height: 52px; padding: 0 18px; border-radius: 99px; border: 1.5px solid var(--line); background: #2a2366; color: #fff; font: 700 1.05rem Fredoka, sans-serif; cursor: pointer; }
 #camdock .camctl-b.on { background: rgba(47, 191, 113, .2); border-color: #2fbf71; }
 #camdock .camctl-b.hang { background: #d93c4b; border-color: #d93c4b; padding: 0 24px; }
 #camdock .camctl-b.hang:hover { background: #ef4b5a; }
-#camdock .cambtns .camhang { width: 24px; height: 24px; padding: 0; margin-left: 4px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .78rem; vertical-align: middle; }
+/* Kopfleiste des kleinen Fensters: 🎤 🔊 ⤢ – │ Auflegen – alle gleich groß, Auflegen nur als roter Hörer, durch einen Strich abgesetzt */
+#camdock .cambtns { align-items: center; }
+#camdock .cambtns button { height: 22px; min-width: 22px; display: inline-grid; place-items: center; border-radius: 6px; }
+#camdock .cambtns button:hover { background: rgba(255, 255, 255, .08); }
+#camdock .cambtns .cammic svg { display: block; }
+#camdock .cambtns .cammic.off { color: #ff6b78; }
+#camdock .camsep { width: 1px; height: 14px; background: var(--line); margin: 0 4px; }
+#camdock .cambtns .camhang { color: #ff6b78; padding: 0 3px; }
+#camdock .cambtns .camhang:hover { color: #fff; background: #d93c4b; }
+#camdock .cambtns .camhang svg { display: block; }
+/* ein einzelnes Bild (nur du) füllt die Breite des Fensters – kein leerer Streifen neben der Kopfleiste */
+#camdock:not(.stage):not(.docked):not(.grid):not(.pip) .camtile { flex-grow: 1; }
 /* im großen Anruf-Fenster steht Auflegen unten in der Leiste – oben rechts nicht doppelt */
-#camdock.stage .cambtns .camhang { display: none; }
+#camdock.stage .cambtns .camhang, #camdock.stage .cambtns .cammic, #camdock.stage .camsep { display: none; }
 #camdock .camsize svg { display: block; }
 /* in der Lobby-Spalte und im großen Anruf-Fenster lässt sich die Kamera nicht verschieben – keine Griff-Punkte */
 #camdock .camdots { font-style: normal; }
@@ -3823,18 +3831,16 @@ body.qb-play .fw-main { --fw-top: 370px; }
 #camdock.stage .camreacts i { font-size: 3.4rem; }
 @keyframes cam-rise { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; transform: translateY(-10%) scale(1.1); } 100% { transform: translateY(-260%) scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .camreacts i { animation-duration: 1.4s; } }
-.campick { display: none; gap: 4px; justify-content: flex-end; padding: 2px 2px 6px; }
-#camdock.picking .campick { display: flex; }
-#camdock.stage .campick { display: none !important; }
-.campick button { background: #1c1846; border: 1px solid var(--line); border-radius: 10px; font-size: 1.2rem; padding: 3px 8px; cursor: pointer; }
-.campick button:hover { background: #2a2366; }
-#camdock.stage .cambtns .camreact { display: none !important; }
 #camdock .camctl-r { display: flex; gap: 8px; }
 #camdock .camctl-b.re { min-width: 52px; padding: 0 10px; font-size: 1.4rem; }
-/* Reaktionen im großen Anruf-Fenster links oben über dem Bild, getrennt von der Steuerleiste unten */
+/* Reaktionen im großen Anruf-Fenster rechts unten über dem Bild (links unten stehen die Namensschilder), getrennt von der Steuerleiste */
 #camdock .camctl-r { display: none !important; }
-#camdock.stage .camctl-r:not([style*="none"]) { display: flex !important; flex-direction: column; position: absolute; left: 30px; bottom: 26px; z-index: 5; gap: 8px; }
+#camdock.stage .camctl-r:not([style*="none"]) { display: flex !important; flex-direction: column; position: absolute; right: 30px; bottom: 26px; z-index: 5; gap: 8px; }
 #camdock.stage .camctl-r .camctl-b.re { min-width: 46px; height: 46px; padding: 0 8px; font-size: 1.3rem; }
+/* zu zweit liegt das eigene Bild klein rechts unten (Name des anderen steht oben) – dann links unten */
+#camdock.stage.pip .camctl-r:not([style*="none"]) { right: auto; left: 30px; }
+/* Handy: über der Knopfleiste, damit nichts den Auflegen- oder Kamera-Knopf verdeckt */
+@media (max-width: 640px) { #camdock.stage .camctl-r:not([style*="none"]) { right: 18px; bottom: 96px; } #camdock.stage.pip .camctl-r:not([style*="none"]) { right: auto; left: 18px; } }
 /* Großes Anruf-Fenster immer gleich groß – die Bilder stehen mittig darin, Knöpfe bleiben an derselben Stelle */
 #camdock.stage { width: min(96vw, 1600px) !important; height: 92vh !important; box-sizing: border-box; display: flex !important; flex-direction: column; }
 #camdock.stage .camtiles { margin: auto; flex: none; align-content: center; }

@@ -1198,6 +1198,8 @@
     camDock.style.bottom = "auto";
   }
   addEventListener("resize", () => { const p = store.get("s10-cam-pos"); if (p && p.rx != null && camDock.classList.contains("show")) camPlace(p.rx * innerWidth - camDock.offsetWidth, p.by * innerHeight - camDock.offsetHeight); });
+  const MIC_ON = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`;
+  const HANG_ICON = `<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="currentColor"><path d="M2.2 13.6c5.4-4.8 14.2-4.8 19.6 0 .5.5.6 1.2.2 1.8l-1.7 2.2c-.4.5-1 .6-1.6.4l-3.1-1.2c-.5-.2-.8-.7-.8-1.2v-2.1a13 13 0 0 0-5.6 0v2.1c0 .5-.3 1-.8 1.2l-3.1 1.2c-.6.2-1.2.1-1.6-.4L2 15.4c-.4-.6-.3-1.3.2-1.8z"/></svg>`;
   const MIC_OFF = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></svg>`;
   // Wer spricht, leuchtet: Lautstärke jeder Tonspur messen (nur lokal, nichts geht über die Leitung)
   let audioCtx = null;
@@ -1331,13 +1333,11 @@
     camDock.style.setProperty("--ncam", String(items.length));
     camDock.classList.toggle("closed", !camOpen);
     if (!camDock.querySelector(".camhead")) {
-      camDock.innerHTML = `<div class="camhead"><span class="camgrip" title="Zum Verschieben ziehen"><i class="camdots">⠿</i> Kamera</span>
-          <span class="cambtns"><button type="button" class="camaud" title="Ton der Mitspieler an/aus"></button><button type="button" class="camsize" title="Größer/kleiner">⤢</button><button type="button" class="camreact" title="Reaktion senden" aria-label="Reaktion senden">😊</button><button type="button" class="camtoggle" title="Ein-/ausklappen"></button><button type="button" class="camhang" title="Auflegen – nur für dich" aria-label="Anruf beenden">📞</button></span></div><div class="camtiles"></div>
+      camDock.innerHTML = `<div class="camhead"><span class="camgrip" title="Zum Verschieben ziehen"><i class="camdots">⠿</i> Anruf</span>
+          <span class="cambtns"><button type="button" class="cammic" data-mic></button><button type="button" class="camaud" title="Ton der Mitspieler an/aus"></button><button type="button" class="camsize" title="Größer/kleiner">⤢</button><button type="button" class="camtoggle" title="Ein-/ausklappen"></button><i class="camsep" aria-hidden="true"></i><button type="button" class="camhang" title="Auflegen – nur für dich" aria-label="Anruf beenden">${HANG_ICON}</button></span></div><div class="camtiles"></div>
         <div class="camctl"><button type="button" class="camctl-b" data-cam aria-label="Kamera an/aus">📷</button><button type="button" class="camctl-b" data-mic aria-label="Mikrofon an/aus">🎤</button><button type="button" class="camctl-b hang" aria-label="Anruf beenden">📞 Auflegen</button></div>
-        <div class="camctl-r">${REACTS.map((e) => `<button type="button" class="camctl-b re" data-react="${e}" aria-label="Reaktion ${e}">${e}</button>`).join("")}</div>
-        <div class="campick">${REACTS.map((e) => `<button type="button" data-react="${e}" aria-label="Reaktion ${e}">${e}</button>`).join("")}</div>`;
-      camDock.querySelector(".camreact").onclick = () => camDock.classList.toggle("picking");
-      camDock.querySelectorAll("[data-react]").forEach((b) => b.onclick = () => { react(b.dataset.react); camDock.classList.remove("picking"); });
+        <div class="camctl-r">${REACTS.map((e) => `<button type="button" class="camctl-b re" data-react="${e}" aria-label="Reaktion ${e}">${e}</button>`).join("")}</div>`;
+      camDock.querySelectorAll("[data-react]").forEach((b) => b.onclick = () => react(b.dataset.react)); // Reaktionen nur im großen Anruf-Fenster (untere Leiste)
       camDock.querySelector(".camhang").onclick = hangUp;
       camDock.querySelector(".camctl .hang").onclick = hangUp;
       camDock.querySelector(".camtoggle").onclick = () => { camOpen = !camOpen; renderCamDock(); };
@@ -1358,9 +1358,9 @@
     }
     dockGridLayout(items.length);
     camDock.querySelector(".camtoggle").textContent = camOpen ? "–" : "+";
-    camDock.querySelector(".camreact").style.display = camOn || micOn ? "" : "none";
+    const mb = camDock.querySelector(".cammic"); // Mikro oben in der Leiste: durchgestrichen und rot, wenn aus
+    mb.innerHTML = micOn ? MIC_ON : MIC_OFF; mb.classList.toggle("off", !micOn); mb.title = micOn ? "Mikrofon aus (M)" : "Mikrofon an (M)"; mb.setAttribute("aria-label", mb.title);
     camDock.querySelector(".camctl-r").style.display = camOn || micOn ? "" : "none";
-    if (!(camOn || micOn)) camDock.classList.remove("picking");
     camDock.querySelectorAll(".camctl [data-cam]").forEach((b) => b.classList.toggle("on", camOn));
     camDock.querySelectorAll(".camctl [data-mic]").forEach((b) => b.classList.toggle("on", micOn));
     const anyAudio = [...remoteCams].some(([id, st]) => st && st !== "failed" && st.getAudioTracks().length && (remoteMedia.get(id) || { mic: true }).mic);
@@ -1373,7 +1373,7 @@
     // im großen Anruf-Fenster: Pfeile nach innen (verkleinern) statt Kreuz
     if (camStage) sz.innerHTML = `<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 1.5v5h-5M9.5 14.5v-5h5M1.5 1.5l5 5M14.5 14.5l-5-5"/></svg>`;
     else sz.textContent = "⤢";
-    sz.title = camStage ? "Verkleinern" : inLobby() ? "Großes Anruf-Fenster öffnen" : "Größer/kleiner";
+    sz.title = camStage ? "Verkleinern (F)" : inLobby() ? "Großes Anruf-Fenster öffnen (F)" : "Größer/kleiner";
     sz.setAttribute("aria-label", sz.title);
     // Position merkt sich die Ecke rechts unten – beim Vergrößern/Verkleinern bleibt sie stehen
     const pos = store.get("s10-cam-pos");
@@ -1458,7 +1458,7 @@
     renderCamDock();
     if (dock) {
       camDock.classList.remove("stage"); camBack.classList.remove("show");
-      const sz = camDock.querySelector(".camsize"); if (sz) { sz.textContent = "⤢"; sz.title = "Großes Anruf-Fenster öffnen"; } document.body.style.setProperty("--cam-h", "0px"); document.body.style.setProperty("--cam-w", "0px");
+      const sz = camDock.querySelector(".camsize"); if (sz) { sz.textContent = "⤢"; sz.title = "Großes Anruf-Fenster öffnen (F)"; } document.body.style.setProperty("--cam-h", "0px"); document.body.style.setProperty("--cam-w", "0px");
     } // in der Lobby liegt die Kamera in der Spalte – Hinweise ganz unten
     sendView();
   }
@@ -1470,13 +1470,14 @@
       b.onclick = () => { camDock.querySelectorAll("video").forEach((v) => v.play().catch(() => {})); camNeedTap(false); }; }
     if (!on && b) b.remove();
   }
-  // Tastenkürzel am PC: M = Mikro, K = Kamera (nicht beim Tippen in ein Feld)
+  // Tastenkürzel am PC: M = Mikro, K = Kamera, F = großes Anruf-Fenster in der Lobby an/aus (nicht beim Tippen in ein Feld)
   addEventListener("keydown", (e) => {
     if (!camOK || !view || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     const k = e.key.toLowerCase();
     if (k === "m") { e.preventDefault(); micToggle(); }
     else if (k === "k") { e.preventDefault(); camToggle(); }
+    else if (k === "f" && inLobby() && camDock.classList.contains("show")) { e.preventDefault(); setCamStage(!camStage); }
   });
   document.addEventListener("click", (e) => {
     if (!e.target.closest) return;
