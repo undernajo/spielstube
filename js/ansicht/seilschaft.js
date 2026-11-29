@@ -20,9 +20,10 @@
   let trees = [], lifts = [], holdT = {}, simT = 0, prevX = {}; // Welt 2: Bäume, Seilwinde, Zeit-Gatter, Mitnehmen
   let cur = { gid: null, seq: -1 };       // welche Level-Runde gerade geladen ist
   let active = "kraxler";                  // allein: welche Figur gesteuert wird
-  let gotLocal = {}, sentWin = false, sentDie = false, t0 = 0, frozen = false;
+  let gotLocal = {}, gotRemote = {}, sentWin = false, sentDie = false, t0 = 0, frozen = false;
   const remote = { kraxler: [], gams: [] }; // empfangene Positionen (für Figuren anderer Geräte)
   const lag = []; let delay = 150, delayAt = 0; // Laufzeit der Positionen (Ankunft minus Absendezeit) für das Nachziehen
+  const shown = {};                        // zuletzt gezeigte Stelle der fremden Figuren (für weiche Übergänge beim Auf- und Absteigen)
   let built = null, mapSel = null, loopOn = false;
 
   const st = () => (G.view && G.view.seil) || null;
@@ -30,7 +31,10 @@
     return ["kraxler", "gams"].filter((w) => s.roles[w] === G.myId); };
   const may = () => { const s = st(); return !!s && (G.isHost || s.roles.kraxler === G.myId || s.roles.gams === G.myId); };
   const nameOf = (id) => ((G.view.players || []).find((p) => p.id === id) || {}).name || "?";
-  const got = () => Object.assign({}, (st() || {}).got, gotLocal);
+  // Eingesammelt: laut Spielstand des Gastgebers, selbst geholt, oder vom anderen über den Live-Kanal gemeldet. Der Live-Kanal
+  // ist die zweite Absicherung: Hängt der Spielstand einmal (Aussetzer, Neustart im falschen Moment), bliebe sonst beim
+  // anderen der Schlüssel liegen und die Hüttentür zu.
+  const got = () => Object.assign({}, (st() || {}).got, gotRemote, gotLocal);
 
   // ---------- Klänge (live über js/klang.js; 🔇 schaltet sie mit ab) ----------
   const notes = (list, type = "triangle", peak = 0.12) => K.play(sfx, (c, t) => list.forEach((f, i) => K.tone(c, t + i * 0.09, 0.28, { type, f0: f, peak, rev: 0.25 })));
@@ -47,8 +51,8 @@
     lifts = (L.lifts || []).map((l) => ({ x: l.x, w: l.w, top: l.top, bottom: l.bottom, y: l.bottom, dy: 0 }));
     holdT = {}; simT = 0; prevX = {};
     S.open = { A: false, B: false, C: false, E: false, F: false, bridge: false }; for (const g of L.inv || []) S.open[g] = true;
-    gotLocal = {}; sentWin = false; sentDie = false; frozen = false; t0 = performance.now(); camX = 0;
-    remote.kraxler = []; remote.gams = []; lag.length = 0;
+    gotLocal = {}; gotRemote = {}; sentWin = false; sentDie = false; frozen = false; t0 = performance.now(); camX = 0;
+    remote.kraxler = []; remote.gams = []; lag.length = 0; delete shown.kraxler; delete shown.gams;
     const roles = myRoles(); active = roles.includes("kraxler") ? "kraxler" : roles[0] || "kraxler";
     cur = { gid: st().gid, seq };
   }
@@ -217,8 +221,9 @@
     const arr = remote[m.who];
     if (arr.length && ts < arr[arr.length - 1].ts - 3000) { arr.length = 0; lag.length = 0; } // Absender hat neu geladen: Uhr beginnt von vorn
     if (arr.length && ts <= arr[arr.length - 1].ts) return; // überholte oder doppelte Meldung
-    arr.push({ ts, x: m.x, y: m.y, f: m.f, g: m.g, vx: m.vx }); if (arr.length > 40) arr.shift();
+    arr.push({ ts, x: m.x, y: m.y, f: m.f, g: m.g, vx: m.vx, o: m.o || null, rx: Number.isFinite(m.rx) ? m.rx : 0 }); if (arr.length > 40) arr.shift();
     lag.push(now - ts); if (lag.length > 60) lag.shift();
+    if (Array.isArray(m.k) && L) m.k.forEach((id) => { const it = L.items.find((i) => i.id === id); if (it && !got()[id]) { gotRemote[id] = true; if (it.key) SND.key(); } });
     if (m.b && !myRoles().includes("kraxler")) m.b.forEach((p, i) => { if (boulders[i]) { boulders[i].x = p[0]; boulders[i].y = p[1]; } });
     if (m.tr && !myRoles().includes("kraxler")) m.tr.forEach((v, i) => { const t = trees[i]; if (t && t.state !== v) { t.state = v; t.anim = 0; SND.tree(); } });
   });
@@ -234,19 +239,37 @@
     delay += (want - delay) * Math.min(1, dt * 2); // sanft anpassen, sonst springt die Figur
     return now - base - delay;
   }
+  // Steht die fremde Figur auf der eigenen (Gams huckepack auf dem Kraxler), zeigen wir sie relativ zur eigenen, hier
+  // aktuellen Figur. Sonst käme sie doppelt verspätet: Ihr Gerät nimmt sie mit dem dort schon verspäteten Kraxler mit,
+  // und hier kommt das noch einmal verspätet an – die Gams hinge dem Kraxler deutlich hinterher.
+  // Beim Auf- und Absteigen gleicht ein kurz abklingender Versatz den Sprung zwischen beiden Rechnungen aus.
   function remoteBody(who) {
     const s = remote[who]; if (!s.length) return null;
-    const t = remoteTime(performance.now()), sp = SPEC[who];
-    const out = (x, y, p) => ({ who, x, y, w: sp.w, h: sp.h, face: p.f, ground: p.g, vx: p.vx, local: false });
+    const now = performance.now(), t = remoteTime(now), sp = SPEC[who], mine = myRoles();
     const last = s[s.length - 1];
+    let x, y, p, ride = null, rx = 0;
     if (t >= last.ts) { // nichts Neueres da: höchstens 0,1 s in Laufrichtung weiterschieben
       const ahead = Math.min(t - last.ts, 100) / 1000;
-      return out(last.x + (last.g ? last.vx * ahead : 0), last.y, last);
+      x = last.x + (last.g ? last.vx * ahead : 0); y = last.y; p = last;
+      if (last.o) { ride = last.o; rx = last.rx; }
+    } else {
+      let a = s[0], b = s[0];
+      for (let i = s.length - 1; i > 0; i--) if (s[i - 1].ts <= t) { a = s[i - 1]; b = s[i]; break; }
+      const k = b.ts === a.ts ? 1 : Math.max(0, Math.min(1, (t - a.ts) / (b.ts - a.ts)));
+      x = a.x + (b.x - a.x) * k; y = a.y + (b.y - a.y) * k; p = b;
+      if (a.o && a.o === b.o) { ride = a.o; rx = a.rx + (b.rx - a.rx) * k; }
     }
-    let a = s[0], b = s[0];
-    for (let i = s.length - 1; i > 0; i--) if (s[i - 1].ts <= t) { a = s[i - 1]; b = s[i]; break; }
-    const k = b.ts === a.ts ? 1 : Math.max(0, Math.min(1, (t - a.ts) / (b.ts - a.ts)));
-    return out(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, b);
+    const base = ride && mine.includes(ride) && bodies[ride];
+    if (base) { x = base.x + rx; y = base.y - sp.h; }
+    const mode = base ? "ride" : "free", prev = shown[who];
+    let cx = 0, cy = 0;
+    if (prev) {
+      const fade = Math.exp(-Math.max(0, now - prev.at) / 120);
+      cx = prev.cx * fade; cy = prev.cy * fade;
+      if (prev.mode !== mode) { cx = prev.x - x; cy = prev.y - y; if (Math.abs(cx) > 4 || Math.abs(cy) > 4) cx = cy = 0; } // weit weg (Neustart): springen
+    }
+    shown[who] = { x: x + cx, y: y + cy, cx, cy, mode, at: now };
+    return { who, x: x + cx, y: y + cy, w: sp.w, h: sp.h, face: p.f, ground: base ? true : p.g, vx: p.vx, local: false };
   }
   // alle Figuren: eigene (gesteuert) + die der anderen Geräte (nachgezogen)
   function allBodies() {
@@ -483,8 +506,10 @@
       }
       // eigene Positionen (und als Kraxler die Felsen) ca. 15× pro Sekunde an die anderen
       if (now - lastSend > 66 && mine.length) { lastSend = now;
-        mine.forEach((w) => { const b = bodies[w];
+        const seen = allBodies();
+        mine.forEach((w) => { const b = bodies[w], on = b.onWho && seen.find((o) => o.who === b.onWho); // auf wem sie steht – und wo, relativ zu ihm
           G.liveSend({ t: "pos", gid: s.gid, seq: cur.seq, ts: Math.round(now), who: w, x: +b.x.toFixed(3), y: +b.y.toFixed(3), f: b.face, g: b.ground, vx: +b.vx.toFixed(2),
+            o: on ? on.who : null, rx: on ? +(b.x - on.x).toFixed(3) : null, k: Object.keys(gotLocal),
             b: w === "kraxler" ? boulders.map((o) => [+o.x.toFixed(3), +o.y.toFixed(3)]) : null, tr: w === "kraxler" && trees.length ? trees.map((t) => t.state) : null }); }); }
     } else acc = 0;
     // Als Gast: Meldungen an den Gastgeber jede Sekunde nachschicken, bis sie im Spielstand stehen. Hakt die Verbindung
