@@ -1118,7 +1118,7 @@ textarea { resize: vertical; font: inherit; }
 .du-list.many { gap: 5px; }
 @media (min-width: 700px) { .du-list { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); grid-template-rows: repeat(var(--rows, 5), auto); } }
 .du-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* ---------- Antwort sucht Frage ---------- */
+/* ---------- Weißt du’s? ---------- */
 .fq-role { font-size: .7rem; font-weight: 600; color: var(--muted); margin-left: 4px; text-transform: uppercase; letter-spacing: .06em; }
 .fq-answer { display: grid; gap: 2px; justify-items: center; padding: 14px; border-radius: 16px; background: #fbf6ea; color: #2a1d00; text-align: center; }
 .fq-answer span { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: #8a7a5a; }
@@ -1138,7 +1138,7 @@ textarea { resize: vertical; font: inherit; }
 .du-pill { min-width: 0; }
 .fq-question b, .fq-answer b { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .fq-role { display: block; margin-left: 0; } .du-pill { padding: 8px 12px; } }
-/* ---------- Antwort sucht Frage: Spielfläche ---------- */
+/* ---------- Weißt du’s?: Spielfläche ---------- */
 .fq-main { max-width: 680px; margin: 0 auto; display: grid; gap: 14px; padding-bottom: 28px; }
 .fq-players { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .fq-player { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 16px; background: var(--panel, #1f1a4a);
@@ -1228,7 +1228,7 @@ textarea { resize: vertical; font: inherit; }
 .fq-tile.secret span, .fq-tile.secret small { color: rgba(255, 211, 107, .7); }
 .fq-tile.given span { padding: 0 16px; }
 .fq-mark { top: 6px; right: 8px; font-size: .95rem; }
-/* Antwort sucht Frage: Farben aufeinander abgestimmt
+/* Weißt du’s?: Farben aufeinander abgestimmt
    Lila = Spiel (Kategorie, Schritte, Entscheidungen) · Gold = nur die gesuchte Antwort · Grün/Rot = Ergebnis · Spielerfarbe nur als Akzent */
 .fq-bubble { background: #262056; border: 1px solid var(--line); border-left: 5px solid var(--pc); }
 .fq-bubble::after { background: #262056; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); left: 30px; }
@@ -1243,7 +1243,7 @@ textarea { resize: vertical; font: inherit; }
 .fq-tile.given.bad { background: rgba(239, 75, 90, .08); }
 .fq-said { background: rgba(255, 255, 255, .04); border: 1px solid var(--line); }
 .fq-player.active { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 18%, transparent); }
-/* Antwort sucht Frage: einfarbige Flächen statt Farbübergängen (besser lesbar) */
+/* Weißt du’s?: einfarbige Flächen statt Farbübergängen (besser lesbar) */
 .fq-tile.cat, .fq-catchip { background: #7a3fc0; }
 .fq-tile.secret { background: #33291a; }
 .fq-dotsanim { white-space: nowrap; }
@@ -1862,7 +1862,7 @@ body.qb-play .banner.win .trophy { display: none; }
 }
 
 
-/* Antwort sucht Frage: drei Antworten zur Auswahl */
+/* Weißt du’s?: drei Antworten zur Auswahl */
 .fq-choose-h { margin: 0; text-align: center; }
 .fq-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .fq-choice { display: grid; gap: 6px; justify-items: center; align-content: center; text-align: center; min-height: 96px; padding: 12px 8px; border-radius: 16px;
@@ -3326,7 +3326,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .dm-db { left: 30px; right: 30px; top: 110px; height: 28px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 700; opacity: 0;
   background: rgba(0, 0, 0, .3); border: 1.5px solid var(--pc); } .dm-db i { width: 8px; height: 8px; border-radius: 50%; background: var(--pc); } .dm-db.bad { background: rgba(239, 75, 90, .25); color: #ffd0d4; }
 .dm-dt { left: 30px; right: 30px; top: 146px; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .12); overflow: hidden; } .dm-dt i { display: block; height: 100%; }
-/* Vorführung Antwort sucht Frage */
+/* Vorführung Weißt du’s? */
 .dm-fsecret { left: 10px; right: 10px; top: 8px; height: 44px; border-radius: 11px; background: rgba(255, 200, 61, .12); border: 1.5px dashed rgba(255, 200, 61, .6); display: grid; place-items: center; align-content: center; gap: 0; font-size: 12px; font-weight: 700; }
 .dm-fsecret span { color: var(--accent); font-size: 10px; } .dm-fsecret b { color: #fff; } .dm-fsecret b.big { font: 700 18px Fredoka, sans-serif; color: var(--accent); }
 .dm-flab { left: 12px; font-size: 10.5px; font-weight: 800; opacity: 0; }
@@ -3577,7 +3577,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .du-score .next-host { color: #4a4170; border-color: rgba(35, 29, 77, .25); background: transparent; }
 .du-score .next-off { color: #4a4170; }
 
-/* ---------- Antwort sucht Frage: Arena (Spieler links/rechts mit Rolle) + Quizkarte mit Kopfzeile und Zeitring ---------- */
+/* ---------- Weißt du’s?: Arena (Spieler links/rechts mit Rolle) + Quizkarte mit Kopfzeile und Zeitring ---------- */
 .fq-main.du-arena { padding-bottom: 24px; }
 .screen.slf.du.fq > .fq-main.du-arena { max-width: 1180px; }
 .fq-role { font: 700 .95rem Fredoka, sans-serif; color: #fff; text-transform: none; letter-spacing: 0; }
@@ -3850,7 +3850,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .sv-stand > span em { font: 700 1rem Fredoka, sans-serif; font-style: normal; color: #fff; text-align: right; }
 .sv-stand > span.me { color: #fff; } .sv-stand > span.me em { color: var(--accent); }
 @media (max-width: 899px) { .sv-felt > .sv-stand { display: none; } } /* am Handy steht der Stand in der Leiste oben */
-/* Antwort sucht Frage: Kategorie gut sichtbar unter der Kopfzeile */
+/* Weißt du’s?: Kategorie gut sichtbar unter der Kopfzeile */
 .fq-catbig { display: flex; align-items: center; gap: 12px; align-self: flex-start; padding: 0; border-radius: 0; background: none; border: 0; }
 .fq-catbig span { padding: 4px 10px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font: 800 .7rem Nunito, sans-serif; letter-spacing: 1.5px; text-transform: uppercase; }
 .fq-catbig b { font: 700 clamp(1.2rem, 2.4vw, 1.55rem) Fredoka, sans-serif; color: var(--accent); }

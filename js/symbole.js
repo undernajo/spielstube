@@ -133,13 +133,18 @@
     return `<svg class="wicon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect x="12" y="8" width="40" height="48" rx="5" fill="#fbf6ea" stroke="#8a7a5a" stroke-width="1.4"/>${rows}
       <circle cx="47" cy="47" r="11" fill="#ef4b5a" stroke="#a32f3b" stroke-width="1.4"/><text x="47" y="51.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#fff">?</text></svg>`;
   }
-  // Antwort sucht Frage: Karte mit „= 3“ und ein Fragezeichen in der Sprechblase
+  // Weißt du’s?: große Sprechblase mit Fragezeichen, davor eine leuchtende Glühbirne (ich weiß es – du auch?)
   function frageIcon() {
     return `<svg class="wicon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-      <rect x="9" y="16" width="26" height="36" rx="4" fill="#fbf6ea" stroke="#8a7a5a" stroke-width="1.4" transform="rotate(-8 22 34)"/>
-      <text x="22" y="41" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="17" fill="#2a1d00" transform="rotate(-8 22 34)">3</text>
-      <path d="M32 10 h20 a6 6 0 0 1 6 6 v14 a6 6 0 0 1 -6 6 h-8 l-6 6 v-6 h-6 a6 6 0 0 1 -6 -6 v-14 a6 6 0 0 1 6 -6Z" fill="#c084fc" stroke="#7e3fb8" stroke-width="1.4"/>
-      <text x="42" y="30" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="17" fill="#fff">?</text></svg>`;
+      <path d="M18 8 h34 a7 7 0 0 1 7 7 v20 a7 7 0 0 1 -7 7 h-14 l-8 8 v-8 h-12 a7 7 0 0 1 -7 -7 v-20 a7 7 0 0 1 7 -7Z" fill="#c084fc" stroke="#7e3fb8" stroke-width="1.6" stroke-linejoin="round"/>
+      <text x="38" y="35" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="26" fill="#fff">?</text>
+      <g transform="rotate(-12 16 44)">
+        <path d="M16 24.5 v-3.5 M5.5 29 l-2.5 -2.5 M26.5 29 l2.5 -2.5 M2.5 39 h-3" stroke="#ffd24d" stroke-width="2" stroke-linecap="round"/>
+        <path d="M16 30 a9 9 0 0 1 5.4 16.2 c-1 .8 -1.4 1.8 -1.4 3 v1.3 h-8 v-1.3 c0 -1.2 -.4 -2.2 -1.4 -3 A9 9 0 0 1 16 30Z" fill="#ffd24d" stroke="#b8860b" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M13.5 44 l2.5 -3 2.5 3" fill="none" stroke="#b8860b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="12" y="51.5" width="8" height="3" rx="1.2" fill="#9aa3b5" stroke="#5f6779" stroke-width="1"/>
+        <rect x="13" y="55.5" width="6" height="2.6" rx="1.2" fill="#9aa3b5" stroke="#5f6779" stroke-width="1"/>
+      </g></svg>`;
   }
   // Symbol für „Höher oder tiefer“: zwei Karten, grüner Pfeil nach oben, roter nach unten
   function hlIcon() {

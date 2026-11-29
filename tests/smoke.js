@@ -125,27 +125,27 @@ const DEEP = {
     await asker.evaluate(() => document.querySelector('[data-werjudge="0"]').click());
     if (!(await until(asker, "#wer-loudguess"))) errs.push("Wer bin ich?: nach falschem Tipp ist nicht wieder der Erste dran");
   },
-  // Antwort sucht Frage: Frage stellen, nicht wortgleich antworten, Einspruch, Fragesteller entscheidet „Zählt“ → Auflösung muss erscheinen
+  // Weißt du’s?: Frage stellen, nicht wortgleich antworten, Einspruch, Fragesteller entscheidet „Zählt“ → Auflösung muss erscheinen
   async frage(host, guest, errs) {
     const asker = (await host.evaluate(() => !!document.querySelector("#fq-q"))) ? host : guest, guesser = asker === host ? guest : host;
     const until = async (p, sel, ms = 8000) => { for (let i = 0; i < ms / 250; i++) { if (await p.evaluate((x) => !!document.querySelector(x), sel)) return true; await sleep(250); } return false; };
-    if (!(await until(asker, "#fq-q"))) return errs.push("Antwort sucht Frage: kein Eingabefeld für die Frage");
+    if (!(await until(asker, "#fq-q"))) return errs.push("Weißt du’s?: kein Eingabefeld für die Frage");
     // bei „3 Antworten zur Auswahl“ (Standard) zuerst eine Antwort wählen
     if (await asker.evaluate(() => { const c = document.querySelector("[data-fqpick]"); if (c) c.click(); return !!c; })) await sleep(800);
     await asker.type("#fq-q", "Was ist das für eine Testfrage?");
-    if (!(await asker.evaluate(() => !!document.querySelector("#fq-own")))) return errs.push("Antwort sucht Frage: kein Feld für die Antwort");
+    if (!(await asker.evaluate(() => !!document.querySelector("#fq-own")))) return errs.push("Weißt du’s?: kein Feld für die Antwort");
     await asker.type("#fq-own", "Testantwort");
     await asker.evaluate(() => document.querySelector(".fq-form").requestSubmit());
-    if (!(await until(guesser, "#fq-a"))) return errs.push("Antwort sucht Frage: Antwortfeld erscheint nicht");
+    if (!(await until(guesser, "#fq-a"))) return errs.push("Weißt du’s?: Antwortfeld erscheint nicht");
     await guesser.type("#fq-a", "etwas ganz anderes");
     await guesser.evaluate(() => document.querySelector(".fq-aform").requestSubmit());
     // nicht erkannt: der Antwortende sieht die Lösung und legt Einspruch ein, dann entscheidet der Fragesteller
-    if (!(await until(guesser, "[data-chk=appeal]"))) return errs.push("Antwort sucht Frage: „Weiter / Einspruch“ erscheint nicht beim Antwortenden");
+    if (!(await until(guesser, "[data-chk=appeal]"))) return errs.push("Weißt du’s?: „Weiter / Einspruch“ erscheint nicht beim Antwortenden");
     await guesser.evaluate(() => document.querySelector("[data-chk=appeal]").click());
-    if (!(await until(asker, "[data-fqjudge]"))) return errs.push("Antwort sucht Frage: Knöpfe „Zählt / Zählt nicht“ erscheinen nicht");
+    if (!(await until(asker, "[data-fqjudge]"))) return errs.push("Weißt du’s?: Knöpfe „Zählt / Zählt nicht“ erscheinen nicht");
     await asker.evaluate(() => document.querySelector('[data-fqjudge="1"]').click());
     for (const [p, who] of [[asker, "Fragesteller"], [guesser, "Antwortender"]])
-      if (!(await until(p, "#fq-next"))) errs.push(`Antwort sucht Frage: nach „Zählt“ keine Auflösung beim ${who}`);
+      if (!(await until(p, "#fq-next"))) errs.push(`Weißt du’s?: nach „Zählt“ keine Auflösung beim ${who}`);
   },
 };
 

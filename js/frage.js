@@ -1,4 +1,4 @@
-// „Antwort sucht Frage“ – Spiellogik (läuft beim Gastgeber, testbar in Node). Zustand in s.frage.
+// „Weißt du’s?“ – Spiellogik (läuft beim Gastgeber, testbar in Node). Zustand in s.frage.
 // Zwei Spieler. Der Fragensteller bekommt eine Kategorie (wahlweise drei zur Auswahl) und denkt sich eine Frage samt
 // Antwort aus – eine, die er selbst weiß, der andere aber vielleicht nicht. Der andere beantwortet sie:
 // richtig = Punkt für ihn, sonst Punkt für den Fragensteller. Die Antwort sieht bis zur Auflösung nur der Fragensteller.

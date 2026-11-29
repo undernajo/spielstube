@@ -64,7 +64,7 @@
     { key: "wand", min2: true, color: "#f5a524", name: "Fragewand", desc: "Feld wählen, Punkte holen", icon: wandIcon() },
     { key: "hinweis", color: "#7fd1ff", name: "Hinweis für Hinweis", desc: "Früh raten lohnt sich", icon: hinweisIcon() },
     { key: "duell", two: true, color: "#3ccf8e", name: "Listen-Duell", desc: "Nennen, bis einer patzt", icon: duellIcon() },
-    { key: "frage", two: true, color: "#c084fc", name: "Antwort sucht Frage", desc: "Erfinde die Frage", icon: frageIcon() },
+    { key: "frage", two: true, color: "#c084fc", name: "Weißt du’s?", desc: "Frag was, das du weißt", icon: frageIcon() },
     { key: "kurios", min2: true, color: "#f472b6", name: "Kaum zu glauben", desc: "Drei Aussagen – eine stimmt", icon: kuriosIcon() },
     { key: "auktion", min2: true, color: "#e8a33d", name: "Unterm Hammer", short: "Hammer", desc: "Steigern – und billiger kaufen", icon: auktionIcon() },
     { key: "tick", min2: true, color: "#4fd1c5", name: "Wie tickst du?", desc: "Auf der Skala einschätzen", icon: tickIcon() },
@@ -1807,7 +1807,7 @@
       if (now.xMine && !prev.xMine) turnSoon();
       if (now.xStep === "final" && prev.xStep !== "final") { if ((v.schnapsen.winners || []).includes(myId)) sfx.win(); else sfx.lose(); confetti(); }
       if (now.wStep === "final" && prev.wStep !== "final") { if ((v.watten.winners || []).includes(myId)) sfx.win(); else sfx.lose(); confetti(); }
-      // Listen-Duell / Erfinde die Frage: Sieg oder Niederlage (Zuschauer feiern nur mit)
+      // Listen-Duell / Weißt du’s?: Sieg oder Niederlage (Zuschauer feiern nur mit)
       for (const [k, f] of [["duell", "duFin"], ["frage", "fqFin"]]) {
         if (!now[f] || prev[f]) continue;
         const st = v[k];
@@ -3199,7 +3199,7 @@
       ${playerNoteHtml(n, true)}`;
   }
   const fqRulesHtml = `
-    <details class="rules"><summary>Regeln: Antwort sucht Frage</summary>
+    <details class="rules"><summary>Regeln: Weißt du’s?</summary>
       <ul>
         <li>Einer ist <b>Fragensteller</b>: Er bekommt eine <b>Kategorie</b>, z. B. „Sport“ – mit <b>„3 zur Auswahl“</b> (einstellbar in der Lobby) darf er sich eine von drei aussuchen.</li>
         <li>Er tippt eine <b>Frage</b> und die <b>richtige Antwort</b> dazu – am besten etwas, das er selbst sicher weiß, der andere aber vielleicht nicht, z. B. „Wie viele Halswirbel hat eine Giraffe?“ – „7“. Die Frage muss eindeutig sein. Die Antwort sieht nur er.</li>
@@ -3391,7 +3391,7 @@
         <li><b>Schwierigkeit:</b> „Leicht“ = bekannte Orte und Länder, deutliche Unterschiede bei Höher oder tiefer und nur leichte Buchstaben bei Stadt, Land, Fluss; „Profi“ = nur schwere Orte und Länder und möglichst knappe Vergleiche; „Gemischt“ = wie es kommt.</li>
         <li>Bei der Siegerehrung gibt es Auszeichnungen, z. B. Kartenleser, Wandelndes Lexikon oder Aufholjagd.</li>
         <li>Zwischen den Etappen gibt es eine Pause mit dem Spielbrett und einer kurzen Erklärung des nächsten Spiels. Weiter geht es, wenn alle „Bereit“ getippt haben.</li>
-        <li>Listen-Duell und Antwort sucht Frage sind nur dabei, wenn ihr genau zu zweit seid.</li>
+        <li>Listen-Duell und „Weißt du’s?“ sind nur dabei, wenn ihr genau zu zweit seid.</li>
       </ul>
     </details>`;
   const landRulesHtml = `

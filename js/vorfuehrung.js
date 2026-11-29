@@ -326,7 +326,7 @@
       swap(A, [...st.querySelectorAll("#cA .dm-val > span")], T, [7.0]); bump(A, $("#cA"), T, 7.0);
     } },
 
-    // ---------------- Antwort sucht Frage ----------------
+    // ---------------- Weißt du’s? ----------------
     frage: { T: 10.5, still: 6.4, build(st, A, T) {
       st.innerHTML = `<div class="dm-fsecret"><span>🔒 Nur Anna sieht</span><div>Kategorie <b>Tiere</b> · Antwort <b class="big">8</b></div></div>
         <div class="dm-flab" style="top:58px;color:${C.anna}">Anna erfindet eine Frage dazu:</div>
