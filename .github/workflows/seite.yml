@@ -1,0 +1,34 @@
+# Veröffentlicht die Seite: jeder Push auf main landet in der Wurzel des Branches gh-pages,
+# von dem GitHub Pages ausliefert. Der Ordner pr-preview/ (Vorschauen der offenen PRs) bleibt dabei unberührt.
+name: Seite veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: seite
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Seite zusammenstellen
+        run: |
+          mkdir _site
+          rsync -a --exclude .git --exclude .github --exclude _site --exclude node_modules ./ _site/
+          touch _site/.nojekyll   # Dateien unverändert ausliefern, ohne Jekyll
+
+      - uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: _site
+          branch: gh-pages
+          clean-exclude: pr-preview/
+          force: false
