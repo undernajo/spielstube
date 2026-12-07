@@ -3197,6 +3197,17 @@ body.qb-play .fw-main { --fw-top: 370px; }
   .kg-card.sc-tcard { width: clamp(62px, 9vh, 92px); }
 }.sc-hand, .sc-hand.active { border: 0; background: none; box-shadow: none; padding: 14px 0 0; align-self: end; }
 .sc-results { align-content: center; } .sc-results .kg-res { align-self: center; }
+/* „Du spielst an“ über der eigenen Hand */
+.sc-handbox { display: grid; justify-items: center; gap: 8px; align-self: end; }
+.sc-handbox > .sc-hand { justify-self: stretch; }
+.sc-lead { display: grid; justify-items: center; line-height: 1.15; padding: 7px 22px 8px; border-radius: 16px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 16px rgba(0, 0, 0, .3); }
+.sc-lead b { font: 700 1.3rem Fredoka, sans-serif; letter-spacing: .3px; }
+.sc-lead b::before { content: "▶ "; font-size: .8em; }
+.sc-lead small { font-size: .78rem; font-weight: 800; opacity: .8; }
+.sc-lead.now { animation: pulse 1.6s ease-in-out infinite; }
+@media (max-width: 760px) { .sc-lead { padding: 5px 16px 6px; } .sc-lead b { font-size: 1.12rem; } .sc-lead small { font-size: .72rem; } }
+@media (min-width: 900px) { .sc-lead b { font-size: clamp(1.3rem, 2.6vh, 1.7rem); } }
+@media (prefers-reduced-motion: reduce) { .sc-lead.now { animation: none; } }
 
 @media (max-width: 760px) { .kg-card.sc-tcard { width: 50px; } }
 

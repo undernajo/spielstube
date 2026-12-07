@@ -267,8 +267,9 @@
     let pile = "", info = "", ask = "";
     if (st.step === "bid") {
       const mine = stMine && stMine.gid === st.gid && stMine.r === st.round && st.said[G.myId] ? stMine.bid : null;
-      const leadTxt = st.lead === G.myId ? "Du spielst an" : `<b style="color:${colorOf(st.lead)}">${esc(nameOf(st.lead))}</b> spielt an`;
-      info = seated ? `<span class="sc-yt">Wie viele Stiche machst du?</span><p>Alle sagen gleichzeitig und geheim an – umentscheiden geht bis zum Schluss. ${leadTxt}.</p>` : `<span class="sc-yt sc-calm">Die anderen sagen an …</span>`;
+      // spielst du selbst an, steht das groß über deiner Hand (siehe unten), sonst hier, wer anspielt
+      const leadTxt = st.lead === G.myId ? "" : ` <b style="color:${colorOf(st.lead)}">${esc(nameOf(st.lead))}</b> spielt an.`;
+      info = seated ? `<span class="sc-yt">Wie viele Stiche machst du?</span><p>Alle sagen gleichzeitig und geheim an – umentscheiden geht bis zum Schluss.${leadTxt}</p>` : `<span class="sc-yt sc-calm">Die anderen sagen an …</span>`;
       ask = seated ? `<div class="st-say sc-say">${Array.from({ length: st.n + 1 }, (_, k) => `<button type="button" class="bus-choice ${mine === k ? "on" : ""}" data-say="${k}"><b>${k}</b><small>${k === 1 ? "Stich" : "Stiche"}</small></button>`).join("")}</div>` : "";
     } else if (st.step === "bidShow") {
       info = `<span class="sc-yt ${lateAttr(ba ? ba.d + st.seats.length * 400 + 300 : null)}">${sum > st.n ? "Zu viele Ansagen!" : sum < st.n ? "Zu wenige Ansagen!" : "Geht genau auf!"}</span>
@@ -293,7 +294,7 @@
       const mustFollow = st.turn === G.myId && led && priv && priv.playable.length && priv.playable.length < priv.hand.length && priv.playable.every((c) => c.startsWith(led + "-"));
       const bestTxt = best ? `Höchste Karte bisher: <b>${esc(kgName(best.card))}</b> von ${best.id === G.myId ? "dir" : esc(nameOf(best.id))}.` : "";
       if (done) info = `<span class="sc-yt kg-late" style="--d:400ms"><span style="color:${colorOf(winner)}">${winner === G.myId ? "Du holst" : `${esc(nameOf(winner))} holt`}</span> den Stich!</span>${needChip}`;
-      else if (st.turn === G.myId) info = `<span class="sc-yt">Du bist dran</span><p>${!tr.length ? "Du spielst an – leg eine beliebige Karte." : mustFollow ? `Angespielt ist <b>${ST_SUIT[led]}</b> – du musst bedienen. ${bestTxt}` : `Angespielt ist <b>${ST_SUIT[led]}</b> – du hast keins: trumpfen oder abwerfen. ${bestTxt}`}</p>${needChip}`;
+      else if (st.turn === G.myId) info = `<span class="sc-yt">Du bist dran</span><p>${!tr.length ? "Du bestimmst die Farbe – die anderen müssen sie bedienen." : mustFollow ? `Angespielt ist <b>${ST_SUIT[led]}</b> – du musst bedienen. ${bestTxt}` : `Angespielt ist <b>${ST_SUIT[led]}</b> – du hast keins: trumpfen oder abwerfen. ${bestTxt}`}</p>${needChip}`;
       else info = `<span class="sc-yt sc-calm"><span style="color:${colorOf(st.turn)}">${esc(nameOf(st.turn))}</span> ist dran …</span>${tr.length ? `<p>Angespielt ist <b>${ST_SUIT[led]}</b>. ${bestTxt}</p>` : ""}${needChip}`;
     }
     const center = `<div class="sc-center ${pile ? "" : "nopile"}">${pile}<div class="sc-info">${info}</div></div>${ask}`;
@@ -307,7 +308,10 @@
       return kgCard(c, `big ${can ? "pickable" : myTurn ? "off" : ""}`, can ? `data-stp="1" data-card="${c}" role="button" tabindex="0"` : "", a ? "flip" : "", a ? a.d : 0);
     }).join("")}</div>` : seated ? "" : `<p class="muted">Du schaust zu.</p>`;
     kgSound(fresh, 160, 0);
-    return `<div class="kg-table st-table sc-table">${bar}${center}${hand}</div>`;
+    // „Du spielst an“ gut sichtbar direkt über der eigenen Hand: beim Ansagen und solange dein erster Stich noch leer ist
+    const iLead = priv && st.lead === G.myId && (st.step === "bid" || st.step === "bidShow" || (st.step === "play" && st.turn === G.myId && !st.trick.length));
+    const handBox = iLead ? `<div class="sc-handbox"><div class="sc-lead ${myTurn ? "now" : ""}"><b>Du spielst an</b>${myTurn ? "<small>Leg eine beliebige Karte</small>" : "<small>Nach den Ansagen legst du die erste Karte</small>"}</div>${hand}</div>` : hand;
+    return `<div class="kg-table st-table sc-table">${bar}${center}${handBox}</div>`;
   }
   // Bus fährt von Station zu Station: Lage als Prozent der Stationsleiste (passt bei jeder Breite), Fahrt zeitbasiert –
   // wird währenddessen neu gezeichnet, fährt er an derselben Stelle weiter; neue Runde = sofort an Station 1
