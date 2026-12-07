@@ -109,7 +109,7 @@ Ein Wettlauf über ein Spielbrett, quer durch die Spiele.
 - **Umriss-Rätsel:** Land, Bundesland, Region oder Kanton am Umriss erkennen; richtig 2 Punkte, der Schnellste +1.
 - **Von oben:** Wie „Wo liegt das?“, aber statt des Namens sieht man den Ort ganz nah im Satellitenbild (nur die Art wird verraten, z. B. „See“).
   - Alle 5 Sekunden zoomt das Bild heraus. Punkte mal Faktor: früh getippt ×1, dann ×0,85, ×0,7 … bis ×0,4.
-  - Eigene feste Liste mit 48 Südtiroler Orten (Orte außerhalb Südtirols waren zu schwer): Städte und Dörfer, Berge und Pässe, Seen, Burgen und Klöster, die man von oben gut erkennt, z. B. Reschensee mit Kirchturm, Pragser Wildsee, Stilfser Joch, Festung Franzensfeste. Getippt wird auf der Südtirol-Karte. Neue Orte vorher im Satellitenbild (Zoomstufe 14) prüfen – nur aufnehmen, was man dort erkennen kann.
+  - Eigene feste Liste mit 55 Südtiroler Orten (Orte außerhalb Südtirols waren zu schwer): Städte und Dörfer, Berge und Pässe, Seen, Burgen und Klöster, die man von oben gut erkennt, z. B. Reschensee mit Kirchturm, Pragser Wildsee, Stilfser Joch, Festung Franzensfeste. Getippt wird auf der Südtirol-Karte. Neue Orte vorher im Satellitenbild (Zoomstufe 14) prüfen – nur aufnehmen, was man dort erkennen kann.
 
 ### Karten, Würfel & Taktik
 

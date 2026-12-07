@@ -15,20 +15,21 @@ window.SCHLAU10_GEO = {
       ["Naturns", "Dorf", 46.6496, 11.0066], ["Toblach", "Dorf", 46.7300, 12.2200], ["Innichen", "Dorf", 46.7330, 12.2810],
       ["Sexten", "Dorf", 46.7020, 12.3530], ["St. Ulrich in Gröden", "Dorf", 46.5770, 11.6720], ["Wolkenstein in Gröden", "Dorf", 46.5560, 11.7550],
       ["Corvara", "Dorf", 46.5500, 11.8740], ["Kastelruth", "Dorf", 46.5670, 11.5600], ["Sand in Taufers", "Dorf", 46.9200, 11.9550],
-      ["Sulden", "Dorf", 46.5167, 10.5958],
+      ["Sulden", "Dorf", 46.5167, 10.5958], ["Welschnofen", "Dorf", 46.4325, 11.5360],
       // Berge, Almen & Pässe
       ["Drei Zinnen", "Berg", 46.6187, 12.3022], ["Seiser Alm", "Alm", 46.545, 11.62], ["Sellastock", "Berg", 46.511, 11.805],
       ["Langkofel", "Berg", 46.5281, 11.7330], ["Schlern", "Berg", 46.5067, 11.5830], ["Kronplatz", "Berg", 46.7392, 11.9575],
       ["Ortler", "Berg", 46.5089, 10.5446], ["Stilfser Joch", "Pass", 46.5287, 10.4530], ["Brennerpass", "Pass", 47.0040, 11.5060],
-      ["Grödner Joch", "Pass", 46.5500, 11.8080],
+      ["Grödner Joch", "Pass", 46.5500, 11.8080], ["Jaufenpass", "Pass", 46.8390, 11.3200], ["Geislerspitzen", "Berg", 46.6106, 11.7553],
+      ["Rosengarten", "Berg", 46.4580, 11.6280],
       // Seen
       ["Reschensee mit Kirchturm", "See", 46.8336, 10.5185], ["Kalterer See", "See", 46.3880, 11.2560], ["Pragser Wildsee", "See", 46.6943, 12.0857],
       ["Karersee", "See", 46.4096, 11.5754], ["Antholzer See", "See", 46.8930, 12.1730], ["Vernagt-Stausee", "See", 46.7370, 10.8550],
-      ["Großer Montiggler See", "See", 46.4230, 11.2870],
+      ["Großer Montiggler See", "See", 46.4230, 11.2870], ["Toblacher See", "See", 46.7070, 12.2200],
       // Burgen, Klöster, Sehenswertes
       ["Schloss Tirol", "Burg", 46.6935, 11.1500], ["Schloss Sigmundskron", "Burg", 46.4836, 11.2982], ["Festung Franzensfeste", "Festung", 46.7880, 11.6100],
       ["Kloster Neustift", "Kloster", 46.7360, 11.6490], ["Kloster Marienberg", "Kloster", 46.7030, 10.5180],
-      ["Gärten von Schloss Trauttmansdorff", "Garten", 46.6595, 11.1880] ] },
+      ["Gärten von Schloss Trauttmansdorff", "Garten", 46.6595, 11.1880], ["Schloss Runkelstein", "Burg", 46.5160, 11.3600], ["Kloster Säben", "Kloster", 46.6430, 11.5650] ] },
 
   suedtirol: {
     name: "Südtirol", scale: 10, // km: bei dieser Entfernung gibt es noch ~37 % der Punkte
