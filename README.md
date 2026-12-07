@@ -6,7 +6,8 @@ Es braucht keinen eigenen Server. Die Schriften (Fredoka, Nunito, Noto Color Emo
 ## Spielen
 
 1. Die Seite muss für beide erreichbar sein, am einfachsten so:
-   - **GitHub Pages:** Die Seite läuft über GitHub Pages, ein Push auf `main` veröffentlicht sie.
+   - **GitHub Pages:** Die Seite läuft über GitHub Pages, ein Push auf `main` veröffentlicht sie (die Action „Seite veröffentlichen“ legt sie in den Branch `gh-pages`, von dem Pages ausliefert).
+   - **Vorschau eines Pull Requests:** Für jeden PR veröffentlicht die Action „PR-Vorschau“ die Seite unter `…/spielstube/pr-preview/pr-<Nummer>/`, der Link (mit QR-Code fürs Handy) steht als Kommentar im PR. Sie wird bei jedem Commit aktualisiert und beim Schließen wieder entfernt. Unten links steht „Vorschau PR n“; die Vorschau hat ihren eigenen Browser-Speicher, Stammstuben und Spielstände der echten Seite bleiben also unberührt. Mitspieler brauchen den Vorschau-Link, nicht den normalen.
    - Lokal testen: `python3 -m http.server 8000` und http://localhost:8000 in zwei Fenstern öffnen.
 2. Einer klickt **Neue Spielstube eröffnen** und schickt den Link (`…?room=ABCDE`) oder den 5-stelligen Code.
 3. Der andere öffnet den Link (oder gibt den Code ein). Dann startet der Gastgeber das Spiel.
