@@ -1,0 +1,71 @@
+# Vorschau für jeden Pull Request: Die Seite des PRs wird unter
+#   https://undernajo.github.io/spielstube/pr-preview/pr-<Nummer>/
+# veröffentlicht, der Link steht als Kommentar im PR. Bei jedem neuen Commit wird sie aktualisiert,
+# beim Schließen oder Mergen des PRs wieder entfernt.
+# Für einen PR, dessen Branch diese Datei noch nicht kennt: Actions → „PR-Vorschau“ → „Run workflow“ mit der PR-Nummer.
+name: PR-Vorschau
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Nummer des Pull Requests
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: pr-vorschau-${{ github.event.pull_request.number || inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  vorschau:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # genau der Stand des PR-Branches (nicht schon mit main zusammengeführt)
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/head', inputs.pr) || github.event.pull_request.head.sha }}
+
+      - name: Seite für die Vorschau zusammenstellen
+        if: github.event.action != 'closed'
+        run: |
+          mkdir _site
+          rsync -a --exclude .git --exclude .github --exclude _site --exclude node_modules ./ _site/
+          # Vor allen anderen Skripten: eigener Speicherbereich und ein Hinweis „Vorschau PR n“.
+          # Vorschau und Live-Seite liegen auf derselben Adresse (undernajo.github.io) und teilen sich sonst
+          # den Browser-Speicher – „Meine Stuben“, gespielte Fragen, ein laufendes Spiel zum Fortsetzen.
+          # Mit dem Präfix sieht die Vorschau davon nichts und kann auf der Live-Seite nichts überschreiben.
+          cat > _site/pr-vorschau.js <<'JS'
+          (function () {
+            var m = location.pathname.match(/\/pr-preview\/pr-(\d+)\//);
+            if (!m) return;
+            var pre = "vorschau-pr" + m[1] + ":";
+            var P = Storage.prototype, get = P.getItem, set = P.setItem, del = P.removeItem;
+            P.getItem = function (k) { return get.call(this, pre + k); };
+            P.setItem = function (k, v) { return set.call(this, pre + k, v); };
+            P.removeItem = function (k) { return del.call(this, pre + k); };
+            document.addEventListener("DOMContentLoaded", function () {
+              var b = document.createElement("div");
+              b.textContent = "Vorschau PR " + m[1];
+              b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;padding:3px 9px;border-radius:999px;" +
+                "background:#f5b400;color:#1a1200;font:600 12px/1.4 system-ui,sans-serif;pointer-events:none;opacity:.9";
+              document.body.appendChild(b);
+            });
+          })();
+          JS
+          sed -i 's|<head>|<head>\n  <script src="pr-vorschau.js"></script>|' _site/index.html
+          grep -q 'pr-vorschau.js' _site/index.html
+
+      - uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: _site
+          preview-branch: gh-pages
+          umbrella-dir: pr-preview
+          pr-number: ${{ github.event.pull_request.number || inputs.pr }}
+          action: ${{ github.event_name == 'workflow_dispatch' && 'deploy' || 'auto' }}
+          qr-code: true
