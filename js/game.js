@@ -3308,10 +3308,10 @@
   const obenRulesHtml = `
     <details class="rules"><summary>Regeln: Von oben</summary>
       <ul>
-        <li>Du siehst einen Ort ganz nah von oben (Satellitenbild) – meistens eine bekannte Stadt.</li>
+        <li>Du siehst einen Ort in Südtirol ganz nah von oben (Satellitenbild) – eine Stadt, ein Dorf, einen See, Berg oder eine Burg.</li>
         <li>Alle ${GEO.OBEN.stepMs / 1000} Sekunden zoomt das Bild ein Stück heraus. Tippe auf der zweiten Karte, wo das ist, und lege deine Nadel fest.</li>
         <li>Punkte wie bei „Wo liegt das?“ (bis 1000, je näher, desto mehr), aber mal einem Faktor: früh getippt ×1, dann ×0,85, ×0,7 … bis ×0,4.</li>
-        <li>Es kommen nur die wichtigsten Städte und ein paar Orte dran, die man von oben gut erkennt. Sie wiederholen sich erst, wenn alle dran waren.</li>
+        <li>Es kommen nur Orte aus Südtirol dran, die man von oben gut erkennt. Sie wiederholen sich erst, wenn alle dran waren.</li>
         <li><b>Finalrunde:</b> Das letzte Bild zählt doppelt.</li>
       </ul>
     </details>`;

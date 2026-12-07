@@ -1,39 +1,34 @@
 // Orte für „Wo liegt das?“ – [Name, Art, Breitengrad, Längengrad, schwer?]
 // Das fünfte Feld 1 markiert schwere Orte (für die Stufen „Leicht“ und „Profi“).
 window.SCHLAU10_GEO = {
-  // Nur für „Von oben“: die wichtigsten Städte und Orte mit hohem Wiedererkennungswert aus der Luft
+  // Nur für „Von oben“: Südtiroler Orte, die man aus der Luft gut erkennt (andere Orte waren zu schwer)
   oben: {
-    name: "Bekannte Städte & Orte", scale: 40, hidden: true,
-    bounds: [[39.5, -2], [54.5, 20.5]],
+    name: "Südtirol", scale: 10, hidden: true,
+    bounds: [[46.2, 10.35], [47.12, 12.5]],
     places: [
+      // Städte & Dörfer
       ["Bozen", "Stadt", 46.4983, 11.3548], ["Meran", "Stadt", 46.6713, 11.1594], ["Brixen", "Stadt", 46.7150, 11.6560],
-      ["Bruneck", "Stadt", 46.7966, 11.9367], ["Sterzing", "Stadt", 46.8960, 11.4330], ["Innsbruck", "Stadt", 47.2692, 11.4041],
-      ["Lienz", "Stadt", 46.8297, 12.7695], ["Trient", "Stadt", 46.0748, 11.1217], ["Reschensee mit Kirchturm", "See", 46.8336, 10.5185],
-      ["Kalterer See", "See", 46.3880, 11.2560], ["Pragser Wildsee", "See", 46.6943, 12.0857], ["Drei Zinnen", "Berg", 46.6187, 12.3022],
-      ["Verona", "Stadt", 45.4384, 10.9916], ["Venedig", "Stadt", 45.4408, 12.3155], ["Mailand", "Stadt", 45.4642, 9.1900],
-      ["Rom", "Stadt", 41.9028, 12.4964], ["Florenz", "Stadt", 43.7696, 11.2558], ["Neapel", "Stadt", 40.8518, 14.2681],
-      ["Bologna", "Stadt", 44.4949, 11.3426], ["Turin", "Stadt", 45.0703, 7.6869], ["Genua", "Stadt", 44.4056, 8.9463],
-      ["Triest", "Stadt", 45.6495, 13.7768], ["Pisa", "Stadt", 43.7228, 10.4017], ["Padua", "Stadt", 45.4064, 11.8768],
-      ["Sirmione (Gardasee)", "Halbinsel", 45.4920, 10.6080], ["Riva del Garda", "Stadt", 45.8858, 10.8406], ["Jesolo", "Badeort", 45.5340, 12.6440],
-      ["Rimini", "Stadt", 44.0678, 12.5695], ["Wien", "Stadt", 48.2082, 16.3738], ["Salzburg", "Stadt", 47.8095, 13.0550],
-      ["Graz", "Stadt", 47.0707, 15.4395], ["München", "Stadt", 48.1372, 11.5755], ["Berlin", "Stadt", 52.5200, 13.4050],
-      ["Hamburg", "Stadt", 53.5511, 9.9937], ["Frankfurt am Main", "Stadt", 50.1109, 8.6821], ["Köln", "Stadt", 50.9375, 6.9603],
-      ["Zürich", "Stadt", 47.3769, 8.5417], ["Paris", "Stadt", 48.8566, 2.3522], ["London", "Stadt", 51.5074, -0.1278],
-      ["Amsterdam", "Stadt", 52.3676, 4.9041], ["Barcelona", "Stadt", 41.3851, 2.1734], ["Prag", "Stadt", 50.0755, 14.4378],
-      ["Budapest", "Stadt", 47.4979, 19.0402],
-      ["Glurns", "Stadt", 46.6714, 10.5547], ["Seiser Alm", "Alm", 46.545, 11.62], ["Sellastock", "Berg", 46.511, 11.805],
-      ["Schloss Neuschwanstein", "Schloss", 47.5576, 10.7498], ["Zugspitze", "Berg", 47.4211, 10.9853], ["Hallstatt", "Ort", 47.5622, 13.6493],
-      ["Königssee", "See", 47.56, 12.98], ["Lindau (Insel)", "Stadt", 47.546, 9.684], ["Herrenchiemsee", "Insel", 47.862, 12.399],
-      ["Zell am See", "Ort", 47.325, 12.796], ["Achensee", "See", 47.45, 11.71],
-      ["Siena", "Stadt", 43.3183, 11.3316], ["Lucca", "Stadt", 43.8429, 10.5027], ["Bergamo (Città Alta)", "Stadt", 45.7037, 9.662],
-      ["Mantua", "Stadt", 45.1564, 10.7914], ["Como", "Stadt", 45.8081, 9.0852], ["San Marino", "Stadt", 43.9356, 12.4473],
-      ["Vatikanstadt", "Stadt", 41.9029, 12.4534], ["Assisi", "Stadt", 43.0707, 12.6175],
-      ["Ferrara", "Stadt", 44.8381, 11.6198], ["Pompeji", "Ausgrabung", 40.7489, 14.4848],
-      ["Mont-Saint-Michel", "Insel", 48.6361, -1.5115], ["Schloss Versailles", "Schloss", 48.8049, 2.1204], ["Bern", "Stadt", 46.948, 7.4474],
-      ["Genf", "Stadt", 46.2044, 6.1432], ["Monaco", "Stadt", 43.7384, 7.4246], ["Straßburg", "Stadt", 48.5815, 7.7505],
-      ["Bled", "See", 46.3625, 14.0938], ["Dubrovnik", "Stadt", 42.6407, 18.1077], ["Krakau", "Stadt", 50.0614, 19.9366],
-      ["Dresden", "Stadt", 51.0504, 13.7373], ["Helgoland", "Insel", 54.1824, 7.8857], ["Brügge", "Stadt", 51.2093, 3.2247],
-      ["Luxemburg", "Stadt", 49.6116, 6.1319] ] },
+      ["Bruneck", "Stadt", 46.7966, 11.9367], ["Sterzing", "Stadt", 46.8960, 11.4330], ["Glurns", "Stadt", 46.6714, 10.5547],
+      ["Klausen", "Stadt", 46.6390, 11.5660], ["Leifers", "Stadt", 46.4280, 11.3390], ["Schlanders", "Dorf", 46.6280, 10.7740],
+      ["Mals", "Dorf", 46.6870, 10.5470], ["Kaltern", "Dorf", 46.4140, 11.2430], ["Lana", "Dorf", 46.6110, 11.1580],
+      ["Neumarkt", "Dorf", 46.3180, 11.2730], ["Eppan an der Weinstraße", "Dorf", 46.4575, 11.2600], ["Tramin", "Dorf", 46.3437, 11.2425],
+      ["Naturns", "Dorf", 46.6496, 11.0066], ["Toblach", "Dorf", 46.7300, 12.2200], ["Innichen", "Dorf", 46.7330, 12.2810],
+      ["Sexten", "Dorf", 46.7020, 12.3530], ["St. Ulrich in Gröden", "Dorf", 46.5770, 11.6720], ["Wolkenstein in Gröden", "Dorf", 46.5560, 11.7550],
+      ["Corvara", "Dorf", 46.5500, 11.8740], ["Kastelruth", "Dorf", 46.5670, 11.5600], ["Sand in Taufers", "Dorf", 46.9200, 11.9550],
+      ["Sulden", "Dorf", 46.5167, 10.5958],
+      // Berge, Almen & Pässe
+      ["Drei Zinnen", "Berg", 46.6187, 12.3022], ["Seiser Alm", "Alm", 46.545, 11.62], ["Sellastock", "Berg", 46.511, 11.805],
+      ["Langkofel", "Berg", 46.5281, 11.7330], ["Schlern", "Berg", 46.5067, 11.5830], ["Kronplatz", "Berg", 46.7392, 11.9575],
+      ["Ortler", "Berg", 46.5089, 10.5446], ["Stilfser Joch", "Pass", 46.5287, 10.4530], ["Brennerpass", "Pass", 47.0040, 11.5060],
+      ["Grödner Joch", "Pass", 46.5500, 11.8080],
+      // Seen
+      ["Reschensee mit Kirchturm", "See", 46.8336, 10.5185], ["Kalterer See", "See", 46.3880, 11.2560], ["Pragser Wildsee", "See", 46.6943, 12.0857],
+      ["Karersee", "See", 46.4096, 11.5754], ["Antholzer See", "See", 46.8930, 12.1730], ["Vernagt-Stausee", "See", 46.7370, 10.8550],
+      ["Großer Montiggler See", "See", 46.4230, 11.2870],
+      // Burgen, Klöster, Sehenswertes
+      ["Schloss Tirol", "Burg", 46.6935, 11.1500], ["Schloss Sigmundskron", "Burg", 46.4836, 11.2982], ["Festung Franzensfeste", "Festung", 46.7880, 11.6100],
+      ["Kloster Neustift", "Kloster", 46.7360, 11.6490], ["Kloster Marienberg", "Kloster", 46.7030, 10.5180],
+      ["Gärten von Schloss Trauttmansdorff", "Garten", 46.6595, 11.1880] ] },
 
   suedtirol: {
     name: "Südtirol", scale: 10, // km: bei dieser Entfernung gibt es noch ~37 % der Punkte
