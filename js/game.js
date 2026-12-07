@@ -675,7 +675,7 @@
       case "land": LAND.start(S, o, now); break;
       case "slf": SLF.start(S, { ...o, free: true }, now); break;
       case "duell": ok = DU.start(S, { ...o, free: true, avoid: store.get("s10-du-seen") || [] }, now); break;
-      case "wand": ok = WAND.start(S, { ...o, avoid: store.get("s10-fw-seen") || [] }, now); break;
+      case "wand": ok = WAND.start(S, { ...o, full: true, avoid: store.get("s10-fw-seen") || [] }, now); break;
       case "frage": ok = FQ.start(S, { ...o, free: true }, now); break;
       case "schaetzen": case "hinweis": case "umriss": ok = QZ.start(S, { ...o, free: true }, now); break;
       case "siebzehn": case "stich": case "bus": ok = KG.start(S, { ...o, free: true }, now); break;

@@ -95,7 +95,7 @@
       const rank = st.seats.slice().sort((a, b) => (st.score[b] || 0) - (st.score[a] || 0));
       const w = st.winners || [];
       if (!v.qb) card = `<div class="fw-card fw-end fw-pod">${G.podiumHtml({ items: st.seats.map((id) => ({ id, name: nameOf(id), pts: st.score[id] || 0, txt: `${st.score[id] || 0} Punkte` })), winners: w, restartId: "fw-restart",
-          info: open ? `Gleich viele Züge für alle – ${open} ${open === 1 ? "Feld bleibt" : "Felder bleiben"} offen.` : "" })}</div>`;
+          info: st.early ? `Vorzeitig entschieden – niemand kann ${w[0] === me ? "dich" : esc(nameOf(w[0]))} rein rechnerisch noch einholen.` : open ? `Gleich viele Züge für alle – ${open} ${open === 1 ? "Feld bleibt" : "Felder bleiben"} offen.` : "" })}</div>`;
       else card = `<div class="fw-card fw-end"><div class="trophy">🏆</div>
         <b class="fw-win">${w.map((id) => esc(nameOf(id))).join(" & ")} ${w.length > 1 ? "gewinnen" : "gewinnt"} mit ${st.score[w[0]] || 0} Punkten!</b>
         ${open ? `<div class="fw-who">Gleich viele Züge für alle – ${open} ${open === 1 ? "Feld bleibt" : "Felder bleiben"} offen.</div>` : ""}

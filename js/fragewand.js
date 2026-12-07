@@ -36,9 +36,9 @@
     }));
     s.game = "wand"; s.phase = "wand";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
-    s.wand = { opts: { cats: (opts.cats || []).slice(), n: opts.n || 5, theme: opts.theme || null }, cats, board, seats,
+    s.wand = { opts: { cats: (opts.cats || []).slice(), n: opts.n || 5, theme: opts.theme || null, full: !!opts.full }, cats, board, seats,
       turn: Math.floor(Math.random() * seats.length), score: Object.fromEntries(seats.map((id) => [id, 0])),
-      step: "pick", cur: null, last: null, winners: null, round: 0,
+      step: "pick", cur: null, last: null, winners: null, round: 0, early: false,
       // gleich viele Züge für alle: nach der letzten vollen Runde ist Schluss (übrige Felder bleiben offen)
       turns: Math.floor(cats.length * PTS.length / seats.length) * seats.length };
     s.players.forEach((p) => { p.waiting = false; p.status = "active"; });
@@ -65,12 +65,34 @@
     st.round++;
     st.last = { n: st.round, k: c.k, r: c.r, by: c.by, given: c.given || "", ok: !!ok, judged: !!judged, checked: !!checked, appeal: !!st.cur.appeal, a: q.a, t: q.t, pts, key: keyOf(st.cats[c.k], c.r, st.board[c.k][c.r].i) };
     st.cur = null;
-    if (st.round >= (st.turns || Infinity) || st.board.every((col) => col.every((cell) => cell.done))) {
-      st.step = "final";
+    const over = st.round >= (st.turns || Infinity) || st.board.every((col) => col.every((cell) => cell.done));
+    if (!over) advance(s);
+    if (over || decided(s)) {
+      st.step = "final"; st.early = !over;
       const max = Math.max(...st.seats.map((id) => st.score[id] || 0));
       st.winners = st.seats.filter((id) => (st.score[id] || 0) === max);
       s.winners = st.winners;
-    } else { st.step = "pick"; advance(s); }
+    } else st.step = "pick";
+  }
+
+  // Rein rechnerisch entschieden? Genau einer führt, und kein anderer kommt mehr an ihn heran – nicht einmal zum
+  // Gleichstand, wenn er bei allen eigenen restlichen Zügen die wertvollsten offenen Felder richtig beantwortet
+  // (die anderen nehmen ihm keine weg, es gibt genug Felder). Ein möglicher Gleichstand (= geteilter Sieg) spielt weiter.
+  // Die restlichen Züge zählen reihum ab dem nächsten Wählenden. Fehlt gerade jemand (getrennt/pausiert), verschieben
+  // sich die Züge – dann wird nicht vorzeitig beendet. In der Stubenmeisterschaft (opts.full) zählen auch die hinteren
+  // Plätze, dort wird immer zu Ende gespielt.
+  function decided(s) {
+    const st = s.wand, n = st.seats.length;
+    if (st.opts.full || !st.turns || st.seats.some((id) => !active(s, id))) return false;
+    const sc = (id) => st.score[id] || 0, max = Math.max(...st.seats.map(sc));
+    if (st.seats.filter((id) => sc(id) === max).length !== 1) return false;
+    const open = st.board.flatMap((col, k) => col.map((cell, r) => (cell.done ? null : PTS[r]))).filter((x) => x !== null).sort((a, b) => b - a);
+    const left = st.turns - st.round;
+    return st.seats.every((id, i) => {
+      if (sc(id) === max) return true;
+      const mine = Math.floor(left / n) + (((i - st.turn + n) % n) < left % n ? 1 : 0); // eigene restliche Züge
+      return sc(id) + open.slice(0, mine).reduce((a, b) => a + b, 0) < max;
+    });
   }
 
   function apply(s, pid, a, isHost, now) {
@@ -132,7 +154,7 @@
       cats: st.cats.map((key) => { const c = catOf(key); return { key, ico: c.ico, name: c.name }; }),
       // Felder: offen = null; erledigt = wer, richtig?, die Antwort
       board: st.board.map((col, k) => col.map((cell, r) => cell.done ? { by: cell.done.by, ok: cell.done.ok, a: catOf(st.cats[k]).q[PTS[r]][cell.i].a } : null)),
-      cur, last: st.last, winners: st.winners, pts: PTS,
+      cur, last: st.last, winners: st.winners, pts: PTS, early: !!st.early,
     };
   }
 
