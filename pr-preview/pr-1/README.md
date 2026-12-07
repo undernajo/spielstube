@@ -6,7 +6,8 @@ Es braucht keinen eigenen Server. Die Schriften (Fredoka, Nunito, Noto Color Emo
 ## Spielen
 
 1. Die Seite muss für beide erreichbar sein, am einfachsten so:
-   - **GitHub Pages:** Die Seite läuft über GitHub Pages, ein Push auf `main` veröffentlicht sie.
+   - **GitHub Pages:** Die Seite läuft über GitHub Pages, ein Push auf `main` veröffentlicht sie (die Action „Seite veröffentlichen“ legt sie in den Branch `gh-pages`, von dem Pages ausliefert).
+   - **Vorschau eines Pull Requests:** Für jeden PR veröffentlicht die Action „PR-Vorschau“ die Seite unter `…/spielstube/pr-preview/pr-<Nummer>/`, der Link (mit QR-Code fürs Handy) steht als Kommentar im PR. Sie wird bei jedem Commit aktualisiert und beim Schließen wieder entfernt. Unten links steht „Vorschau PR n“; die Vorschau hat ihren eigenen Browser-Speicher, Stammstuben und Spielstände der echten Seite bleiben also unberührt. Mitspieler brauchen den Vorschau-Link, nicht den normalen.
    - Lokal testen: `python3 -m http.server 8000` und http://localhost:8000 in zwei Fenstern öffnen.
 2. Einer klickt **Neue Spielstube eröffnen** und schickt den Link (`…?room=ABCDE`) oder den 5-stelligen Code.
 3. Der andere öffnet den Link (oder gibt den Code ein). Dann startet der Gastgeber das Spiel.
@@ -68,7 +69,7 @@ Ein Wettlauf über ein Spielbrett, quer durch die Spiele.
 - **Fragewand (ab 2):** Tafel aus 5 Kategorien × 4 Fragen (10, 20, 30, 50 Punkte, je schwerer, desto mehr).
   - Reihum wählt jeder ein Feld und beantwortet die Frage allein – leichte Fragen oft mit vier Antworten zur Auswahl, sonst eintippen. Kleine Abweichungen und Tippfehler zählen; erkennt das Spiel eine Antwort nicht, sieht der Antwortende die Lösung und tippt „Weiter“ oder legt Einspruch ein, dann urteilen die anderen.
   - Falsch kostet nichts, kein Zeitlimit. Alle kommen gleich oft dran (geht es nicht auf, endet die Partie nach der letzten vollen Runde).
-  - **Vorzeitiges Ende:** Kann rein rechnerisch niemand mehr den Führenden einholen – auch nicht, wenn er bei allen eigenen restlichen Zügen die wertvollsten offenen Felder richtig beantwortet –, ist die Partie sofort vorbei. Reicht es noch für einen Gleichstand (= geteilter Sieg), wird weitergespielt. Fehlt gerade jemand (getrennt oder pausiert), wird nicht vorzeitig beendet. In der Stubenmeisterschaft wird immer zu Ende gespielt, weil dort auch die hinteren Plätze zählen. Der Gastgeber kann bis zu 5 Kategorien wählen, der Rest wird ausgelost. In der Stubenmeisterschaft: 3 ausgeloste Kategorien.
+  - **Vorzeitiges Ende:** Steht die ganze Rangfolge rein rechnerisch fest, ist die Partie sofort vorbei – also wenn kein Spieler mehr zu einem vor ihm aufschließen kann, auch nicht, wenn er bei allen eigenen restlichen Zügen die wertvollsten offenen Felder richtig beantwortet. Solange zwei gleichauf liegen oder jemand noch gleichziehen kann, wird weitergespielt. Fehlt gerade jemand (getrennt oder pausiert), wird nicht vorzeitig beendet. Gilt auch in der Stubenmeisterschaft.
   - Inhalt: 17 Kategorien mit zusammen 530 Fragen, pro Kategorie 9 auf den schweren Stufen 30 und 50 (`data/fragewand-data.js`); gespielte Fragen kommen erst wieder, wenn alle dran waren.
 - **Höher oder tiefer:** Ein Begriff mit Wert (z. B. „Schlern – 2.563 m“), daneben der nächste ohne Wert. Alle tippen gleichzeitig „höher“ oder „tiefer“ (bei Jahreszahlen „später“/„früher“). Gut zu zweit, ohne Zeitdruck.
   - Punkte mit **Serienbonus** (Standard): hintereinander richtig = 1, 2, 3 … Punkte, falsch setzt die Serie zurück (Punkte bleiben), jede Kategorie beginnt neu; wahlweise „Einfach“ (jeder richtige Tipp 1 Punkt).
