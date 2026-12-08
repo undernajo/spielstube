@@ -153,7 +153,8 @@ async function sendPush(sub, text, jwk, env, room) {
     method: "POST",
     headers: {
       Authorization: await vapidAuth(sub.endpoint, jwk, env),
-      TTL: String(6 * 3600), Urgency: "high", Topic: "stube" + room.slice(0, 16),
+      // kein Topic-Header: Apple lehnt ihn ab (400 BadWebPushTopic); ersetzt wird über das tag der Benachrichtigung
+      TTL: String(6 * 3600), Urgency: "high",
       "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
     },
     body: await encryptPayload(sub, text),
