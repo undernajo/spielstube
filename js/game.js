@@ -3742,8 +3742,8 @@
       pushBusy = true; lobbyRerender();
       try {
         const r = await EL.invite(roomCode, {
-          title: S && S.roomName ? `Spielstube „${S.roomName}“` : "Spielstube",
-          body: `${myName || "Der Gastgeber"} hat die Stube geöffnet – komm mitspielen!`,
+          title: `${myName || "Der Gastgeber"} lädt dich ein`,
+          body: S && S.roomName ? `Komm in die Stube „${S.roomName}“ und spiel mit!` : `Komm in die Stube ${roomCode} und spiel mit!`,
           url: shareLink(),
           skipNames: view.players.filter((p) => p.connected).map((p) => p.name),
         });
