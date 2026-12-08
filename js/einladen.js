@@ -3,7 +3,7 @@
 // so angemeldeten Geräte mit „🔔 Frühere Mitspieler benachrichtigen“ in die Stube rufen.
 (function () {
   // Adresse des Push-Dienstes (Cloudflare Worker, siehe README). Leer = Funktion ist ausgeblendet.
-  const PUSH_URL = "";
+  const PUSH_URL = "https://spielstube-push.halogen-during281.workers.dev";
 
   const enabled = () => !!PUSH_URL;
   const supported = () => enabled() && window.isSecureContext && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
