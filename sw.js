@@ -9,7 +9,8 @@ self.addEventListener("push", (e) => {
   e.waitUntil(self.registration.showNotification(d.title || "Spielstube", {
     body: d.body || "Du bist eingeladen – komm mitspielen!",
     icon: "img/icon-192.png?v=3",
-    tag: d.tag || "spielstube", renotify: true,
+    // kein tag: jede Einladung ist eine eigene Benachrichtigung. Mit gleichem tag ersetzt Chrome am Mac
+    // die alte teils still, ohne Banner.
     data: { url: d.url || "./" },
   }));
 });
