@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <script src="pr-vorschau.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spielstube</title>
+  <meta name="description" content="Quiz, Watten & Co. – gemeinsam online spielen. Stube eröffnen, Code weitergeben, losspielen.">
+  <!-- nicht in Suchmaschinen: die Seite ist für Freunde gedacht (Linkvorschauen in WhatsApp & Co. gehen trotzdem) -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=3">
+  <link rel="icon" type="image/png" sizes="192x192" href="img/icon-192.png?v=3">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=3">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#120f2a">
+  <meta name="color-scheme" content="dark">
+  <!-- vom Home-Bildschirm aus wie eine App (iPhone/Android) -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Spielstube">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <!-- Vorschau beim Teilen des Links (WhatsApp, Signal, Telegram …) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Spielstube">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:title" content="Spielstube">
+  <meta property="og:description" content="Quiz, Watten & Co. – gemeinsam online spielen.">
+  <meta property="og:url" content="https://undernajo.github.io/spielstube/">
+  <meta property="og:image" content="https://undernajo.github.io/spielstube/img/og-image.png?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Spielstube – Quiz, Watten & Co. gemeinsam online spielen">
+  <meta name="twitter:card" content="summary_large_image">
+  <link href="fonts/fonts.css?v=39" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="style.css?v=39">
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal"></div>
+  <div id="modal2"></div>
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="data/fragen/standard-1.js?v=39"></script>
+  <script src="data/fragen/standard-2.js?v=39"></script>
+  <script src="data/fragen/standard-3.js?v=39"></script>
+  <script src="data/fragen/standard-4.js?v=39"></script>
+  <script src="data/fragen/standard-5.js?v=39"></script>
+  <script src="data/fragen/standard-6.js?v=39"></script>
+  <script src="data/fragen/suedtirol.js?v=39"></script>
+  <script src="data/fragen/wirtschaft.js?v=39"></script>
+  <script src="data/fragen/emoji.js?v=39"></script>
+  <script src="data/fragen/winter.js?v=39"></script>
+  <script src="data/fragen/film.js?v=39"></script>
+  <script src="data/fragen/kindheit.js?v=39"></script>
+  <script src="data/fragen/standard-natur.js?v=39"></script>
+  <script src="data/fragen/standard-geschichte.js?v=39"></script>
+  <script src="data/fragen/standard-sprache.js?v=39"></script>
+  <script src="data/fragen/mehr.js?v=39"></script>
+  <script src="js/logic.js?v=39"></script>
+  <script src="js/slf.js?v=39"></script>
+  <script src="js/wl.js?v=39"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="data/geo-places.js?v=39"></script>
+  <script src="js/geo.js?v=39"></script>
+  <script src="js/laender.js?v=39"></script>
+  <script src="data/hl-data.js?v=39"></script>
+  <script src="js/hl.js?v=39"></script>
+  <script src="data/duell-data.js?v=39"></script>
+  <script src="js/duell.js?v=39"></script>
+  <script src="data/fragewand-data.js?v=39"></script>
+  <script src="js/fragewand.js?v=39"></script>
+  <script src="data/frage-data.js?v=39"></script>
+  <script src="js/frage.js?v=39"></script>
+  <script src="js/watten-cards.js?v=39"></script>
+  <script src="js/watten.js?v=39"></script>
+  <script src="js/schnapsen.js?v=39"></script>
+  <script src="data/quiz-data.js?v=39"></script>
+  <script src="js/quiz.js?v=39"></script>
+  <script src="js/karten.js?v=39"></script>
+  <script src="js/querbeet.js?v=39"></script>
+  <script src="js/alm.js?v=39"></script>
+  <script src="js/klang.js?v=39"></script>
+  <script src="js/jagd.js?v=39"></script>
+  <script src="js/seilschaft.js?v=39"></script>
+  <script src="data/wer-data.js?v=39"></script>
+  <script src="js/wer.js?v=39"></script>
+  <script src="data/tick-data.js?v=39"></script>
+  <script src="js/tick.js?v=39"></script>
+  <script src="data/kurios-data.js?v=39"></script>
+  <script src="js/kurios.js?v=39"></script>
+  <script src="data/auktion-data.js?v=39"></script>
+  <script src="js/auktion.js?v=39"></script>
+  <script src="js/einladen.js?v=39"></script>
+  <script src="js/symbole.js?v=39"></script>
+  <script src="js/ansicht/slf.js?v=39"></script>
+  <script src="js/ansicht/wl.js?v=39"></script>
+  <script src="js/ansicht/geo.js?v=39"></script>
+  <script src="js/ansicht/hl.js?v=39"></script>
+  <script src="js/ansicht/frage.js?v=39"></script>
+  <script src="js/ansicht/duell.js?v=39"></script>
+  <script src="js/ansicht/fragewand.js?v=39"></script>
+  <script src="js/ansicht/watten.js?v=39"></script>
+  <script src="js/ansicht/schnapsen.js?v=39"></script>
+  <script src="js/ansicht/quiz.js?v=39"></script>
+  <script src="js/ansicht/karten.js?v=39"></script>
+  <script src="js/ansicht/querbeet.js?v=39"></script>
+  <script src="js/vorfuehrung.js?v=39"></script>
+  <script src="js/ansicht/laender.js?v=39"></script>
+  <script src="js/ansicht/alm.js?v=39"></script>
+  <script src="js/ansicht/jagd.js?v=39"></script>
+  <script src="js/ansicht/seilschaft.js?v=39"></script>
+  <script src="js/ansicht/wer.js?v=39"></script>
+  <script src="js/ansicht/tick.js?v=39"></script>
+  <script src="js/ansicht/kurios.js?v=39"></script>
+  <script src="js/ansicht/auktion.js?v=39"></script>
+  <script src="js/game.js?v=39"></script>
+</body>
+</html>
