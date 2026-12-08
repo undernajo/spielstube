@@ -47,7 +47,8 @@ export default {
       const room = String(body.room || url.searchParams.get("room") || "");
       if (!/^[0-9a-f]{64}$/.test(room)) return json({ error: "room" }, 400);
       const k = "r:" + room;
-      let list = (await env.SUBS.get(k, "json")) || [];
+      // KV hält gelesene Werte am Standort bis zu 60 s vor; 30 s ist das Minimum
+      let list = (await env.SUBS.get(k, { type: "json", cacheTtl: 30 })) || [];
 
       if (url.pathname === "/count") return json({ n: list.length, names: [...new Set(list.map((e) => e.name).filter(Boolean))] });
 
