@@ -4647,3 +4647,8 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   .au-list li { grid-template-columns: auto minmax(0, 1fr); }
   .au-list li small { grid-column: 2; text-align: left; }
 }
+
+/* Einladen per Benachrichtigung */
+.push-note { margin: 4px 0 0; }
+#pushInvite, #pushToggle:not(.sm) { width: 100%; margin-top: 8px; }
+.gc-bar #pushToggle { margin-top: 8px; }

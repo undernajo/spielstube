@@ -2011,6 +2011,7 @@
               <input id="link" type="hidden" value="${esc(shareLink())}"><button id="lobbyInvite" class="btn ghost sm" title="Mitspieler einladen" aria-label="Mitspieler einladen">🔗</button>
               <button id="leave" class="btn ghost sm" title="Stube verlassen" aria-label="Verlassen">✕</button></span></div>
           <div class="gc-chips">${chips}</div>
+          ${pushHtml(true)}
           ${meP ? `<div class="gc-pause">${meP.paused ? `<span class="muted small">Du pausierst – du schaust bei den Spielen nur zu.</span>` : ""}${pauseBtnHtml(meP, true)}</div>` : ""}
           ${status ? `<p class="err">${esc(status)}</p>` : ""}
         </div>
@@ -2082,7 +2083,7 @@
           <div class="panel lobby-col">
             <button type="button" class="code code-copy" id="copycode" title="Code kopieren" aria-label="Stuben-Code ${esc(view.code)} – zum Kopieren tippen">${esc(view.code)}</button>
             ${isFile ? `<p class="muted small">Schick deinen Mitspielern diesen Code. Sie öffnen das Spiel bei sich und geben ihn unter „Beitreten“ ein.</p>`
-              : `<input id="link" type="hidden" value="${esc(shareLink())}"><button id="lobbyInvite" class="btn">🔗 Mitspieler einladen</button>`}
+              : `<input id="link" type="hidden" value="${esc(shareLink())}"><button id="lobbyInvite" class="btn">🔗 Mitspieler einladen</button>${pushHtml()}`}
             ${isHost ? `<label class="field room-name"><span>Name der Stube <small>(zum Wiederöffnen)</small></span><input id="roomName" maxlength="20" placeholder="z. B. Familie" value="${esc(view.roomName || "")}"></label>`
               : view.roomName ? `<p class="room-name-g">${roomSignHtml(view.roomName, view.code, "sm")} ${esc(view.roomName)}</p>` : ""}
             <h3>Spieler</h3>
@@ -2128,6 +2129,7 @@
     });
     const li = app.querySelector("#lobbyInvite");
     if (li) li.onclick = invite;
+    bindPush();
     const rn = app.querySelector("#roomName");
     if (rn && isHost) { const save = () => { const nn = String(rn.value || "").trim().slice(0, 20); if (nn === (S.roomName || "")) return; S.roomName = nn; roomsPut("s10-myrooms", { code: roomCode, name: nn }); publish(); toast(nn ? `Gemerkt als „${nn}“ – auf der Startseite unter „Meine Stuben“.` : "Name entfernt.", "ok"); };
       rn.onchange = save; rn.onkeydown = (e) => { if (e.key === "Enter") rn.blur(); }; }
@@ -3691,6 +3693,66 @@
       addReport(rep);
       if (!isHost) sendUp({ type: "report", report: rep });
       close(); toast("Danke! Karte gemeldet – die Liste findest du in der Lobby und auf der Startseite.", "ok");
+    };
+  }
+
+  // ---------- Einladen per Benachrichtigung (js/einladen.js, Push-Dienst in worker/) ----------
+  // Gäste melden ihr Gerät für diese Stube an; der Gastgeber ruft später alle angemeldeten Geräte herbei.
+  const EL = window.Einladen;
+  let pushCount = null, pushCountAt = 0, pushCountCode = null, pushBusy = false, pushSig = "";
+  function pushHtml(compact) {
+    if (!EL || !EL.enabled() || !view) return "";
+    if (isHost) {
+      // neu nachfragen: andere Stube, nach einer Minute oder wenn jemand kommt oder geht (hat sich evtl. gerade angemeldet)
+      const sig = view.players.map((p) => p.name + (p.connected ? 1 : 0)).join("|");
+      if (pushCountCode !== roomCode || Date.now() - pushCountAt > 60000) { pushSig = sig; loadPushCount(); }
+      else if (sig !== pushSig) { pushSig = sig; clearTimeout(pushHtml.t); pushHtml.t = setTimeout(loadPushCount, 1500); }
+      const here = new Set(view.players.filter((p) => p.connected).map((p) => p.name.toLowerCase()));
+      const away = pushCount ? pushCount.names.filter((n) => !here.has(n.toLowerCase())) : [];
+      const note = !pushCount ? "" : !pushCount.n ? "Noch hat niemand Einladungen eingeschaltet. Mitspieler tippen dazu in der Lobby auf 🔔."
+        : away.length ? `Bekommen eine Benachrichtigung: ${away.map(esc).join(", ")}` : "Alle mit Benachrichtigung sind schon da.";
+      return `<button id="pushInvite" class="btn ghost" ${pushBusy || (pushCount && !away.length) ? "disabled" : ""}>🔔 Frühere Mitspieler benachrichtigen</button>${note ? `<p class="muted small push-note">${note}</p>` : ""}`;
+    }
+    if (EL.needsHomescreen()) return `<p class="muted small push-note">🔔 Einladungen aufs iPhone bekommen: Spielstube über „Teilen → Zum Home-Bildschirm“ hinzufügen und von dort öffnen.</p>`;
+    if (!EL.supported()) return "";
+    const on = EL.isOn(roomCode);
+    return `<button id="pushToggle" class="btn ghost ${compact ? "sm" : ""} ${on ? "cam-on" : ""}" ${pushBusy ? "disabled" : ""} title="${on ? "Keine Benachrichtigungen mehr zu dieser Stube" : "Benachrichtigung bekommen, wenn der Gastgeber einlädt"}">🔔 ${on ? "Einladungen an ✓" : "Bei Einladung benachrichtigen"}</button>`;
+  }
+  const lobbyRerender = () => { if (view && view.phase === "lobby") renderLobby(); };
+  async function loadPushCount() {
+    const code = roomCode;
+    pushCountCode = code; pushCountAt = Date.now();
+    try { const c = await EL.count(code); if (roomCode === code) { pushCount = c; lobbyRerender(); } } catch { pushCountAt = Date.now() - 45000; }
+  }
+  function bindPush() {
+    const t = app.querySelector("#pushToggle");
+    if (t) t.onclick = async () => {
+      const on = EL.isOn(roomCode);
+      pushBusy = true; lobbyRerender();
+      try {
+        if (on) { await EL.unsubscribe(roomCode); toast("Keine Einladungen mehr zu dieser Stube.", "info"); }
+        else { await EL.subscribe(roomCode, myName); toast("Eingeschaltet – lädt der Gastgeber ein, bekommst du eine Benachrichtigung.", "ok"); }
+      } catch (e) {
+        toast(e && e.message === "denied" ? "Benachrichtigungen sind für diese Seite blockiert – in den Browser-Einstellungen erlauben." : "Hat nicht geklappt – bitte später nochmal versuchen.", "bad");
+      }
+      pushBusy = false; lobbyRerender();
+    };
+    const b = app.querySelector("#pushInvite");
+    if (b) b.onclick = async () => {
+      pushBusy = true; lobbyRerender();
+      try {
+        const r = await EL.invite(roomCode, {
+          title: S && S.roomName ? `Spielstube „${S.roomName}“` : "Spielstube",
+          body: `${myName || "Der Gastgeber"} hat die Stube geöffnet – komm mitspielen!`,
+          url: shareLink(),
+          skipNames: view.players.filter((p) => p.connected).map((p) => p.name),
+        });
+        toast(r.sent ? `Benachrichtigung an ${r.sent} ${r.sent === 1 ? "Gerät" : "Geräte"} geschickt.` : "Kein Gerät erreicht.", r.sent ? "ok" : "info");
+        pushCount = null; loadPushCount();
+      } catch (e) {
+        toast(e && e.info && e.info.wait ? `Gerade erst eingeladen – in ${e.info.wait} s nochmal möglich.` : "Benachrichtigen hat nicht geklappt – bitte später nochmal versuchen.", "bad");
+      }
+      pushBusy = false; lobbyRerender();
     };
   }
 

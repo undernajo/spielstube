@@ -1,0 +1,8 @@
+# Nur nötig für die Einrichtung per Kommandozeile (npx wrangler deploy), siehe README.
+name = "spielstube-push"
+main = "push-worker.js"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "SUBS"
+id = "HIER_DIE_KV_ID_EINTRAGEN"

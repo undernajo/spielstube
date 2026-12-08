@@ -17,11 +17,26 @@ Lädt er die Seite neu, kann er mit **Laufendes Spiel fortsetzen** weitermachen.
 
 **Stammstuben:** Jede eröffnete Stube merkt sich das Gerät des Gastgebers (in der Lobby kann er ihr einen Namen geben, z. B. „Familie“). Auf der Startseite steht sie unter **Meine Stuben** → „Öffnen“ startet eine frische Lobby mit demselben Code, der alte Link gilt also wieder. Gäste finden besuchte Stuben unter **Zuletzt dabei** → „Beitreten“ (wer zu früh kommt, wartet, bis die Stube offen ist). Ist die Stube gerade schon offen (anderes Gerät/Tab), wird sie nicht ein zweites Mal geöffnet. Die Listen liegen nur im jeweiligen Browser.
 
+**Einladen per Benachrichtigung:** Gäste tippen in der Lobby auf **🔔 Bei Einladung benachrichtigen** und erlauben Benachrichtigungen. Öffnet der Gastgeber die Stube später wieder, schickt **🔔 Frühere Mitspieler benachrichtigen** allen so angemeldeten Geräten eine Benachrichtigung; ein Tipp darauf öffnet die Stube. Wer schon in der Lobby ist, bekommt keine. Auf dem iPhone/iPad geht das nur, wenn die Spielstube über „Teilen → Zum Home-Bildschirm“ hinzugefügt und von dort geöffnet wurde (ab iOS 16.4). Die Knöpfe erscheinen erst, wenn der Push-Dienst eingerichtet ist (siehe unten).
+
+### Push-Dienst einrichten (einmalig)
+
+Benachrichtigungen müssen von einem Server signiert verschickt werden; das übernimmt ein kleiner Cloudflare Worker (`worker/push-worker.js`, der Gratis-Tarif reicht). Er speichert pro Stube nur die angemeldeten Geräte, die Stube selbst kennt er nur als Prüfsumme ihres Codes.
+
+1. Bei [Cloudflare](https://dash.cloudflare.com/sign-up) ein kostenloses Konto anlegen.
+2. **Storage & Databases → KV → Create**: Namensraum `spielstube-push` anlegen.
+3. **Workers & Pages → Create → Worker** („Hello World“), Name z. B. `spielstube-push`, **Deploy**. Dann **Edit code**, den Inhalt von `worker/push-worker.js` hineinkopieren und **Deploy**.
+4. Beim Worker unter **Settings → Bindings → Add → KV namespace**: Variablenname `SUBS`, Namensraum `spielstube-push`.
+5. Die Adresse des Workers (`https://spielstube-push.<name>.workers.dev`) in `js/einladen.js` bei `PUSH_URL` eintragen und veröffentlichen.
+
+Den Schlüssel zum Signieren (VAPID) erzeugt der Worker beim ersten Aufruf selbst und legt ihn im KV ab. Wer lieber die Kommandozeile nimmt: KV-ID in `worker/wrangler.toml` eintragen und dort `npx wrangler deploy` ausführen.
+
 Die Spielzüge sind mit einem Schlüssel aus dem Stuben-Code verschlüsselt (AES-GCM). Auch der Kanalname auf dem Server verrät den Code nicht. Nur wer den Code kennt, kann mitlesen oder mitspielen. Dafür muss die Seite über `https://` (z. B. GitHub Pages) oder `http://localhost` geöffnet werden.
 
 ## Ordner
 
 - `index.html`, `style.css`: Einstieg und Gestaltung
+- `js/einladen.js`, `sw.js`, `worker/`: Einladen per Benachrichtigung (Anmelden, Service Worker, Push-Dienst)
 - `js/`: Spiellogik, ein Skript pro Spiel; `game.js` hält alles zusammen (Verbindung, Lobby, Zehnkampf); `symbole.js`: gezeichnete Spielsymbole
 - `js/ansicht/`: Darstellung der einzelnen Spiele; jede Datei bekommt von `game.js` den gemeinsamen Kontext `G` (Helfer wie `esc`, `send`, `render` und aktuelle Werte wie `G.view`, `G.myId`)
 - `data/`: Inhalte der Spiele (`*-data.js`, Orte, Länderkarte); `data/fragen/`: Zehnkampf-Karten
