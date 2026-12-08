@@ -3747,7 +3747,10 @@
           url: shareLink(),
           skipNames: view.players.filter((p) => p.connected).map((p) => p.name),
         });
-        toast(r.sent ? `Benachrichtigung an ${r.sent} ${r.sent === 1 ? "Gerät" : "Geräte"} geschickt.` : "Kein Gerät erreicht.", r.sent ? "ok" : "info");
+        const why = (r.errors || []).map((x) => `${x.name || x.host}: ${x.status} ${x.reason || ""}`.trim()).join("; ");
+        if (why) console.warn("Einladen:", r);
+        toast(r.sent ? `Benachrichtigung an ${r.sent} ${r.sent === 1 ? "Gerät" : "Geräte"} geschickt.${why ? " Nicht erreicht: " + why : ""}`
+          : r.targets === 0 ? "Kein Gerät zum Benachrichtigen (dieses Gerät und alle in der Stube werden übersprungen)." : `Kein Gerät erreicht – ${why}`, r.sent ? "ok" : "bad");
         pushCount = null; loadPushCount();
       } catch (e) {
         toast(e && e.info && e.info.wait ? `Gerade erst eingeladen – in ${e.info.wait} s nochmal möglich.` : "Benachrichtigen hat nicht geklappt – bitte später nochmal versuchen.", "bad");

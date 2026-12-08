@@ -79,12 +79,15 @@ export default {
         const skip = new Set((body.skipNames || []).map((n) => String(n).toLowerCase()));
         const jwk = await vapidJwk(env);
         const targets = list.filter((e) => e.sub.endpoint !== body.skipEndpoint && !skip.has(String(e.name || "").toLowerCase()));
-        const res = await Promise.all(targets.map((e) => sendPush(e.sub, payload, jwk, env, room).catch(() => 0)));
+        const out = await Promise.all(targets.map((e) => sendPush(e.sub, payload, jwk, env, room).catch((err) => ({ status: 0, reason: String((err && err.message) || err) }))));
+        const res = out.map((o) => o.status);
         const gone = new Set(targets.filter((_, i) => res[i] === 404 || res[i] === 410).map((e) => e.sub.endpoint));
         if (gone.size) list = list.filter((e) => !gone.has(e.sub.endpoint));
         if (list.length) await env.SUBS.put(k, JSON.stringify(list), { expirationTtl: KEEP }); // eine Einladung hält die Anmeldungen frisch
         else await env.SUBS.delete(k);
-        return json({ sent: res.filter((s) => s >= 200 && s < 300).length, gone: gone.size, n: list.length });
+        // Fehler mit Antwort des Push-Dienstes zurückgeben, damit man sieht, woran es lag
+        const errors = targets.map((e, i) => ({ host: new URL(e.sub.endpoint).host, name: e.name, ...out[i] })).filter((o) => !(o.status >= 200 && o.status < 300));
+        return json({ sent: res.filter((s) => s >= 200 && s < 300).length, gone: gone.size, n: list.length, targets: targets.length, errors });
       }
       return json({ error: "not found" }, 404);
     } catch (e) {
@@ -155,5 +158,5 @@ async function sendPush(sub, text, jwk, env, room) {
     },
     body: await encryptPayload(sub, text),
   });
-  return r.status;
+  return { status: r.status, reason: r.ok ? "" : clip(await r.text().catch(() => ""), 300) };
 }
