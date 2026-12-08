@@ -3711,7 +3711,8 @@
       const away = pushCount ? pushCount.names.filter((n) => !here.has(n.toLowerCase())) : [];
       const note = !pushCount ? "" : !pushCount.n ? "Noch hat niemand Einladungen eingeschaltet. Mitspieler tippen dazu in der Lobby auf 🔔."
         : away.length ? `Bekommen eine Benachrichtigung: ${away.map(esc).join(", ")}` : "Alle mit Benachrichtigung sind schon da.";
-      return `<button id="pushInvite" class="btn ghost" ${pushBusy || (pushCount && !away.length) ? "disabled" : ""}>🔔 Frühere Mitspieler benachrichtigen</button>${note ? `<p class="muted small push-note">${note}</p>` : ""}`;
+      // Die Liste ist bis zu einer Minute alt (Zwischenspeicher des Push-Dienstes) – Knopf darum nie sperren
+      return `<button id="pushInvite" class="btn ghost" ${pushBusy ? "disabled" : ""}>🔔 Frühere Mitspieler benachrichtigen</button>${note ? `<p class="muted small push-note">${note}</p>` : ""}`;
     }
     if (EL.needsHomescreen()) return `<p class="muted small push-note">🔔 Einladungen aufs iPhone bekommen: Spielstube über „Teilen → Zum Home-Bildschirm“ hinzufügen und von dort öffnen.</p>`;
     if (!EL.supported()) return "";
@@ -3719,6 +3720,8 @@
     return `<button id="pushToggle" class="btn ghost ${compact ? "sm" : ""} ${on ? "cam-on" : ""}" ${pushBusy ? "disabled" : ""} title="${on ? "Keine Benachrichtigungen mehr zu dieser Stube" : "Benachrichtigung bekommen, wenn der Gastgeber einlädt"}">🔔 ${on ? "Einladungen an ✓" : "Bei Einladung benachrichtigen"}</button>`;
   }
   const lobbyRerender = () => { if (view && view.phase === "lobby") renderLobby(); };
+  // Gastgeber in der Lobby: alle 30 s nachsehen, ob sich jemand neu angemeldet hat
+  setInterval(() => { if (isHost && view && view.phase === "lobby" && EL && EL.enabled() && !document.hidden) loadPushCount(); }, 30000);
   async function loadPushCount() {
     const code = roomCode;
     pushCountCode = code; pushCountAt = Date.now();
