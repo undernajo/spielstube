@@ -1,0 +1,184 @@
+// „Wer wagt, gewinnt“ – Spiellogik (läuft beim Gastgeber, testbar in Node). Zustand in s.muenz.
+// Alle starten mit 50 Münzen. Pro Frage wird zuerst nur die Kategorie gezeigt; alle setzen verdeckt und gleichzeitig
+// (0 bis alles, kein Mindesteinsatz). Dann kommt die Frage mit vier Antworten, alle antworten verdeckt.
+// Richtig = Einsatz verdoppelt (+Einsatz), falsch = Einsatz weg. Wer auf 0 fällt, bekommt eine Trostmünze.
+// Zum Schluss die Masterfrage (Schätzfrage mit vier Zahlen): Jeder verteilt ALLE seine Münzen auf die vier Antworten
+// und behält nur, was auf der richtigen liegt. Wer am Ende die meisten Münzen hat, gewinnt.
+// Fragen: Auswahlfragen der Fragewand (Kategorie + vier Antworten); Masterfrage: Schätzfragen aus „Schätzen“.
+(function (root) {
+  const START = 50;
+  const SIZES = { "6": { name: "Kurz (6 Fragen + Masterfrage)", n: 6 }, "8": { name: "Mittel (8 Fragen + Masterfrage)", n: 8 }, "10": { name: "Lang (10 Fragen + Masterfrage)", n: 10 } };
+  const wand = () => root.SCHLAU10_WAND || [];
+  const schaetzen = () => (root.SCHLAU10_QUIZ && root.SCHLAU10_QUIZ.schaetzen) || [];
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const active = (s, id) => { const p = s.players.find((x) => x.id === id); return !!(p && p.connected && !p.paused); };
+
+  // Alle Auswahlfragen (genau vier Antworten) nach Kategorie: Schlüssel „kategorie:stufe:index“
+  function pool() {
+    const out = {};
+    wand().forEach((c) => Object.keys(c.q).forEach((pt) => c.q[pt].forEach((q, i) => {
+      if (q.c && q.c.length === 4 && q.c.includes(q.a)) (out[c.key] = out[c.key] || []).push(c.key + ":" + pt + ":" + i);
+    })));
+    return out;
+  }
+  const qOf = (key) => { const [k, pt, i] = key.split(":"); const c = wand().find((x) => x.key === k); return { cat: c, q: c.q[pt][Number(i)] }; };
+
+  // Masterfrage aus einer Schätzfrage: vier Zahlen im gleichen Abstand, die richtige an zufälliger Stelle
+  function niceStep(x, minStep) {
+    const e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e;
+    const n = (f < 1.5 ? 1 : f < 2.25 ? 2 : f < 3.5 ? 2.5 : f < 7.5 ? 5 : 10) * e;
+    return Math.max(minStep, Math.round(n * 1000) / 1000);
+  }
+  function masterFrom(row) {
+    const [t, v, unit] = row;
+    const year = unit === "" && Number.isInteger(v) && v > 1000 && v < 2100;
+    const dec = Number.isInteger(v) ? 0 : String(v).split(".")[1].length;
+    const step = year ? pick(v >= 1900 ? [3, 4, 5, 6] : v >= 1600 ? [5, 10, 15] : [20, 25, 50])
+      : niceStep(Math.abs(v) * (0.12 + Math.random() * 0.1), Math.pow(10, -dec));
+    let p = Math.floor(Math.random() * 4);
+    if (v > 0) p = Math.min(p, Math.ceil(v / step) - 1); // keine Null und nichts Negatives
+    const opts = [0, 1, 2, 3].map((i) => Math.round((v + (i - p) * step) * 1000) / 1000);
+    return { t, unit, year, opts, right: p };
+  }
+
+  function start(s, opts) {
+    opts = opts || {};
+    const seats = s.players.filter((p) => p.connected && !p.paused).map((p) => p.id);
+    const P = pool(), cats = Object.keys(P);
+    if (seats.length < 2 || !cats.length || !schaetzen().length) return false;
+    const size = SIZES[String(opts.size)] ? String(opts.size) : "8";
+    const n = SIZES[size].n, avoid = new Set(opts.avoid || []);
+    // jede Frage aus einer anderen Kategorie (reichen sie nicht, dann wieder von vorn), ungespielte zuerst
+    const qs = [];
+    let order = [];
+    while (qs.length < n) {
+      if (!order.length) order = shuffle(cats.slice());
+      const k = order.shift(), fresh = P[k].filter((x) => !avoid.has(x) && !qs.includes(x)), all = P[k].filter((x) => !qs.includes(x));
+      const from = fresh.length ? fresh : all;
+      if (from.length) qs.push(pick(from));
+      if (!cats.some((c) => P[c].some((x) => !qs.includes(x)))) break;
+    }
+    const mi = Math.floor(Math.random() * schaetzen().length);
+    s.game = "muenz"; s.phase = "muenz";
+    s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
+    s.muenz = { opts: { size }, seats, start: START, coins: Object.fromEntries(seats.map((id) => [id, START])),
+      qs, idx: 0, step: "bet", bets: {}, picks: {}, last: null, history: [],
+      master: masterFrom(schaetzen()[mi]), dist: {}, mres: null, move: 0, winners: null };
+    s.players.forEach((p) => { p.waiting = false; p.status = "active"; });
+    return true;
+  }
+
+  const need = (s) => s.muenz.seats.filter((id) => active(s, id));
+  const cur = (st) => qOf(st.qs[st.idx]);
+  const rightOf = (q) => q.c.indexOf(q.a);
+
+  // alle (anwesenden) fertig? Dann weiter – Fehlende setzen 0, antworten nicht bzw. verteilen gleichmäßig
+  function check(s, force) {
+    const st = s.muenz;
+    if (st.step === "bet" && (force || need(s).every((id) => id in st.bets))) {
+      st.seats.forEach((id) => { if (!(id in st.bets)) st.bets[id] = 0; });
+      st.step = "answer"; st.move++; return true;
+    }
+    if (st.step === "answer" && (force || need(s).every((id) => id in st.picks))) { resolve(s); return true; }
+    if (st.step === "master" && (force || need(s).every((id) => id in st.dist))) { resolveMaster(s); return true; }
+    return false;
+  }
+  function resolve(s) {
+    const st = s.muenz, { q } = cur(st), right = rightOf(q), res = {};
+    st.seats.forEach((id) => {
+      const bet = st.bets[id] || 0, p = id in st.picks ? st.picks[id] : null, ok = p === right;
+      const before = st.coins[id];
+      st.coins[id] += ok ? bet : -bet;
+      const trost = st.coins[id] <= 0;
+      if (trost) st.coins[id] = 1;
+      res[id] = { bet, pick: p, ok, before, after: st.coins[id], trost };
+    });
+    st.last = { idx: st.idx, right, res };
+    st.history.push({ key: st.qs[st.idx], res });
+    st.step = "reveal"; st.move++;
+  }
+  function resolveMaster(s) {
+    const st = s.muenz, m = st.master, res = {};
+    st.seats.forEach((id) => {
+      let d = st.dist[id];
+      if (!d) { const c = st.coins[id], b = Math.floor(c / 4); d = [0, 1, 2, 3].map((i) => b + (i < c - 4 * b ? 1 : 0)); st.dist[id] = d; }
+      res[id] = { before: st.coins[id], dist: d.slice(), after: d[m.right] };
+      st.coins[id] = d[m.right];
+    });
+    st.mres = res; st.step = "mreveal"; st.move++;
+  }
+  function finish(s) {
+    const st = s.muenz, top = Math.max(...st.seats.map((id) => st.coins[id]));
+    st.winners = st.seats.filter((id) => st.coins[id] === top); s.winners = st.winners;
+    st.step = "final"; st.move++;
+  }
+
+  function apply(s, pid, a, isHost) {
+    const st = s.muenz;
+    if (!st || !a) return false;
+    const seated = st.seats.includes(pid);
+    switch (a.type) {
+      case "mzBet": { // Einsatz: ganze Münzen von 0 bis alles; einmal abgegeben, gilt er
+        const amt = Math.round(Number(a.amt));
+        if (st.step !== "bet" || Number(a.k) !== st.idx || !seated || pid in st.bets) return false;
+        if (!(amt >= 0) || amt > st.coins[pid]) return false;
+        st.bets[pid] = amt; st.move++; check(s); return true;
+      }
+      case "mzAnswer": {
+        const c = Number(a.c);
+        if (st.step !== "answer" || Number(a.k) !== st.idx || !seated || pid in st.picks || !(c >= 0 && c < 4)) return false;
+        st.picks[pid] = c; st.move++; check(s); return true;
+      }
+      case "mzNext": { // nach der Auflösung: nächste Frage oder Masterfrage
+        if (st.step !== "reveal" || Number(a.k) !== st.idx || (!seated && !isHost)) return false;
+        st.idx++; st.bets = {}; st.picks = {}; st.move++;
+        st.step = st.idx >= st.qs.length ? "master" : "bet";
+        return true;
+      }
+      case "mzMaster": { // Verteilung auf die vier Antworten: ganze Münzen, zusammen genau alles
+        const d = Array.isArray(a.dist) ? a.dist.map((x) => Math.round(Number(x))) : null;
+        if (st.step !== "master" || !seated || pid in st.dist || !d || d.length !== 4 || d.some((x) => !(x >= 0))) return false;
+        if (d.reduce((x, y) => x + y, 0) !== st.coins[pid]) return false;
+        st.dist[pid] = d; st.move++; check(s); return true;
+      }
+      case "mzFinish":
+        if (st.step !== "mreveal" || (!seated && !isHost)) return false;
+        finish(s); return true;
+      case "mzSkip": // Gastgeber: nicht auf Fehlende warten
+        if (!isHost || !["bet", "answer", "master"].includes(st.step)) return false;
+        return check(s, true);
+    }
+    return false;
+  }
+  // z. B. jemand ist gegangen oder pausiert: dann nicht mehr auf ihn warten
+  function tick(s) { return !!(s.phase === "muenz" && s.muenz && check(s)); }
+
+  // Eigener Einsatz, eigene Antwort und Verteilung – bis zur Auflösung nur für einen selbst
+  function privateState(s, id) {
+    const st = s.muenz;
+    if (!st || !st.seats.includes(id)) return null;
+    return { mz: true, idx: st.idx, step: st.step, bet: id in st.bets ? st.bets[id] : null, pick: id in st.picks ? st.picks[id] : null, dist: st.dist[id] ? st.dist[id].slice() : null };
+  }
+  function publicState(s) {
+    const st = s.muenz;
+    if (!st) return null;
+    const q = st.idx < st.qs.length ? cur(st) : null, m = st.master, inMaster = ["master", "mreveal", "final"].includes(st.step);
+    return {
+      step: st.step, move: st.move, seats: st.seats.slice(), idx: st.idx, total: st.qs.length, start: st.start,
+      coins: { ...st.coins }, need: need(s),
+      betDone: Object.keys(st.bets), pickDone: Object.keys(st.picks), distDone: Object.keys(st.dist),
+      // Kategorie sofort, die Frage erst nach dem Setzen
+      cat: q && !inMaster ? { ico: q.cat.ico, name: q.cat.name } : null,
+      q: q && !inMaster && st.step !== "bet" ? { t: q.q.t, c: q.q.c.slice() } : null,
+      last: st.step === "reveal" ? st.last : null,
+      master: inMaster ? { t: m.t, unit: m.unit, year: m.year, opts: m.opts.slice(), right: st.step === "master" ? null : m.right } : null,
+      mres: st.step === "master" ? null : st.mres,
+      history: st.step === "final" ? st.history.map((h) => ({ cat: qOf(h.key).cat.ico, res: h.res })) : null,
+      winners: st.winners,
+    };
+  }
+  const usedKeys = (st) => st.qs.slice(0, st.step === "bet" ? st.idx : st.idx + 1);
+
+  root.S10Muenz = { start, apply, tick, publicState, privateState, usedKeys, SIZES, START, masterFrom, pool };
+})(typeof window !== "undefined" ? window : globalThis);
