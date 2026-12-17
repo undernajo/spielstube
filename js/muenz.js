@@ -5,25 +5,24 @@
 // Richtig = Einsatz verdoppelt (+Einsatz), falsch = Einsatz weg. Wer auf 0 fällt, bekommt eine Trostmünze.
 // Zum Schluss die Masterfrage (Schätzfrage mit vier Zahlen): Jeder verteilt ALLE seine Münzen auf die vier Antworten
 // und behält nur, was auf der richtigen liegt. Wer am Ende die meisten Münzen hat, gewinnt.
-// Fragen: die Eintippfragen der Fragewand (Kategorie, kurze Antwort mit Schreibvarianten); Masterfrage: Schätzfragen aus „Schätzen“.
+// Fragen: eigener Pool in data/muenz-data.js (jede Frage mit eigener Kategorie, kurze Antwort mit Schreibvarianten);
+// Masterfrage: Schätzfragen aus „Schätzen“.
 (function (root) {
   const START = 50;
   const BET_MIN = 5, BET_MAX = 20;
   // erlaubter Einsatz bei so vielen Münzen: 5 bis 20, wer weniger hat, setzt alles
   const betRange = (coins) => ({ lo: Math.min(BET_MIN, coins), hi: Math.min(BET_MAX, coins) });
   const SIZES = { "6": { name: "Kurz (6 Fragen + Masterfrage)", n: 6 }, "8": { name: "Mittel (8 Fragen + Masterfrage)", n: 8 }, "10": { name: "Lang (10 Fragen + Masterfrage)", n: 10 } };
-  const wand = () => root.SCHLAU10_WAND || [];
+  const data = () => root.SCHLAU10_MUENZ || [];
   const schaetzen = () => (root.SCHLAU10_QUIZ && root.SCHLAU10_QUIZ.schaetzen) || [];
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const active = (s, id) => { const p = s.players.find((x) => x.id === id); return !!(p && p.connected && !p.paused); };
 
-  // Alle Eintippfragen (ohne Antworten zur Auswahl) nach Kategorie: Schlüssel „kategorie:stufe:index“
+  // Alle Fragen nach Kategorie; Schlüssel ist der Fragetext (bleibt gleich, auch wenn Fragen dazukommen)
   function pool() {
     const out = {};
-    wand().forEach((c) => Object.keys(c.q).forEach((pt) => c.q[pt].forEach((q, i) => {
-      if (!q.c && q.a) (out[c.key] = out[c.key] || []).push(c.key + ":" + pt + ":" + i);
-    })));
+    data().forEach((q) => { if (q.t && q.a) (out[q.k] = out[q.k] || []).push(q.t); });
     return out;
   }
   // Eingetippte Antwort prüfen: kleine Tippfehler, Umlaute, Groß/Klein und Schreibvarianten zählen;
@@ -39,7 +38,7 @@
     }
     return false;
   }
-  const qOf = (key) => { const [k, pt, i] = key.split(":"); const c = wand().find((x) => x.key === k); return { cat: c, q: c.q[pt][Number(i)] }; };
+  const qOf = (key) => { const q = data().find((x) => x.t === key) || data()[0]; return { cat: { ico: q.i || "❓", name: q.k }, q }; };
 
   // Masterfrage aus einer Schätzfrage: vier Zahlen im gleichen Abstand, die richtige an zufälliger Stelle
   function niceStep(x, minStep) {
@@ -62,19 +61,16 @@
   function start(s, opts) {
     opts = opts || {};
     const seats = s.players.filter((p) => p.connected && !p.paused).map((p) => p.id);
-    const P = pool(), cats = Object.keys(P);
-    if (seats.length < 2 || !cats.length || !schaetzen().length) return false;
+    const P = pool();
+    if (seats.length < 2 || !Object.keys(P).length || !schaetzen().length) return false;
     const size = SIZES[String(opts.size)] ? String(opts.size) : "8";
     const n = SIZES[size].n, avoid = new Set(opts.avoid || []);
-    // jede Frage aus einer anderen Kategorie (reichen sie nicht, dann wieder von vorn), ungespielte zuerst
-    const qs = [];
-    let order = [];
-    while (qs.length < n) {
-      if (!order.length) order = shuffle(cats.slice());
-      const k = order.shift(), fresh = P[k].filter((x) => !avoid.has(x) && !qs.includes(x)), all = P[k].filter((x) => !qs.includes(x));
-      const from = fresh.length ? fresh : all;
-      if (from.length) qs.push(pick(from));
-      if (!cats.some((c) => P[c].some((x) => !qs.includes(x)))) break;
+    // ungespielte Fragen zuerst, jede aus einer anderen Kategorie (reicht das nicht, dürfen sich Kategorien wiederholen)
+    const all = Object.values(P).flat(), catOf = (t) => qOf(t).q.k;
+    const qs = [], used = new Set();
+    for (const group of [shuffle(all.filter((t) => !avoid.has(t))), shuffle(all.filter((t) => avoid.has(t)))]) {
+      for (const t of group) { if (qs.length >= n) break; if (!used.has(catOf(t))) { qs.push(t); used.add(catOf(t)); } }
+      for (const t of group) { if (qs.length >= n) break; if (!qs.includes(t)) qs.push(t); }
     }
     // Masterfrage: keine, die schon als normale Frage dran ist (z. B. Ötzis Fundjahr)
     const texts = new Set(qs.map((k) => qOf(k).q.t.toLowerCase()));
