@@ -34,14 +34,15 @@
 
     let panel = "";
     if (st.step === "bet") {
-      if (betKey !== v.code + ":" + st.idx) { betKey = v.code + ":" + st.idx; betVal = Math.min(10, myCoins); }
-      betVal = Math.max(0, Math.min(betVal, myCoins));
-      const quick = [...new Set([0, Math.round(myCoins / 4), Math.round(myCoins / 2), myCoins])];
+      if (betKey !== v.code + ":" + st.idx) { betKey = v.code + ":" + st.idx; betVal = 10; }
+      const { lo, hi } = window.S10Muenz.betRange(myCoins);
+      betVal = Math.max(lo, Math.min(betVal, hi));
+      const quick = [...new Set([lo, 10, 15, hi].map((x) => Math.max(lo, Math.min(x, hi))))];
       const form = !seated ? `<p class="muted small">Du schaust zu.</p>`
         : iDone ? `<div class="mz-locked">🔒 Dein Einsatz: <b>${priv && priv.bet != null ? coin(priv.bet) : "abgegeben"}</b></div>${waitHtml("Die Einsätze sind verdeckt – aufgedeckt wird mit der Antwort.")}`
-        : `<p class="ku-ask">Du hast <b>${coin(myCoins)}</b>. Wie viel setzt du auf diese Kategorie? Richtig verdoppelt den Einsatz, falsch ist er weg.</p>
-          <div class="mz-bet"><input id="mz-range" type="range" min="0" max="${myCoins}" step="1" value="${betVal}"><b id="mz-betval">${betVal}</b><span>🪙</span></div>
-          <div class="au-bids">${quick.map((x) => `<button type="button" class="btn au-q" data-mzq="${x}">${x === myCoins ? "Alles" : x === 0 ? "Nichts" : x}</button>`).join("")}</div>
+        : `<p class="ku-ask">Du hast <b>${coin(myCoins)}</b>. ${lo === hi ? `Weil du weniger als 5 hast, setzt du diesmal alles: <b>${coin(hi)}</b>.` : `Wie viel setzt du auf diese Kategorie (${lo} bis ${hi})?`} Richtig verdoppelt den Einsatz, falsch ist er weg.</p>
+          <div class="mz-bet"><input id="mz-range" type="range" min="${lo}" max="${hi}" ${lo === hi ? "disabled" : ""} step="1" value="${betVal}"><b id="mz-betval">${betVal}</b><span>🪙</span></div>
+          <div class="au-bids">${quick.map((x) => `<button type="button" class="btn au-q" data-mzq="${x}">${x}</button>`).join("")}</div>
           <button type="button" id="mz-betgo" class="btn primary">Einsatz abgeben</button>`;
       panel = `${catHead(`Frage ${st.idx + 1} von ${st.total} · Kategorie`)}${form}`;
     } else if (st.step === "answer") {
