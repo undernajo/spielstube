@@ -8,7 +8,7 @@
   let mzRendered = null;
   const ABCD = ["A", "B", "C", "D"];
   // was man gerade einstellt, bleibt beim Neuzeichnen erhalten (andere setzen oder antworten derweil)
-  let betKey = null, betVal = 0, distKey = null, dist = [0, 0, 0, 0];
+  let betKey = null, betVal = 0, distKey = null, dist = [0, 0, 0, 0], ansKey = null, ansText = "", ansFocus = false;
   const coin = (n) => `${n} ${n === 1 ? "Münze" : "Münzen"}`;
   const sgn = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
   const num = (m, x) => m.year ? String(x) : x.toLocaleString("de-DE", { maximumFractionDigits: 3 });
@@ -46,23 +46,27 @@
           <button type="button" id="mz-betgo" class="btn primary">Einsatz abgeben</button>`;
       panel = `${catHead(`Frage ${st.idx + 1} von ${st.total} · Kategorie`)}${form}`;
     } else if (st.step === "answer") {
-      const myPick = priv ? priv.pick : null;
-      const opts = st.q.c.map((txt, i) => `<button type="button" class="ku-opt mz-opt ${myPick === i ? "chosen" : ""}" ${seated && !iDone ? `data-mzans="${i}"` : "disabled"}><span class="l">${ABCD[i]}</span><span class="t">${esc(txt)}</span></button>`).join("");
+      if (ansKey !== v.code + ":" + st.idx) { ansKey = v.code + ":" + st.idx; ansText = ""; ansFocus = true; }
+      const form = !seated ? `<p class="muted small">Du schaust zu.</p>`
+        : iDone ? `<div class="mz-locked">🔒 Deine Antwort: <b>${priv && priv.pick != null ? (priv.pick ? esc(priv.pick) : "weiß ich nicht") : "abgegeben"}</b></div>${waitHtml("Aufgelöst wird, wenn alle geantwortet haben.")}`
+        : `<form class="mz-aform"><input id="mz-a" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Deine Antwort"><button type="submit" class="btn primary">Antworten</button></form>
+          <button type="button" id="mz-pass" class="linkbtn">Weiß ich nicht</button>`;
       panel = `${catHead(`Frage ${st.idx + 1} von ${st.total}`)}
         <p class="mz-qt">${esc(st.q.t)}</p>
-        ${seated && priv && priv.bet != null ? `<p class="muted small">Dein Einsatz: <b>${coin(priv.bet)}</b></p>` : ""}
-        <div class="ku-opts">${opts}</div>${seated && iDone ? waitHtml("Aufgelöst wird, wenn alle geantwortet haben.") : !seated ? `<p class="muted small">Du schaust zu.</p>` : ""}`;
+        ${seated && priv && priv.bet != null ? `<p class="muted small">Dein Einsatz: <b>${coin(priv.bet)}</b> · kleine Tippfehler zählen trotzdem</p>` : ""}${form}`;
     } else if (st.step === "reveal" && st.last) {
-      const L = st.last, opts = st.q.c.map((txt, i) => {
-        const who = st.seats.filter((id) => L.res[id].pick === i);
-        return `<div class="ku-opt mz-opt ${i === L.right ? "right" : who.length ? "wrong" : "dim"}"><span class="l">${ABCD[i]}</span><span class="t">${esc(txt)}</span>
-          <span class="mz-who">${who.map((id) => `<em style="--pc:${colorOf(id)}">${esc((nameOf(id)[0] || "?").toUpperCase())}</em>`).join("")}</span></div>`; }).join("");
+      const L = st.last;
       const rows = st.seats.map((id) => { const r = L.res[id], d = r.ok ? r.bet : -r.bet;
-        return `<tr style="--pc:${colorOf(id)}"><td><i class="pdot"></i>${esc(nameOf(id))}${id === me ? " (du)" : ""}</td><td>${r.bet}</td><td>${r.pick == null ? "–" : ABCD[r.pick]} ${r.ok ? "✓" : "✗"}</td>
+        // Zweifelsfall: nicht automatisch erkannte Antwort – der Gastgeber kann sie werten
+        const judge = G.isHost && r.given && !r.auto ? `<button type="button" class="btn ghost small mz-judge" data-mzjudge="${esc(id)}" data-ok="${r.ok ? 0 : 1}">${r.ok ? "doch falsch" : "zählt doch"}</button>` : "";
+        return `<tr style="--pc:${colorOf(id)}"><td><i class="pdot"></i>${esc(nameOf(id))}${id === me ? " (du)" : ""}</td><td>${r.bet}</td>
+          <td class="mz-given">${r.ok ? "✓" : "✗"} ${r.given ? `„${esc(r.given)}“` : `<span class="muted">${r.given === "" ? "weiß nicht" : "keine"}</span>`}${r.judged ? ` <small class="muted">(gewertet)</small>` : ""} ${judge}</td>
           <td class="${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${sgn(d)}</td><td><b>${r.after}</b>${r.trost ? ` <span class="mz-trost" title="Auf 0 gefallen – Trostmünze">🪙 Trost</span>` : ""}</td></tr>`; }).join("");
-      const last = st.idx + 1 >= st.total;
-      panel = `${catHead(`Frage ${st.idx + 1} von ${st.total} · Auflösung`)}<p class="mz-qt">${esc(st.q.t)}</p><div class="ku-opts">${opts}</div>
+      const last = st.idx + 1 >= st.total, doubt = st.seats.some((id) => L.res[id].given && !L.res[id].auto);
+      panel = `${catHead(`Frage ${st.idx + 1} von ${st.total} · Auflösung`)}<p class="mz-qt">${esc(st.q.t)}</p>
+        <div class="ku-opt mz-opt right mz-sol"><span class="l">✓</span><span class="t">${esc(L.a)}</span></div>
         <table class="mz-tab"><thead><tr><th>Spieler</th><th>Einsatz</th><th>Antwort</th><th>±</th><th>Münzen</th></tr></thead><tbody>${rows}</tbody></table>
+        ${doubt ? `<p class="muted small">${G.isHost ? "Nicht erkannte Antworten kannst du mit „zählt doch“ als richtig werten." : "Nicht erkannte Antworten kann der Gastgeber noch als richtig werten."}</p>` : ""}
         ${seated || G.isHost ? `<div class="wer-row pult-move"><button type="button" id="mz-next" class="btn primary next-btn">${last ? "Zur Masterfrage" : "Nächste Frage"}</button></div>` : ""}`;
     } else if (st.step === "master" || st.step === "mreveal") {
       const m = st.master, open = st.step === "mreveal";
@@ -104,6 +108,7 @@
     const stack = `<div class="ku-stack"><div class="panel quiz-card qz-card ku-card mz-card">${panel}</div></div>`;
     const board = st.seats.slice().sort((a, b) => st.coins[b] - st.coins[a]).map((id) => `<li style="--pc:${colorOf(id)}"><i class="pdot"></i><span>${esc(nameOf(id))}${id === me ? " (du)" : ""}${status(id) ? `<small class="au-money">${status(id)}</small>` : ""}</span><b>${st.coins[id]} 🪙</b></li>`).join("");
     const meta = st.step === "final" ? "Ende" : ["master", "mreveal"].includes(st.step) ? "Masterfrage" : `Frage ${st.idx + 1}/${st.total}`;
+    if (document.activeElement && document.activeElement.id === "mz-a") ansFocus = true;
     app.innerHTML = `
       <main class="screen game ku mz">
         <header class="top topbar">
@@ -131,8 +136,15 @@
     if (range) range.oninput = () => { betVal = Number(range.value); out.textContent = betVal; };
     app.querySelectorAll("[data-mzq]").forEach((b) => b.onclick = () => { betVal = Number(b.dataset.mzq); if (range) range.value = betVal; if (out) out.textContent = betVal; });
     on("#mz-betgo", () => { const b = app.querySelector("#mz-betgo"); b.disabled = true; send({ type: "mzBet", k: st.idx, amt: betVal }); });
-    // Antwort
-    app.querySelectorAll("[data-mzans]").forEach((b) => b.onclick = () => { app.querySelectorAll("[data-mzans]").forEach((x) => x.disabled = true); b.classList.add("chosen"); send({ type: "mzAnswer", k: st.idx, c: Number(b.dataset.mzans) }); });
+    // Antwort eintippen (Text bleibt beim Neuzeichnen erhalten)
+    const aIn = app.querySelector("#mz-a"), aForm = app.querySelector(".mz-aform");
+    if (aIn) { aIn.value = ansText; aIn.oninput = () => { ansText = aIn.value; }; aIn.onfocus = () => { ansFocus = true; }; aIn.onblur = () => { ansFocus = false; };
+      if (ansFocus) { aIn.focus(); aIn.setSelectionRange(ansText.length, ansText.length); } }
+    if (aForm) aForm.onsubmit = (e) => { e.preventDefault(); const t = aIn.value.trim();
+      if (!t) { aIn.classList.add("shake"); setTimeout(() => aIn.classList.remove("shake"), 400); return; }
+      aForm.querySelector("button").disabled = true; send({ type: "mzAnswer", k: st.idx, text: t }); };
+    on("#mz-pass", () => send({ type: "mzAnswer", k: st.idx, pass: true }));
+    app.querySelectorAll("[data-mzjudge]").forEach((b) => b.onclick = () => send({ type: "mzJudge", k: st.idx, id: b.dataset.mzjudge, ok: b.dataset.ok === "1" }));
     // Masterfrage: Verteilung
     const redraw = () => { mzRendered = null; renderMuenz(); };
     app.querySelectorAll("[data-mzd]").forEach((b) => b.onclick = () => { const i = Number(b.dataset.mzd); dist[i] = Math.max(0, dist[i] + Number(b.dataset.step)); redraw(); });

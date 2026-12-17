@@ -2703,7 +2703,7 @@
         v.auktion.reveal === "ende" ? ["🤫", "Die echten Preise gibt's erst <b>am Ende</b>"] : ["👀", "Den echten Preis siehst du <b>nach jedem Kauf</b>"],
         ...(v.auktion.hammerMs ? [["🔨", `Kommt <b>${Math.round(v.auktion.hammerMs / 1000)} s</b> kein neues Gebot, fällt der Hammer`]] : [])] };
     if (ph === "muenz" && v.muenz) return { goal: `<em>${N(v.muenz.total, "Frage", "Fragen")}</em> und zum Schluss die <em>Masterfrage</em>. Alle starten mit ${v.muenz.start} Münzen – wer am Ende die meisten hat, gewinnt.`, path: null,
-      rules: [["🙈", "Erst die <b>Kategorie</b>, dann setzt jeder <b>verdeckt 5 bis 20</b>"], ["✓", "Richtig: Einsatz <b>verdoppelt</b> · falsch: Einsatz <b>weg</b>"], ["🪙", "Auf 0 gefallen? Eine <b>Trostmünze</b>"], ["👑", "Masterfrage: <b>alle Münzen</b> auf vier Antworten verteilen"]] };
+      rules: [["🙈", "Erst die <b>Kategorie</b>, dann setzt jeder <b>verdeckt 5 bis 20</b>"], ["⌨️", "Antwort <b>eintippen</b> – richtig: Einsatz <b>verdoppelt</b>, falsch: <b>weg</b>"], ["🪙", "Auf 0 gefallen? Eine <b>Trostmünze</b>"], ["👑", "Masterfrage: <b>alle Münzen</b> auf vier Antworten verteilen"]] };
     if (ph === "tick" && v.tick) return { goal: v.tick.seats.length === 2 ? `<em>${N(v.tick.total, "Hinweis", "Hinweise")}</em> – ihr spielt als Team: Je näher der Tipp an der geheimen Zahl, desto mehr Punkte sammelt ihr gemeinsam.`
         : `<em>${N(v.tick.total, "Hinweis", "Hinweise")}</em> – je näher dein Tipp an der geheimen Zahl, desto mehr Punkte. Wer am Ende die meisten hat, gewinnt.`, path: null,
       rules: [["🎯", "Genau getroffen <b>+3</b>, eins daneben <b>+2</b>, zwei daneben <b>+1</b>"], ["🗣️", "Wer den Hinweis gibt, bekommt den <b>Durchschnitt</b> der Ratenden"], ["🔁", "Reihum gibt jeder Hinweise"]] };
@@ -3505,9 +3505,9 @@
   const mzRulesHtml = `
     <details class="rules"><summary>Regeln: Wer wagt, gewinnt</summary>
       <ul>
-        <li>Alle starten mit <b>50 Münzen</b>. Dann kommen nacheinander die Fragen, jede mit vier Antworten.</li>
+        <li>Alle starten mit <b>50 Münzen</b>. Dann kommen nacheinander die Fragen.</li>
         <li>Zuerst wird nur die <b>Kategorie</b> genannt. Jeder <b>setzt verdeckt</b> zwischen <b>5 und 20 Münzen</b> (wer weniger als 5 hat, setzt alles). Aufgedeckt wird erst mit der Antwort.</li>
-        <li>Dann kommt die Frage, alle antworten gleichzeitig. <b>Richtig</b>: Der Einsatz <b>verdoppelt</b> sich. <b>Falsch</b>: Der Einsatz ist <b>weg</b>.</li>
+        <li>Dann kommt die Frage, alle <b>tippen ihre Antwort</b> gleichzeitig ein. Kleine Tippfehler, Umlaute und Groß-/Kleinschreibung zählen nicht; nicht erkannte Antworten kann der Gastgeber bei der Auflösung als richtig werten. <b>Richtig</b>: Der Einsatz <b>verdoppelt</b> sich. <b>Falsch</b>: Der Einsatz ist <b>weg</b>.</li>
         <li>Wer auf <b>0</b> fällt, bekommt eine <b>Trostmünze</b> und spielt weiter.</li>
         <li>Zum Schluss die <b>Masterfrage</b>: eine Schätzfrage mit vier Zahlen. Jeder verteilt <b>alle</b> seine Münzen auf die vier Antworten und behält nur, was auf der richtigen liegt. Wer sich sicher ist, setzt alles auf eine – wer unsicher ist, streut.</li>
         <li>Wer am Ende die <b>meisten Münzen</b> hat, gewinnt.</li>
