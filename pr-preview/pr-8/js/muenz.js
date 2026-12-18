@@ -64,21 +64,30 @@
     const P = pool();
     if (seats.length < 2 || !Object.keys(P).length || !schaetzen().length) return false;
     const size = SIZES[String(opts.size)] ? String(opts.size) : "8";
-    const n = SIZES[size].n, avoid = new Set(opts.avoid || []);
+    // Stubenmeisterschaft: feste Zahl (per) und Thema (suedtirol = Südtirol-Fragen zuerst, welt = ohne Südtirol)
+    const per = Math.max(1, Math.min(20, Number(opts.per) || 0));
+    const n = opts.per ? per : SIZES[size].n, avoid = new Set(opts.avoid || []);
+    const theme = opts.theme === "suedtirol" || opts.theme === "welt" ? opts.theme : null;
     // ungespielte Fragen zuerst, jede aus einer anderen Kategorie (reicht das nicht, dürfen sich Kategorien wiederholen)
-    const all = Object.values(P).flat(), catOf = (t) => qOf(t).q.k;
+    const isSt = (t) => !!qOf(t).q.st, catOf = (t) => qOf(t).q.k;
+    const all = Object.values(P).flat().filter((t) => theme !== "welt" || !isSt(t));
+    const fresh = all.filter((t) => !avoid.has(t)), seen = all.filter((t) => avoid.has(t));
+    const groups = theme === "suedtirol"
+      ? [fresh.filter(isSt), seen.filter(isSt), fresh.filter((t) => !isSt(t)), seen.filter((t) => !isSt(t))]
+      : [fresh, seen];
     const qs = [], used = new Set();
-    for (const group of [shuffle(all.filter((t) => !avoid.has(t))), shuffle(all.filter((t) => avoid.has(t)))]) {
+    for (const group of groups.map(shuffle)) {
       for (const t of group) { if (qs.length >= n) break; if (!used.has(catOf(t))) { qs.push(t); used.add(catOf(t)); } }
       for (const t of group) { if (qs.length >= n) break; if (!qs.includes(t)) qs.push(t); }
     }
-    // Masterfrage: keine, die schon als normale Frage dran ist (z. B. Ötzis Fundjahr)
+    // Masterfrage: keine, die schon als normale Frage dran ist (z. B. Ötzis Fundjahr); beim Thema passend zu Südtirol bzw. ohne
     const texts = new Set(qs.map((k) => qOf(k).q.t.toLowerCase()));
     const ok = schaetzen().map((_, i) => i).filter((i) => !texts.has(String(schaetzen()[i][0]).toLowerCase()));
-    const mi = pick(ok.length ? ok : schaetzen().map((_, i) => i));
+    const fit = ok.filter((i) => theme === "suedtirol" ? !!schaetzen()[i][3] : theme === "welt" ? !schaetzen()[i][3] : true);
+    const mi = pick(fit.length ? fit : ok.length ? ok : schaetzen().map((_, i) => i));
     s.game = "muenz"; s.phase = "muenz";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
-    s.muenz = { opts: { size }, seats, start: START, coins: Object.fromEntries(seats.map((id) => [id, START])),
+    s.muenz = { opts: { size, ...(opts.per ? { per: n } : {}), ...(theme ? { theme } : {}) }, seats, start: START, coins: Object.fromEntries(seats.map((id) => [id, START])),
       qs, idx: 0, step: "bet", bets: {}, picks: {}, last: null, history: [],
       master: masterFrom(schaetzen()[mi]), dist: {}, mres: null, move: 0, winners: null };
     s.players.forEach((p) => { p.waiting = false; p.status = "active"; });
