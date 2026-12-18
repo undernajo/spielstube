@@ -31,6 +31,7 @@
     jagd: { kind: "taktik", min2: true, name: "Auf der Jagd", short: "12 Runden", rule: "Wild verstecken, dann im Revier des Nachbarn schießen – Treffer und erlegtes Wild bringen Punkte." },
     kurios: { kind: "wissen", min2: true, name: "Kaum zu glauben", short: "3 Fragen pro Spieler", rule: "Reihum ein Feld der Tafel wählen – von drei Aussagen stimmt nur eine. Richtig erkannt = 1 Punkt." },
     auktion: { kind: "wissen", min2: true, name: "Unterm Hammer", short: "5 Produkte", rule: "Produkte ersteigern, ohne die Preise zu kennen. Billiger gekauft = Gewinn, zu teuer = Verlust." },
+    muenz: { kind: "wissen", min2: true, name: "Wer wagt, gewinnt", short: "4 Fragen + Masterfrage", rule: "Erst die Kategorie, dann 5 bis 20 Münzen setzen und die Antwort eintippen. Richtig verdoppelt den Einsatz, zum Schluss alle Münzen auf die Masterfrage verteilen." },
     wer: { kind: "raten", min2: true, name: "Wer bin ich?", short: "bis einer seine Person errät", rule: "Jeder bekommt geheim eine bekannte Person – reihum Ja/Nein-Fragen über sich stellen. Wer seine Person zuerst errät, gewinnt die Etappe." },
     umriss: { kind: "karte", name: "Umriss-Rätsel", short: "6 Umrisse", rule: "Nur der Umriss ist zu sehen – welches Land (oder Bundesland, Region, Kanton) ist das?" },
   };
@@ -53,6 +54,7 @@
     stich: { steps: ["Runde 1 mit *1 Karte*, jede Runde *eine mehr*. Alle sagen *geheim* an, wie viele Stiche sie holen.", "*Farbe bedienen* – die höchste Karte holt den Stich, *Trumpf sticht*.", "*Genau getroffen* = Punkte, daneben = Abzug."], win: "Die meisten Punkte nach allen Runden." },
     alm: { steps: ["*3 Würfel für alle* – jeder wählt einen (Gelände + Zahl).", "Bis zu *so viele Felder, wie der Würfel zeigt*, von diesem Gelände ankreuzen – zusammenhängend, Start am Hof.", "Ist eine Fläche *ganz angekreuzt*, bekommst du die Punkte, die in ihrer Ecke stehen."], win: "Die meisten Punkte nach 8 Wochen." },
     auktion: { steps: ["Alle bekommen gleich viel *Startgeld*. Die Produkte kommen *eins nach dem anderen* dran.", "*Biete*, so oft du willst. Wer als *Letzter* übrig bleibt, kauft das Produkt zu seinem Gebot.", "Dann kommt der *echte Preis*: billiger gekauft = *Gewinn*, zu teuer = *Verlust*."], win: "Der höchste Kontostand: übriges Geld + echter Preis von allem, was man gekauft hat." },
+    muenz: { steps: ["Alle starten mit *50 Münzen*. Zuerst kommt nur die *Kategorie* – jeder setzt verdeckt *5 bis 20 Münzen*.", "Dann die Frage: Antwort *eintippen*. Richtig = Einsatz *verdoppelt*, falsch = Einsatz *weg* (bei 0 gibt es eine Trostmünze).", "Zum Schluss die *Masterfrage*: alle Münzen auf vier Antworten verteilen – nur was auf der *richtigen* liegt, bleibt."], win: "Die meisten Münzen nach der Masterfrage." },
     kurios: { steps: ["Reihum *wählt jeder ein Feld* der Tafel – zu sehen ist nur ein Stichwort.", "Dann kommen *drei Aussagen* – nur eine davon stimmt.", "Die wahre erkannt = *1 Punkt*. Danach gibt es die Erklärung."], win: "Die meisten richtig erkannten Aussagen." },
     wer: { steps: ["Jeder bekommt *geheim eine Person* – alle anderen sehen sie samt Steckbrief, nur du nicht.", "Wer dran ist, stellt *Ja/Nein-Fragen* über sich – die anderen antworten per Knopf.", "Bei *Ja* darfst du weiterfragen, bei *Nein* ist der Nächste dran. *Raten* geht, wenn du dran bist."], win: "Wer zuerst *seine Person errät*." },
     jagd: { steps: ["*Versteck dein Wild* im eigenen Revier: Fuchs, Hirschpaar, Gamsrudel, Murmeltiere.", "Jede Runde *schießen alle gleichzeitig* ins Revier des Nachbarn. Eine *Fuchsspur* 🐾 heißt: Der Fuchs steht direkt daneben.", "*Treffer* und *erlegtes Wild* bringen Punkte."], win: "Die meisten Punkte nach 12 Runden." },
@@ -78,6 +80,7 @@
       case "alm": return `Die meisten Punkte nach ${n(o.weeks || 8, "Woche", "Wochen")}.`;
       case "jagd": return `Die meisten Punkte für Treffer und erlegtes Wild nach ${n(o.rounds || 12, "Runde", "Runden")}.`;
       case "kurios": return `Die meisten richtig erkannten Aussagen – jeder wählt ${n(o.per || 3, "Feld", "Felder")}.`;
+      case "muenz": return `Die meisten Münzen nach ${n(o.per || 4, "Frage", "Fragen")} und der Masterfrage.`;
       case "auktion": return `Der höchste Kontostand nach ${n(o.per || 5, "Produkt", "Produkten")}: übriges Geld + echter Preis von allem, was man gekauft hat.`;
       case "duell": case "frage": return `Wer zuerst ${n(o.target || 3, "Runde", "Runden")} gewinnt.`;
       case "wer": return "Wer zuerst *seine Person errät* – dann ist die Etappe vorbei.";
@@ -92,14 +95,15 @@
     tick: { steps: ["Alle sehen eine *Skala* zwischen zwei Gegensätzen – Felder 1 bis 10.", "Wer dran ist, bekommt *geheim eine Zahl* und nennt etwas, das für ihn genau dazu passt.", "Die anderen *tippen die Zahl* – je näher dran, desto mehr Punkte."] },
     kurios: { steps: ["Reihum *wählt jeder ein Feld* der Tafel – zu sehen ist nur ein Stichwort.", "Dann kommen *drei Aussagen* – nur eine davon stimmt.", "Die wahre erkannt = *1 Punkt*. Danach gibt es die Erklärung."] },
     auktion: { steps: ["Alle bekommen gleich viel *Startgeld*. Die Produkte kommen *eins nach dem anderen* dran.", "*Biete*, so oft du willst. Wer als *Letzter* übrig bleibt, kauft das Produkt zu seinem Gebot.", "Dann kommt der *echte Preis*: billiger gekauft = *Gewinn*, zu teuer = *Verlust*."] },
+    muenz: { steps: ["Alle starten mit *50 Münzen*. Zuerst kommt nur die *Kategorie* – jeder setzt verdeckt *5 bis 20 Münzen*.", "Dann die Frage: Antwort *eintippen*. Richtig = Einsatz *verdoppelt*, falsch = Einsatz *weg* (bei 0 gibt es eine Trostmünze).", "Zum Schluss die *Masterfrage*: alle Münzen auf vier Antworten verteilen – nur was auf der *richtigen* liegt, bleibt."] },
   };
-  const ORDER = ["zehn", "wand", "hl", "schaetzen", "hinweis", "kurios", "auktion", "wer", "geo", "land", "umriss", "oben", "siebzehn", "stich", "bus", "alm", "jagd", "slf", "duell", "frage"];
+  const ORDER = ["zehn", "wand", "hl", "schaetzen", "hinweis", "kurios", "auktion", "muenz", "wer", "geo", "land", "umriss", "oben", "siebzehn", "stich", "bus", "alm", "jagd", "slf", "duell", "frage"];
   // Fertige Mischungen je nach Stimmung (null = alle Spiele); setzen nur die Haken bei „Mit dabei“
   const MIXES = {
     alle: { icon: "🎲", name: "Bunt gemischt", games: null },
-    wissen: { icon: "🧠", name: "Wissensabend", games: ["zehn", "wand", "hl", "schaetzen", "hinweis", "kurios", "auktion", "duell"] },
+    wissen: { icon: "🧠", name: "Wissensabend", games: ["zehn", "wand", "hl", "schaetzen", "hinweis", "kurios", "auktion", "muenz", "duell"] },
     welt: { icon: "🗺️", name: "Rund um die Welt", games: ["geo", "land", "umriss", "oben"] },
-    gaudi: { icon: "🎉", name: "Gaudi", games: ["bus", "siebzehn", "stich", "slf", "frage", "alm", "jagd", "kurios", "auktion", "wer"] },
+    gaudi: { icon: "🎉", name: "Gaudi", games: ["bus", "siebzehn", "stich", "slf", "frage", "alm", "jagd", "kurios", "auktion", "muenz", "wer"] },
     karten: { icon: "🃏", name: "Kartenabend", games: ["siebzehn", "stich", "bus"] },
     kurz: { icon: "⚡", name: "Kurz & schnell", games: ["hl", "schaetzen", "bus", "siebzehn", "oben", "geo"] },
     // allein spielbar und ohne Fragenvorrat (nur Karten, Würfel, Buchstaben)
@@ -206,6 +210,7 @@
       // bis der Erste seine Person errät, mit Bereich-Hinweis; nur sehr bekannte Personen (bei „Profi“ alle). Fragen laut oder getippt wie in der Lobby
       case "wer": return { theme: st ? "suedtirol" : "mix", level: pro ? "alle" : "leicht", hint: "bereich", end: "erster" };
       case "auktion": return { per: 5, reveal: "ende", hammer: "aus" }; // 5 Produkte, Kassensturz am Ende, ohne Zeitdruck
+      case "muenz": return { per: 4, theme: st ? "suedtirol" : w ? "welt" : "mix" }; // 4 Fragen + Masterfrage, Südtirol-Fragen zuerst bzw. ohne
       case "duell": return { target: 3, timer: "0" }; // ohne Zeitlimit
       case "frage": return { target: 3, write: "0", answer: "0", choices: level === "leicht" ? "3" : "1" }; // leicht: 3 Kategorien zur Auswahl, sonst eine vorgegeben
     }

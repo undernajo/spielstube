@@ -236,9 +236,15 @@
       <g transform="rotate(12 50 22)"><path d="M42 14 h14 a2 2 0 0 1 2 2 v12 a2 2 0 0 1 -2 2 h-14 l-5 -8 z" fill="#fbf6ea" stroke="#8a7a5a" stroke-width="1.3"/><circle cx="41.5" cy="22" r="1.6" fill="#8a7a5a"/>
         <text x="50" y="26" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="11" fill="#2fbf71">€</text></g></svg>`;
   }
+  function muenzIcon() { // Münzstapel, davor eine große Münze mit Fragezeichen
+    const c = (y) => `<ellipse cx="20" cy="${y}" rx="13" ry="4.5" fill="#e0a82e" stroke="#8a6414" stroke-width="1.2"/><rect x="7" y="${y - 4}" width="26" height="4" fill="#f2c94c"/><ellipse cx="20" cy="${y - 4}" rx="13" ry="4.5" fill="#f7d774" stroke="#8a6414" stroke-width="1.2"/>`;
+    return `<svg class="wicon" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${c(54)}${c(47)}${c(40)}${c(33)}
+      <circle cx="42" cy="34" r="17" fill="#f2c94c" stroke="#8a6414" stroke-width="1.6"/><circle cx="42" cy="34" r="12.5" fill="none" stroke="#c9971f" stroke-width="1.4"/>
+      <text x="42" y="40.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="18" fill="#8a5a14">?</text></svg>`;
+  }
   window.S10Icons = {
     busIcon, duellIcon, frageIcon, geoIcon, hinweisIcon, hlIcon, landIcon, obenIcon, qbIcon,
     schaetzenIcon, schnapsenIcon, siebzehnIcon, slfIcon, stichIcon, umrissIcon, wattenIcon, wlIcon,
-    zehnIcon, almIcon, jagdIcon, wandIcon, seilIcon, werIcon, tickIcon, kuriosIcon, auktionIcon
+    zehnIcon, almIcon, jagdIcon, wandIcon, seilIcon, werIcon, tickIcon, kuriosIcon, auktionIcon, muenzIcon
   };
 })();
