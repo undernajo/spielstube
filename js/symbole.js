@@ -23,7 +23,7 @@
       <circle cx="47" cy="47" r="12" fill="#ffc83d" stroke="#a37400" stroke-width="1.6"/>
       <text x="47" y="52.2" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="14" fill="#2a1d00">66</text></svg>`;
   }
-  // Symbol für „Zehnkampf“: der Ring mit zehn Antwortkärtchen um eine goldene „10“ (wie das Spielfeld);
+  // Symbol für „Siegesserie“: der Ring mit zehn Antwortkärtchen um eine goldene „10“ (wie das Spielfeld);
   // drei schon aufgedeckt, verteilt im Ring: zwei richtig (grün), eine falsch (rot)
   function zehnIcon() {
     const tiles = Array.from({ length: 10 }, (_, i) => {

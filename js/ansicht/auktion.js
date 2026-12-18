@@ -127,7 +127,7 @@
     }
     if (st.step === "final") {
       const items = st.seats.map((id) => ({ id, name: nameOf(id), pts: st.gain[id], txt: `Endstand ${eur(st.budget0 + st.gain[id])}`, sub: `${sgn(st.gain[id])} ${st.gain[id] < 0 ? "Verlust" : "Gewinn"}` }));
-      // in der Stubenmeisterschaft geht es über die Leiste unten weiter – kein „Nochmal spielen“
+      // im Stubenturnier geht es über die Leiste unten weiter – kein „Nochmal spielen“
       panel = v.qb ? `<div class="banner win"><b>${(st.winners || []).map((id) => esc(nameOf(id))).join(" & ")} ${(st.winners || []).length > 1 ? "gewinnen" : "gewinnt"} die Etappe!</b></div>`
         : G.podiumHtml({ items, winners: st.winners || [], restartId: "au-restart", info: `Unterm Hammer · ${st.total} Produkte · Startgeld ${eur(st.budget0)}` });
     }
