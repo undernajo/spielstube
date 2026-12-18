@@ -13,7 +13,7 @@
   const targetFor = (length, n) => length * unitFor(n);
   // Spiele mit Kurzfassung; kind sorgt für Abwechslung (nicht zweimal dieselbe Art hintereinander)
   const STAGES = {
-    zehn: { kind: "wissen", name: "Zehnkampf", short: "3 Karten", rule: "Eine Karte mit 10 Antworten – reihum aufdecken oder passen. Wer danebenliegt, verliert die Punkte dieser Runde." },
+    zehn: { kind: "wissen", name: "Siegesserie", short: "3 Karten", rule: "Eine Karte mit 10 Antworten – reihum aufdecken oder passen. Wer danebenliegt, verliert die Punkte dieser Runde." },
     wand: { kind: "wissen", min2: true, name: "Fragewand", short: "5 Kategorien", rule: "Reihum ein Feld wählen und die Frage beantworten – je mehr Punkte, desto schwerer. Falsch kostet nichts." },
     hl: { kind: "wissen", name: "Höher oder tiefer", short: "2 Kategorien, je 6 Vergleiche", rule: "Ist der Wert des nächsten Begriffs höher oder tiefer? Alle tippen gleichzeitig – richtig hintereinander bringt immer mehr Punkte." },
     geo: { kind: "karte", name: "Wo liegt das?", short: "5 Orte", rule: "Tippt auf der Karte, wo der Ort liegt – je näher, desto mehr Punkte." },

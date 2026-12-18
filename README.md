@@ -37,9 +37,9 @@ Die Spielzüge sind mit einem Schlüssel aus dem Stuben-Code verschlüsselt (AES
 
 - `index.html`, `style.css`: Einstieg und Gestaltung
 - `js/einladen.js`, `sw.js`, `worker/`: Einladen per Benachrichtigung (Anmelden, Service Worker, Push-Dienst)
-- `js/`: Spiellogik, ein Skript pro Spiel; `game.js` hält alles zusammen (Verbindung, Lobby, Zehnkampf); `symbole.js`: gezeichnete Spielsymbole
+- `js/`: Spiellogik, ein Skript pro Spiel; `game.js` hält alles zusammen (Verbindung, Lobby, Siegesserie); `symbole.js`: gezeichnete Spielsymbole
 - `js/ansicht/`: Darstellung der einzelnen Spiele; jede Datei bekommt von `game.js` den gemeinsamen Kontext `G` (Helfer wie `esc`, `send`, `render` und aktuelle Werte wie `G.view`, `G.myId`)
-- `data/`: Inhalte der Spiele (`*-data.js`, Orte, Länderkarte); `data/fragen/`: Zehnkampf-Karten
+- `data/`: Inhalte der Spiele (`*-data.js`, Orte, Länderkarte); `data/fragen/`: Siegesserie-Karten
 - `img/`: Symbole
 - `entwuerfe/`: lokale Gestaltungsentwürfe, nicht im Repo (steht in `.gitignore`)
 
@@ -68,7 +68,7 @@ Der Gastgeber wählt in der Lobby das Spiel. Die Abschnitte hier folgen der Lobb
 
 Ein Wettlauf über ein Spielbrett, quer durch die Spiele.
 
-- **Etappen:** Jede Etappe ist ein kleines Spiel (ca. 5–8 Minuten): 3 Karten Zehnkampf, 5 Kategorien Fragewand, 2 Kategorien Höher oder tiefer, 5 Schätzfragen, 4 Begriffe Hinweis für Hinweis, 3 Fragen pro Spieler „Kaum zu glauben“ (ab 2), 5 Produkte „Unterm Hammer“ (ab 2, Kassensturz am Ende, ohne Hammer), 4 Fragen + Masterfrage „Wer wagt, gewinnt“ (ab 2), 6 Umrisse, 5 Orte „Wo liegt das?“, 8 Gebiete „Länder finden“, 3 Bilder „Von oben“, 2 Buchstaben Stadt, Land, Fluss, Siebzehn und Vier bis 3 Rundensiege, 3 Runden Busfahrt, 4 Runden Stichhaltig (1 bis 4 Karten), 8 Wochen Almsommer, 12 Runden Auf der Jagd – zu zweit auch Listen-Duell und „Weißt du’s?“ (bis 3 Punkte).
+- **Etappen:** Jede Etappe ist ein kleines Spiel (ca. 5–8 Minuten): 3 Karten „Siegesserie“, 5 Kategorien Fragewand, 2 Kategorien Höher oder tiefer, 5 Schätzfragen, 4 Begriffe Hinweis für Hinweis, 3 Fragen pro Spieler „Kaum zu glauben“ (ab 2), 5 Produkte „Unterm Hammer“ (ab 2, Kassensturz am Ende, ohne Hammer), 4 Fragen + Masterfrage „Wer wagt, gewinnt“ (ab 2), 6 Umrisse, 5 Orte „Wo liegt das?“, 8 Gebiete „Länder finden“, 3 Bilder „Von oben“, 2 Buchstaben Stadt, Land, Fluss, Siebzehn und Vier bis 3 Rundensiege, 3 Runden Busfahrt, 4 Runden Stichhaltig (1 bis 4 Karten), 8 Wochen Almsommer, 12 Runden Auf der Jagd – zu zweit auch Listen-Duell und „Weißt du’s?“ (bis 3 Punkte).
 - **Ziehen:** Nach jeder Etappe ziehen die Spielfiguren vor: der Letzte bleibt stehen (±0), jeder Platz davor ein Feld mehr (Gleichstand = gleicher, besserer Platz). Gezogen wird nacheinander – zuerst wer hinten lag, zum Schluss der Etappensieger, mit „überholt!“.
 - **Ziel:** **Wer zuerst das Zielfeld erreicht, ist Stubenmeister.** Es gibt kein Etappenlimit, weitere Etappen werden laufend geplant (schaffen es mehrere in derselben Etappe, gewinnt, wer weiter darüber hinaus käme). Länge kurz/mittel/lang = Ziel nach 3/4/6 Etappensiegen: das Ziel ist Länge × (Spieler − 1) Felder, so dauert eine Meisterschaft mit jeder Spielerzahl etwa gleich lang (Simulation: ca. 3–4 / 5 / 8 Etappen).
 - **Brett:** Holzrahmen, bunte Felder, goldenes Zielfeld; bis 8 Felder eine gerade Leiste, darüber eine Spirale. Darüber zeigt ein Tourenplan die gespielten Etappen mit Sieger und die nächsten.
@@ -80,7 +80,7 @@ Ein Wettlauf über ein Spielbrett, quer durch die Spiele.
 
 ### Quiz & Wissen
 
-- **Zehnkampf:** das Quiz mit zehn Antworten pro Karte (siehe [Regeln](#regeln-kurz) und [Eigene Fragen](#eigene-fragen)).
+- **Siegesserie:** das Quiz mit zehn Antworten pro Karte (siehe [Regeln](#regeln-kurz) und [Eigene Fragen](#eigene-fragen)).
 - **Fragewand (ab 2):** Tafel aus 5 Kategorien × 4 Fragen (10, 20, 30, 50 Punkte, je schwerer, desto mehr).
   - Reihum wählt jeder ein Feld und beantwortet die Frage allein – leichte Fragen oft mit vier Antworten zur Auswahl, sonst eintippen. Kleine Abweichungen und Tippfehler zählen; erkennt das Spiel eine Antwort nicht, sieht der Antwortende die Lösung und tippt „Weiter“ oder legt Einspruch ein, dann urteilen die anderen.
   - Falsch kostet nichts, kein Zeitlimit. Alle kommen gleich oft dran (geht es nicht auf, endet die Partie nach der letzten vollen Runde).

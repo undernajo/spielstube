@@ -109,7 +109,7 @@
         if (!text) return false;
         st.cur.given = text;
         if (q.c) { resolve(s, text === q.a); return true; }
-        // kleine Abweichungen zählen (wie beim Zehnkampf); Zahlen: auch „drei“, „8 Minuten“, „1.991“
+        // kleine Abweichungen zählen (wie bei der Siegesserie); Zahlen: auch „drei“, „8 Minuten“, „1.991“
         let ok = L().textMatches(q.a, text, q.alt || [], false);
         if (!ok && /^\d+$/.test(String(q.a).trim())) {
           const want = [q.a, ...(q.alt || [])].flatMap((x) => L().parseNumCandidates(x));

@@ -270,7 +270,7 @@
       show(A, $("#m2"), T, 5.9);
     } },
 
-    // ---------------- Zehnkampf ----------------
+    // ---------------- Siegesserie ----------------
     zehn: { T: 9.5, still: 7.4, build(st, A, T) {
       const cities = ["Graz", "Lyon", "Porto", "Gent", "Krakau", "Turin", "Brünn", "Malmö", "Split", "Basel"];
       const res = { 0: ["ok", "Österreich"], 1: ["ok", "Frankreich"], 2: ["bad", "Portugal"] };

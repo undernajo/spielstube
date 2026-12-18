@@ -60,7 +60,7 @@
   const G = {};
   const GAMES = [
     { key: "querbeet", color: "#ff8a5c", name: "Stubenmeisterschaft", short: "Meisterschaft", desc: "Quer durch die Spiele – Etappe für Etappe", icon: qbIcon() },
-    { key: "zehn", color: "#8b7cff", name: "Zehnkampf", desc: "Quiz mit zehn Antworten", icon: zehnIcon() },
+    { key: "zehn", color: "#8b7cff", name: "Siegesserie", desc: "Quiz mit zehn Antworten", icon: zehnIcon() },
     { key: "wand", min2: true, color: "#f5a524", name: "Fragewand", desc: "Feld wählen, Punkte holen", icon: wandIcon() },
     { key: "hinweis", color: "#7fd1ff", name: "Hinweis für Hinweis", desc: "Früh raten lohnt sich", icon: hinweisIcon() },
     { key: "duell", two: true, color: "#3ccf8e", name: "Listen-Duell", desc: "Nennen, bis einer patzt", icon: duellIcon() },
@@ -447,7 +447,7 @@
     if (S.intro && S.phase !== "lobby" && introOpen(Date.now()) && !/^(lobby|start|restart|next|skip|ping|kick|pause)$|(Next|Restart|Force)$/.test(String((action && action.type) || ""))) return false;
     const before = S.phase, ok = applyAnyInner(pid, action);
     // Warten nur bei Spielen mit Uhr oder gleichzeitigem Tippen – sonst bringt früher Anfangen keinen Vorteil:
-    // Koop-Spiele (Lobby-Abschnitt „Gemeinsam spielen“), reihum ohne Uhr (Wer bin ich?, Kaum zu glauben, Fragewand, Zehnkampf,
+    // Koop-Spiele (Lobby-Abschnitt „Gemeinsam spielen“), reihum ohne Uhr (Wer bin ich?, Kaum zu glauben, Fragewand, Siegesserie,
     // Watten, Schnapsen, Stichhaltig), Busfahrt (ohne Uhr) und Auf der Jagd (erst verstecken)
     const noWait = [...(SECTIONS.find(([t]) => /Koop/.test(t)) || [, []])[1], "jagd", "wer", "kurios", "auktion", "muenz", "wand", "zehn", "watten", "schnapsen", "bus", "stich"];
     const startKey = S.phase === "karten" && S.karten ? S.karten.mode : S.phase === "playing" ? "zehn" : S.phase;
@@ -501,7 +501,7 @@
     }
     if (type.startsWith("qb")) return qbAction(pid, action, host, now);
     // In Querbeet kein „Nochmal spielen“ / „Nächste Runde“ innerhalb einer Etappe – weiter geht es über die Querbeet-Leiste
-    // Meisterschaft: kein Neustart; „Nächste Runde“ nur, solange die Zehnkampf-Etappe noch Karten hat
+    // Meisterschaft: kein Neustart; „Nächste Runde“ nur, solange die Siegesserie-Etappe noch Karten hat
     if (S.qb && S.phase !== "querbeet" && (/Restart$/.test(type) || type === "restart" || (type === "next" && qbStageDone()))) return false;
     if (type === "start" && action.game === "slf") {
       if (!host || S.phase !== "lobby") return false;
@@ -862,7 +862,7 @@
       const k = view.wand.last.key, seen = store.get("s10-fw-seen") || [];
       if (!seen.includes(k)) { const all = fwAllKeys(), next = seen.concat(k).filter((x) => all.includes(x)); store.set("s10-fw-seen", all.every((x) => next.includes(x)) ? [k] : next); }
     }
-    if (view.duell) { // gespielte Themen merken: sie kommen erst wieder, wenn alle einmal dran waren (wie bei Zehnkampf)
+    if (view.duell) { // gespielte Themen merken: sie kommen erst wieder, wenn alle einmal dran waren (wie bei der Siegesserie)
       const q = view.duell.list.q, seen = store.get("s10-du-seen") || [];
       if (!seen.includes(q)) {
         const next = seen.concat(q).filter((x) => DUDATA.some((l) => l.q === x));
@@ -1789,7 +1789,7 @@
     };
     if (prev) {
       const needsMe = (now.myTurn && !prev.myTurn) || (now.mustJudge && !prev.mustJudge) || (now.mustVote && !prev.mustVote);
-      // Zehnkampf: gerade wurde ein Feld aufgedeckt (Pling/Bong) – „Du bist dran“ erst danach
+      // Siegesserie: gerade wurde ein Feld aufgedeckt (Pling/Bong) – „Du bist dran“ erst danach
       const zFresh = now.zRes && prev.zRes && now.zRes !== prev.zRes && now.zRes.split(":").slice(0, 2).join() === prev.zRes.split(":").slice(0, 2).join();
       if (needsMe) { if (zFresh) setTimeout(sfx.turn, 700); else sfx.turn(); if (navigator.vibrate) try { navigator.vibrate(120); } catch {} }
       if (now.geoKey && now.geoKey !== prev.geoKey) {
@@ -1897,7 +1897,7 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = BASE_TITLE; else if (view) reactToChanges(view); });
 
   const rulesHtml = `
-    <details class="rules"><summary>Regeln: Zehnkampf</summary>
+    <details class="rules"><summary>Regeln: Siegesserie</summary>
       <ul>
         <li>Jede Karte hat eine Frage und <b>10 Antworten</b>.</li>
         <li>Wer dran ist, wählt eine noch offene Antwort und beantwortet sie – oder <b>passt</b>.</li>
@@ -2225,7 +2225,7 @@
     return `<section class="log compact"><h3>Letzte Züge</h3><ul>${last.map((l) => `<li>${esc(l)}</li>`).join("")}</ul>
       ${older.length ? `<details><summary>Ganzer Verlauf (${moves.length})</summary><ul>${older.map((l) => `<li>${esc(l)}</li>`).join("")}</ul></details>` : ""}</section>`;
   }
-  // Zehnkampf: Felder drehen sich beim Aufdecken um (richtig: grüner Lichtring, falsch: rotes Rucken; am Kartenende nacheinander).
+  // Siegesserie: Felder drehen sich beim Aufdecken um (richtig: grüner Lichtring, falsch: rotes Rucken; am Kartenende nacheinander).
   // Zeitbasiert je Feld, damit Neuzeichnen die Animation nur fortsetzt; beim ersten Anzeigen (Neuladen) ist alles alt.
   const slotBorn = new Map();
   let slotSeeded = false;
@@ -2354,7 +2354,7 @@
           <section class="players">${chips}</section>
           <section class="action">${banner}${undoHtml(v, nameOf)}</section>
           <section class="board">
-            ${v.phase === "gameOver" && !v.qb ? podiumHtml({ items: v.players.filter((p) => !p.waiting || p.score).map((p) => ({ id: p.id, name: p.name, pts: p.score, txt: `${p.score} Punkte` })), winners: v.winners, restartId: "restart", info: `Zehnkampf · bis ${v.target} Punkte · ${v.round} ${v.round === 1 ? "Runde" : "Runden"}` }) : ""}
+            ${v.phase === "gameOver" && !v.qb ? podiumHtml({ items: v.players.filter((p) => !p.waiting || p.score).map((p) => ({ id: p.id, name: p.name, pts: p.score, txt: `${p.score} Punkte` })), winners: v.winners, restartId: "restart", info: `Siegesserie · bis ${v.target} Punkte · ${v.round} ${v.round === 1 ? "Runde" : "Runden"}` }) : ""}
             <div ${v.phase === "gameOver" && !v.qb ? "hidden" : ""} class="ring ${myTurn && v.phase === "playing" ? "myturn" : ""} ${card.emoji ? "emo" : ""} ${card.emoji && card.items.every((it) => graphemes(it.t) === 1) ? "emo-solo" : ""}">
               <div class="zk-bulbs">${ZK_BULBS}</div>
               <div class="center">
@@ -2836,10 +2836,10 @@
     const n = off.length <= 2 ? off.map(esc).join(" & ") : `${off.length} Mitspieler`;
     return `<span class="next-off">📵 ${n} ${off.length > 1 ? "sind" : "ist"} gerade getrennt – es wird nicht auf ${off.length > 1 ? "sie" : n} gewartet.</span>`;
   }
-  // Gemeinsamer Baustein „nicht erkannt“ (Zehnkampf und Fragewand, Gestaltung wie ursprünglich bei der Fragewand):
+  // Gemeinsamer Baustein „nicht erkannt“ (Siegesserie und Fragewand, Gestaltung wie ursprünglich bei der Fragewand):
   // Lösung groß, darunter die Antwort in Spielerfarbe; für den Antwortenden „Weiter“ (falsch) und „⚖️ Einspruch“
   // (die anderen entscheiden) – Knöpfe mit data-chk="ok" / "appeal"
-  // zero: „0“ am Zeilenende (Fragewand: Punkte des Feldes; beim Zehnkampf weggelassen)
+  // zero: „0“ am Zeilenende (Fragewand: Punkte des Feldes; bei der Siegesserie weggelassen)
   function checkHtml({ given, solution, mine, who, color, appeal = true, zero = true }) {
     return `<div class="chk">
       <div class="chk-sol">✗ Gesucht war: ${esc(solution)}</div>
@@ -3422,7 +3422,7 @@
   const qbRulesHtml = `
     <details class="rules"><summary>Regeln: Stubenmeisterschaft</summary>
       <ul>
-        <li>Ihr spielt euch quer durch die Spiele – jede Etappe ist eine Kurzfassung (z. B. 3 Karten Zehnkampf, 5 Orte bei „Wo liegt das?“, 2 Buchstaben Stadt, Land, Fluss).</li>
+        <li>Ihr spielt euch quer durch die Spiele – jede Etappe ist eine Kurzfassung (z. B. 3 Karten „Siegesserie“, 5 Orte bei „Wo liegt das?“, 2 Buchstaben Stadt, Land, Fluss).</li>
         <li><b>Wettlauf übers Spielbrett:</b> Nach jeder Etappe ziehen alle ihre Figur vor – der Letzte bleibt stehen (±0), jeder Platz davor ein Feld mehr. Der Etappensieger zieht also so viele Felder, wie Spieler hinter ihm liegen. Bei Gleichstand teilen sich alle den besseren Platz.</li>
         <li>Gezogen wird nacheinander: zuerst wer in der Etappe hinten lag, zum Schluss der Etappensieger.</li>
         <li><b>Wer zuerst das Zielfeld erreicht, ist Stubenmeister</b> – es gibt keine feste Zahl von Etappen. Schaffen es mehrere in derselben Etappe, gewinnt, wer weiter darüber hinaus käme.</li>
