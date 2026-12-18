@@ -1,4 +1,4 @@
-// Kleine Vorführungen auf der Etappenkarte der Stubenmeisterschaft – für die Spiele, die man schwer aus einem Satz versteht.
+// Kleine Vorführungen auf der Etappenkarte des Stubenturniers – für die Spiele, die man schwer aus einem Satz versteht.
 // Rein gezeichnet (kein echtes Spiel), läuft in Schleife neben den drei Schritten.
 // Zeitbasiert: Startzeit je Etappe, beim Neuzeichnen läuft die Vorführung an derselben Stelle weiter.
 // „Bewegung reduzieren“: Standbild an einer aussagekräftigen Stelle.

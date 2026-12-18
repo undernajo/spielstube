@@ -5,7 +5,7 @@
     topActionsHtml
   } = G;
 
-  // ---------- Querbeet (Stubenmeisterschaft) ----------
+  // ---------- Querbeet (Stubenturnier) ----------
   const qbGame = (k) => GAMES.find((g) => g.key === k) || GAMES[0];
   const qbFmt = (n) => Number(n || 0).toLocaleString("de-DE");
   // Joker-Feld neben der nächsten Etappe: setzen / zurücknehmen, wer ihn hier schon gesetzt hat
@@ -18,7 +18,7 @@
     const row = (cls, inner, attr = "") => `<button type="button" class="qbx-joker ${cls}" ${attr}><span class="qbj-card" aria-hidden="true">🃏</span><span class="qbj-txt">${inner}</span>${who}</button>`;
     if (mine === next) return row("set", `<b>Joker gesetzt</b> – deine Felder zählen doppelt <small>· tippen zum Zurücknehmen</small>`, `data-qbjoker="off"`);
     if (mine != null) return row("off", `<b>Joker verbraucht</b> <small>· in Etappe ${mine + 1}</small>`, "disabled");
-    return row("", `<b>Joker setzen</b> – deine Felder dieser Etappe zählen doppelt <small>· einmal pro Meisterschaft</small>`, `data-qbjoker="on"`);
+    return row("", `<b>Joker setzen</b> – deine Felder dieser Etappe zählen doppelt <small>· einmal pro Turnier</small>`, `data-qbjoker="on"`);
   }
   function qbReadyBtnHtml(q, label) {
     return G.nextBtnsHtml({ attr: 'data-qb="ready"', hostAttr: 'data-qb="go"', label, ready: !!q.ready[G.myId], waiting: G.waitingNames(G.view, q.ready) });
@@ -34,7 +34,7 @@
     const g = qbGame(q.cur.game);
     qbBarEl.className = "on" + (q.done ? " done" : "");
     qbBarEl.style.setProperty("--gc", "#ff8a5c");
-    qbBarEl.innerHTML = `<span class="qb-chip"><span class="gt-icon xs" aria-hidden="true">${qbGame("querbeet").icon}</span><b>Meisterschaft</b>
+    qbBarEl.innerHTML = `<span class="qb-chip"><span class="gt-icon xs" aria-hidden="true">${qbGame("querbeet").icon}</span><b>Turnier</b>
         <span class="muted">Etappe ${q.idx + 1} · Ziel Feld ${q.target}</span></span>
       ${q.done ? `<span class="qb-done">Etappe geschafft!</span>${qbReadyBtnHtml(q, "Weiter zum Spielbrett")}`
         : `<span class="qb-cur muted small">${esc(g.name)} · ${esc(q.cur.detail)}</span>`}`;
@@ -89,7 +89,7 @@
       if (free.length >= 3) {
         const fx = free.reduce((a, [c]) => a + cx(c), 0) / free.length, fy = free.reduce((a, [, r]) => a + cy(r), 0) / free.length;
         const size = Math.min(30, (Math.max(...Object.values(rowsFree).map((cs) => cs.length)) * P - 30) / (19 * .72));
-        if (size >= 13) out.push(`<text x="${fx}" y="${fy}" class="qbb-water" style="font-size:${size.toFixed(1)}px">STUBENMEISTERSCHAFT</text>`);
+        if (size >= 13) out.push(`<text x="${fx}" y="${fy}" class="qbb-water" style="font-size:${size.toFixed(1)}px">STUBENTURNIER</text>`);
       }
     }
     // Startfeld und Pfeile (Laufrichtung)
@@ -309,7 +309,7 @@
           <div class="qbm-win">${nextCard(n)}<button type="button" class="qbm-x" data-qbmclose aria-label="Fenster schließen und Spielbrett ansehen">✕</button>
 </div></div>
         <button type="button" class="btn primary qbm-open ${q.step === "intro" ? "big" : ""} ${qbModal.hidden ? "" : "off"}" data-qbmopen style="--gc:${g.color}">${q.step === "intro"
-          ? "▶ Meisterschaft starten" : `<span class="gt-icon xs" aria-hidden="true">${g.icon}</span> Nächste Etappe: ${esc(n.name)}`}</button>`; };
+          ? "▶ Turnier starten" : `<span class="gt-icon xs" aria-hidden="true">${g.icon}</span> Nächste Etappe: ${esc(n.name)}`}</button>`; };
     if (q.step === "intro") {
       main = `${planHtml(q, nameOf, colorOf)}<div class="qbb-grid">${boardHtml}<div class="qbb-side">${standList}<div class="panel qbb-none"><div class="game-label">Letzte Etappe</div><p class="muted small">Noch keine Etappe gespielt – alle stehen am Start.</p></div></div></div>${modal(q.next)}`;
     } else if (q.step === "break") {
@@ -323,12 +323,12 @@
           <div class="qbm-back" data-qbmclose></div>
           <div class="qbm-win qbw">
             <div class="qbw-stage"><div class="qbw-rays"></div>${sparkles}${cupSvg()}</div>
-            <div class="qbw-kicker">Stubenmeisterschaft</div>
+            <div class="qbw-kicker">Stubenturnier</div>
             <div class="qbw-names">${w.map((p) => `<span class="qbw-name" style="--pc:${colorOf(p.id)}">${pawnMini(colorOf(p.id), p.name)}<b>${esc(p.name)}</b></span>`).join(`<span class="qbw-amp">&</span>`)}</div>
             <div class="qbw-title">${title}</div>
             <div class="qbw-sub">nach ${q.stages.length} ${q.stages.length === 1 ? "Etappe" : "Etappen"} im Ziel</div>
             ${(q.titles || []).length ? `<div class="qbw-badges">${q.titles.map((t) => `<span class="qbw-badge" title="${esc(t.why)}"><b>${esc(t.name)}</b> ${t.ids.map((id) => `<span style="color:${colorOf(id)}">${esc(nameOf(id))}</span>`).join(" & ")}</span>`).join("")}</div>` : ""}
-            <div class="qbw-act">${G.isHost ? `<button id="qb-restart" class="btn primary">Neue Meisterschaft</button><button id="toLobby" class="btn ghost">Zur Lobby</button>` : `<span class="muted small">Der Gastgeber entscheidet, wie es weitergeht.</span>`}
+            <div class="qbw-act">${G.isHost ? `<button id="qb-restart" class="btn primary">Neues Turnier</button><button id="toLobby" class="btn ghost">Zur Lobby</button>` : `<span class="muted small">Der Gastgeber entscheidet, wie es weitergeht.</span>`}
               <button type="button" class="btn ghost sm" data-qbmclose>Spielbrett ansehen</button></div>
             <button type="button" class="qbm-x" data-qbmclose aria-label="Fenster schließen und Spielbrett ansehen">✕</button></div></div>
         <button type="button" class="btn primary qbm-open ${qbModal.hidden ? "" : "off"}" data-qbmopen>🏆 Siegerehrung</button>`;

@@ -2,7 +2,7 @@
 // Jede Etappe ist eine Kurzfassung eines Spiels. Gezählt wird nur die Platzierung pro Etappe – als Felder auf dem
 // Spielbrett: der Letzte rückt 0 Felder vor, jeder Platz davor eins mehr (der Sieger so viele, wie hinter ihm liegen).
 // Wettlauf ohne Etappenlimit: wer zuerst das Zielfeld erreicht, ist Stubenmeister.
-// Ziel = Länge × Felder für einen Etappensieg → eine Meisterschaft dauert mit jeder Spielerzahl etwa gleich lang
+// Ziel = Länge × Felder für einen Etappensieg → ein Turnier dauert mit jeder Spielerzahl etwa gleich lang
 // (Simulation: kurz ≈ 3–4, mittel ≈ 5, lang ≈ 8 Etappen).
 (function (root) {
   // Länge = wie viele Etappensiege bis ins Ziel reichen würden
@@ -110,7 +110,7 @@
     solo: { icon: "🙋", name: "Allein & ohne Verbrauch", games: ["siebzehn", "bus", "alm", "slf"] },
   };
   // Glücksspiele: allein immer dabei, ab 2 Spielern nur, wenn der Gastgeber sie eigens anhakt (on) – sonst entscheidet
-  // in einer Meisterschaft zu zweit reines Glück über einen ganzen Etappensieg. Der Kartenabend hakt sie gleich mit an.
+  // in einem Turnier zu zweit reines Glück über einen ganzen Etappensieg. Der Kartenabend hakt sie gleich mit an.
   const LUCK = ["siebzehn", "bus"];
   const mixOff = (key) => { const m = MIXES[key]; return m && m.games ? ORDER.filter((k) => !m.games.includes(k)) : []; };
   const mixOn = (key) => key === "karten" ? LUCK.slice() : [];
@@ -227,7 +227,7 @@
     const plan = buildPlan(games, 4, theme, level, null, null, !((opts && opts.off) || []).length); // nichts abgewählt = „Bunt gemischt“
     return { opts: { length, off: (opts && opts.off) || [], on: ((opts && opts.on) || []).filter((g) => LUCK.includes(g)), theme, level, joker }, plan, bag: plan.bag, players: n, target: targetFor(length, n),
       idx: -1, pts: {}, stages: [], step: "intro", ready: {}, done: false, winners: null,
-      joker: {} }; // joker: Spieler-ID -> Etappe, in der sein Joker zählt (einmal pro Meisterschaft)
+      joker: {} }; // joker: Spieler-ID -> Etappe, in der sein Joker zählt (einmal pro Turnier)
   }
 
   // Platzierungen einer Etappe in Felder umrechnen (Gleichstand = gleicher Platz, die höheren Felder)
@@ -258,8 +258,8 @@
     return res;
   }
 
-  // Joker setzen / zurücknehmen – vor einer Etappe (nicht vor dem Finale), einmal pro Meisterschaft
-  // Gastgeber überspringt die angekündigte Etappe: an ihre Stelle kommt ein anderes Spiel (die Meisterschaft bleibt gleich lang).
+  // Joker setzen / zurücknehmen – vor einer Etappe (nicht vor dem Finale), einmal pro Turnier
+  // Gastgeber überspringt die angekündigte Etappe: an ihre Stelle kommt ein anderes Spiel (das Turnier bleibt gleich lang).
   // Bevorzugt ein Spiel, das noch nicht im Plan ist und nicht zur selben Art wie die Nachbar-Etappen gehört.
   function skipStage(q, players) {
     const i = q.idx + 1, cur = q.plan[i];

@@ -1,6 +1,6 @@
 // Inhalte für die „Fragewand“: Kategorien mit je vier Schwierigkeitsstufen (10, 20, 30, 50 Punkte).
 // Frage: { t: Frage, a: Antwort, alt: weitere gültige Schreibweisen, c: vier Antworten zur Auswahl (sonst eintippen) }
-// st: 1 = Südtirol-Kategorie (Stubenmeisterschaft-Thema „Südtirol“ nimmt sie sicher mit, „Welt“ lässt sie weg)
+// st: 1 = Südtirol-Kategorie (Stubenturnier-Thema „Südtirol“ nimmt sie sicher mit, „Welt“ lässt sie weg)
 window.SCHLAU10_WAND = [
   { key: "suedtirol", ico: "🏔️", name: "Südtirol", st: 1, q: {
     10: [

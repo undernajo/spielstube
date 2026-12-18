@@ -32,9 +32,9 @@
     s.karten = { gid: Math.random().toString(36).slice(2, 9), opts: { mode, rounds }, mode, seats, total: Object.fromEntries(seats.map((id) => [id, 0])), round: 0, history: [] };
     s.players.forEach((p) => { p.waiting = !seats.includes(p.id); p.status = "active"; });
     if (mode === "siebzehn") {
-      // Spielziel „Wer zuerst N Runden gewinnt“ (Lobby: 3, 5 oder 7 Siege; Meisterschaft: 3)
+      // Spielziel „Wer zuerst N Runden gewinnt“ (Lobby: 3, 5 oder 7 Siege; Turnier: 3)
       const wn = Number(opts.wins); if (WIN_CHOICES.includes(wn)) { s.karten.wins = wn; s.karten.opts.wins = wn; }
-      const mx = Number(opts.maxRounds); if (s.karten.wins && Number.isInteger(mx) && mx > 0) { s.karten.maxRounds = mx; s.karten.opts.maxRounds = mx; } // Meisterschaft: spätestens nach 8 Runden Schluss
+      const mx = Number(opts.maxRounds); if (s.karten.wins && Number.isInteger(mx) && mx > 0) { s.karten.maxRounds = mx; s.karten.opts.maxRounds = mx; } // Turnier: spätestens nach 8 Runden Schluss
       s.karten.rounds = s.karten.wins ? 99 : rounds; if (seats.length === 1) { s.karten.bank = true; s.karten.bankTotal = 0; } nextSiebzehn(s.karten); }
     else if (mode === "bus") startBus(s.karten, now, opts);
     else startStich(s.karten, now, opts);
