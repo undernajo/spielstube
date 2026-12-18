@@ -30,7 +30,7 @@
     const size = SIZES[String(opts.size)] ? String(opts.size) : "8";
     const reveal = REVEALS[opts.reveal] ? opts.reveal : "ende";
     const hammer = HAMMERS[opts.hammer] ? String(opts.hammer) : "aus";
-    // per: Stubenmeisterschaft – feste Zahl an Produkten (z. B. 5)
+    // per: Stubenturnier – feste Zahl an Produkten (z. B. 5)
     const per = Number(opts.per) > 0 ? Math.round(Number(opts.per)) : 0;
     const n = Math.min(per || SIZES[size].n, data().length);
     const avoid = new Set(opts.avoid || []), all = data().map((_, i) => i);

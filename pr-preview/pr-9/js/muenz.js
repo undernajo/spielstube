@@ -64,7 +64,7 @@
     const P = pool();
     if (seats.length < 2 || !Object.keys(P).length || !schaetzen().length) return false;
     const size = SIZES[String(opts.size)] ? String(opts.size) : "8";
-    // Stubenmeisterschaft: feste Zahl (per) und Thema (suedtirol = Südtirol-Fragen zuerst, welt = ohne Südtirol)
+    // Stubenturnier: feste Zahl (per) und Thema (suedtirol = Südtirol-Fragen zuerst, welt = ohne Südtirol)
     const per = Math.max(1, Math.min(20, Number(opts.per) || 0));
     const n = opts.per ? per : SIZES[size].n, avoid = new Set(opts.avoid || []);
     const theme = opts.theme === "suedtirol" || opts.theme === "welt" ? opts.theme : null;

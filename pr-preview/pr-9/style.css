@@ -2447,7 +2447,7 @@ body.qb-play .banner.win .trophy { display: none; }
   :is(.lobby-host, .lobby-guest) .gamegrid .gametile { grid-template-areas: "icon name name wish" "icon desc two two"; }
   :is(.lobby-host, .lobby-guest) .gamegrid .gametile .gt-two { align-self: center; }
 }
-/* lange Spielnamen in der Kopfzeile: am Handy die Kurzform („Meisterschaft“) */
+/* lange Spielnamen in der Kopfzeile: am Handy die Kurzform („Turnier“) */
 .gtitle .nm-short { display: none; }
 @media (max-width: 640px) { .gtitle .nm-long { display: none; } .gtitle .nm-short { display: inline; } }
 @media (max-width: 640px) { .top.topbar:has(.nm-short) .meta { display: none; } } /* Etappen stehen in der Übersicht darunter */
@@ -2513,7 +2513,7 @@ body.qb-play .banner.win .trophy { display: none; }
 @keyframes est-best { 0% { box-shadow: 0 1px 4px rgba(0, 0, 0, .5); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pc) 45%, transparent), 0 0 16px var(--pc); }
   100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 35%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .est.fx .est-goal, .est.fx .est-pin, .est.fx .est-pin.best i { animation: none; } }
-/* Stubenmeisterschaft: Partypunkte der Etappe erscheinen kurz als „+5“ */
+/* Stubenturnier: Partypunkte der Etappe erscheinen kurz als „+5“ */
 .qb-standing .qb-row { position: relative; }
 .qb-gain { position: absolute; right: -4px; top: -6px; padding: 0 6px; border-radius: 99px; background: #2fbf71; color: #fff; font: 800 .72rem Nunito, sans-serif;
   pointer-events: none; animation: qb-gain 1.4s ease-out both; }
@@ -2728,7 +2728,7 @@ body.qb-play .banner.win .trophy { display: none; }
   .modal-back.zk-back { place-items: end center; padding: 10px; }
   .modal.zk { padding: 16px; }
 }
-/* Fragewand: alle vier Reihen passen auf den Bildschirm (auch in der Stubenmeisterschaft mit 3 breiten Spalten) */
+/* Fragewand: alle vier Reihen passen auf den Bildschirm (auch im Stubenturnier mit 3 breiten Spalten) */
 .fw-tile { aspect-ratio: auto; height: clamp(46px, calc((100dvh - var(--fw-top, 330px)) / 4 - 8px), 120px); }
 .fw-board.narrow { max-width: 780px; margin: 0 auto; width: 100%; }
 body.qb-play .fw-main { --fw-top: 370px; }
@@ -3026,7 +3026,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .bb-note-box.bad { background: color-mix(in srgb, var(--bad) 16%, #17133d); border: 2px solid color-mix(in srgb, var(--bad) 65%, transparent); } .bb-note-box.bad > b { color: #ff9aa2; }
 .bb-note-box.safe { background: color-mix(in srgb, var(--ok) 12%, #17133d); border: 2px solid color-mix(in srgb, var(--ok) 55%, transparent); } .bb-note-box.safe > b { color: #7ee2b1; }
 @media (prefers-reduced-motion: reduce) { .bb-boom { display: none; } .bb-stop.crash, .bb-slot.crash { animation: none; } }
-/* Stubenmeisterschaft: „Anderes Spiel“ für die angekündigte Etappe (nur Gastgeber) */
+/* Stubenturnier: „Anderes Spiel“ für die angekündigte Etappe (nur Gastgeber) */
 .qb-skip { margin-left: auto; padding: 8px 14px; font-size: .88rem; }
 .qb-skipped { text-transform: none; letter-spacing: 0; color: var(--accent); font-weight: 700; }
 @media (max-width: 760px) { .qb-skip { margin-left: 0; flex-basis: 100%; } }
@@ -3856,7 +3856,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 #camdock.stage { width: min(96vw, 1600px) !important; height: 92vh !important; box-sizing: border-box; display: flex !important; flex-direction: column; }
 #camdock.stage .camtiles { margin: auto; flex: none; align-content: center; }
 #camdock.stage .camjoin { display: none; } /* im großen Fenster stehen Kamera und Mikro ohnehin unten */
-/* Meisterschaft: Siegesserie-Etappe mit mehreren Karten – „Nächste Runde“ bis zur letzten Karte zeigen */
+/* Turnier: Siegesserie-Etappe mit mehreren Karten – „Nächste Runde“ bis zur letzten Karte zeigen */
 body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now { display: inline-flex !important; }
 /* Siebzehn und Vier: Spielstand am Tisch oben links */
 .sv-felt > .sv-stand { position: absolute; left: 18px; top: 16px; display: grid; gap: 3px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(255, 255, 255, .1); min-width: 150px; z-index: 2; }
@@ -4317,7 +4317,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   .tk-rows li { padding: 6px 12px; }
 }
 
-/* ---------- Stubenmeisterschaft: Spielbrett & Tourenplan ---------- */
+/* ---------- Stubenturnier: Spielbrett & Tourenplan ---------- */
 .qb-main:has(.qbb-board) { max-width: 1180px; }
 .qbb-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
 @media (max-width: 860px) { .qbb-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -4366,7 +4366,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .qbt-stop.goal .qbt-card { background: radial-gradient(circle at 35% 30%, #fff1b8, #ffc83d 55%, #c98d00); border-color: #a37400; transform: none; }
 .qbt-stop.more .qbt-card { background: #2a2366; border: 2px dashed #4a4290; color: var(--muted); font: 700 1.2rem Fredoka, sans-serif; transform: none; box-shadow: none; }
 
-/* Stubenmeisterschaft: nächste Etappe als Fenster über dem Spielbrett (--d: erst nach dem Ziehen der Figuren) */
+/* Stubenturnier: nächste Etappe als Fenster über dem Spielbrett (--d: erst nach dem Ziehen der Figuren) */
 .qbm { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
 .qbm.anim { animation: qbmIn .35s ease var(--d, 0ms) both; }
 .qbm.anim .qbm-win { animation: qbmPop .4s cubic-bezier(.2, 1.3, .4, 1) var(--d, 0ms) both; }
@@ -4413,7 +4413,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 @keyframes qbwTwinkle { 0%, 100% { opacity: .2; scale: .7; } 50% { opacity: 1; scale: 1.15; } }
 @media (prefers-reduced-motion: reduce) { .qbw-rays, .qbw-spark { animation: none; } }
 
-/* Stubenmeisterschaft: Etappenkarte im Fenster */
+/* Stubenturnier: Etappenkarte im Fenster */
 .qbx { border: 2px solid var(--gc); display: grid; gap: 14px; padding: 20px 22px; margin: 0; box-shadow: 0 30px 70px rgba(0, 0, 0, .65); }
 .qbx-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-right: 36px; }
 .qbx-head .gt-icon.big { width: 52px; height: 52px; }
