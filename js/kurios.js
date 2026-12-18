@@ -14,7 +14,7 @@
     const seats = s.players.filter((p) => p.connected && !p.paused).map((p) => p.id);
     if (seats.length < 2) return false;
     const size = SIZES[String(opts.size)] ? String(opts.size) : "12";
-    // per: Stubenmeisterschaft – jeder bekommt so viele Fragen (Tafel 6 bis 16 Felder)
+    // per: Stubenturnier – jeder bekommt so viele Fragen (Tafel 6 bis 16 Felder)
     const per = Number(opts.per) > 0 ? Number(opts.per) : 0;
     const n = Math.min(per ? Math.max(6, Math.min(16, per * seats.length)) : SIZES[size].n, data().length), cols = n <= 9 ? 3 : 4;
     const avoid = new Set(opts.avoid || []), all = data().map((_, i) => i);

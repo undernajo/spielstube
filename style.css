@@ -729,7 +729,7 @@ textarea { resize: vertical; font: inherit; }
 .rules .game-list { list-style: none; padding-left: 0; display: grid; gap: 8px; }
 .rules .game-list li { display: flex; align-items: center; gap: 8px; }
 .rules .game-list .gt-icon.xs { border: 0; background: color-mix(in srgb, var(--gc) 35%, #1a1640); }
-/* Zehnkampf: dunkle Kärtchen mit heller Schrift (blendet nicht) */
+/* Siegesserie: dunkle Kärtchen mit heller Schrift (blendet nicht) */
 :root { --slot: #3a2f8a; --slot-ink: #f4f1ff; }
 .slot { border: 2px solid rgba(255, 255, 255, .14); box-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
 .slot.open { border-color: rgba(255, 255, 255, .22); }
@@ -739,14 +739,14 @@ textarea { resize: vertical; font: inherit; }
 .slot.ok { border-color: rgba(255, 255, 255, .25); }
 .slot.bad { border-color: rgba(255, 255, 255, .25); }
 .slot.pending { border-color: transparent; }
-/* Zehnkampf: größere, besser lesbare Schrift auf den Kärtchen */
+/* Siegesserie: größere, besser lesbare Schrift auf den Kärtchen */
 .slot { width: 23%; font-size: clamp(.8rem, 2.75cqw, 1.25rem); line-height: 1.15; padding: 6px 6px 8px; hyphens: auto; }
 .slot-t { font-weight: 500; letter-spacing: .3px; }
 .slot-a { font-weight: 600; }
 @media (max-width: 640px) {
   .slot { width: auto; font-size: 1.05rem; min-height: 78px; }
 }
-/* Zehnkampf: „Du bist dran“ gut sichtbar im Spielfeld */
+/* Siegesserie: „Du bist dran“ gut sichtbar im Spielfeld */
 .zturn { align-self: center; margin-bottom: 6px; padding: 5px 16px; border-radius: 99px; font-weight: 700; font-size: clamp(.85rem, 2.6cqw, 1.1rem);
   background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 4px rgba(255, 200, 61, .25); animation: wpulse 1.6s ease-in-out infinite; }
 .ring.myturn .center { box-shadow: inset 0 0 0 4px var(--accent), 0 0 26px rgba(255, 200, 61, .35); }
@@ -867,7 +867,7 @@ textarea { resize: vertical; font: inherit; }
 }
 .wcard.pre-draw { opacity: 0; }
 .xcallchip { background: rgba(255, 200, 61, .2); color: #ffe3a0; }
-/* Zehnkampf: kompakter Verlauf */
+/* Siegesserie: kompakter Verlauf */
 .log.compact { padding: 10px 14px; }
 .log.compact h3 { font-size: .8rem; margin-bottom: 4px; }
 .log.compact ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; font-size: .84rem; color: #c9c3ea; }
@@ -876,7 +876,7 @@ textarea { resize: vertical; font: inherit; }
 .log.compact summary { cursor: pointer; font-size: .78rem; color: var(--muted); }
 .log.compact details ul { margin-top: 4px; max-height: 180px; overflow: auto; }
 @media (min-width: 900px) { .game-grid > .log.compact { min-height: 0; } }
-/* Zehnkampf am Computer: „Letzte Züge“ unten in der Seitenleiste, über „Karte melden“ */
+/* Siegesserie am Computer: „Letzte Züge“ unten in der Seitenleiste, über „Karte melden“ */
 @media (min-width: 900px) {
   .game-grid { grid-template-areas: "board players" "board action" "board ." "board log" "board tools"; grid-template-rows: auto auto 1fr auto auto; }
   .game-grid > .log.compact { align-self: end; }
@@ -1021,7 +1021,7 @@ textarea { resize: vertical; font: inherit; }
 .camtile.novideo .caminit { display: block; font: 700 2rem Nunito, sans-serif; color: var(--ink); }
 .camtap { margin-top: 6px; width: 100%; }
 #camdock { opacity: 1; background: #1b1640; } /* nicht durchsichtig */
-/* Gäste, Zehnkampf: Kartenzahl rechts neben dem Namen */
+/* Gäste, Siegesserie: Kartenzahl rechts neben dem Namen */
 .setlist.inline-count .setopt.ro { grid-template-columns: auto minmax(0, 1fr) auto; }
 .setlist.inline-count .setopt.ro .setcount { grid-column: 3; text-align: right; white-space: nowrap; }
 @media (min-width: 1100px) { .lobby-guest .setlist.inline-count { grid-template-columns: 1fr; } }
@@ -2066,7 +2066,7 @@ body.qb-play .banner.win .trophy { display: none; }
 .kg-valfold[open] > summary::before { content: "▾ "; }
 .kg-valfold .kg-scale { display: inline-grid; margin-top: 6px; }
 
-/* Zehnkampf am Handy: Spieler als schlanke Chips in einer Reihe – wer am Zug ist, leuchtet; Rundenpunkte klein daneben */
+/* Siegesserie am Handy: Spieler als schlanke Chips in einer Reihe – wer am Zug ist, leuchtet; Rundenpunkte klein daneben */
 @media (max-width: 640px) {
   .screen.game .players { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
   .screen.game .players .chip { display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 8px; border-width: 1px; border-radius: 999px; }
@@ -2447,7 +2447,7 @@ body.qb-play .banner.win .trophy { display: none; }
   :is(.lobby-host, .lobby-guest) .gamegrid .gametile { grid-template-areas: "icon name name wish" "icon desc two two"; }
   :is(.lobby-host, .lobby-guest) .gamegrid .gametile .gt-two { align-self: center; }
 }
-/* lange Spielnamen in der Kopfzeile: am Handy die Kurzform („Meisterschaft“) */
+/* lange Spielnamen in der Kopfzeile: am Handy die Kurzform („Turnier“) */
 .gtitle .nm-short { display: none; }
 @media (max-width: 640px) { .gtitle .nm-long { display: none; } .gtitle .nm-short { display: inline; } }
 @media (max-width: 640px) { .top.topbar:has(.nm-short) .meta { display: none; } } /* Etappen stehen in der Übersicht darunter */
@@ -2513,7 +2513,7 @@ body.qb-play .banner.win .trophy { display: none; }
 @keyframes est-best { 0% { box-shadow: 0 1px 4px rgba(0, 0, 0, .5); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--pc) 45%, transparent), 0 0 16px var(--pc); }
   100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 35%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .est.fx .est-goal, .est.fx .est-pin, .est.fx .est-pin.best i { animation: none; } }
-/* Stubenmeisterschaft: Partypunkte der Etappe erscheinen kurz als „+5“ */
+/* Stubenturnier: Partypunkte der Etappe erscheinen kurz als „+5“ */
 .qb-standing .qb-row { position: relative; }
 .qb-gain { position: absolute; right: -4px; top: -6px; padding: 0 6px; border-radius: 99px; background: #2fbf71; color: #fff; font: 800 .72rem Nunito, sans-serif;
   pointer-events: none; animation: qb-gain 1.4s ease-out both; }
@@ -2566,7 +2566,7 @@ body.qb-play .banner.win .trophy { display: none; }
   .jinfo { gap: 6px; } .jstand { gap: 3px; } .jsrow { padding: 3px 8px; }
 }
 
-/* Zehnkampf: Feld dreht sich beim Aufdecken um – richtig mit grünem Lichtring, falsch mit rotem Rucken (Verzögerung aus game.js) */
+/* Siegesserie: Feld dreht sich beim Aufdecken um – richtig mit grünem Lichtring, falsch mit rotem Rucken (Verzögerung aus game.js) */
 .slot.fx-flip { animation: slot-flip .5s cubic-bezier(.3, 1.4, .5, 1) both; }
 .slot.ok.fx-flip { animation: slot-flip .5s cubic-bezier(.3, 1.4, .5, 1) both, slot-glow 1s ease-out both; }
 .slot.fx-shake { animation: slot-flip .4s ease-out both, slot-shake .45s ease-in-out both; }
@@ -2708,7 +2708,7 @@ body.qb-play .banner.win .trophy { display: none; }
 .modal .m-given { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
 .modal .m-wait { text-align: center; }
 .modal .m-check-btns { display: flex; gap: 8px; } .modal .m-check-btns .btn { flex: 1; margin: 0; }
-/* gemeinsamer Baustein „nicht erkannt“ (Zehnkampf-Fenster, Zehnkampf-Kasten, Fragewand-Karte) – wie früher bei der Fragewand */
+/* gemeinsamer Baustein „nicht erkannt“ (Siegesserie-Fenster, Siegesserie-Kasten, Fragewand-Karte) – wie früher bei der Fragewand */
 .chk { display: grid; gap: 10px; }
 .chk-sol { text-align: center; font: 700 1.4rem/1.25 Fredoka, sans-serif; color: #ff8a8a; animation: fw-pop .4s cubic-bezier(.2,1.6,.4,1) both; }
 .chk-line { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; background: #15123a; border-left: 4px solid var(--pc); font-size: .95rem; text-align: left; }
@@ -2717,7 +2717,7 @@ body.qb-play .banner.win .trophy { display: none; }
 .chk-line b.no { color: #ff8a8a; }
 .chk-wait { text-align: center; font-size: .92rem; color: var(--muted); }
 .chk-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; } .chk-btns .btn { margin: 0; flex: 1 1 140px; max-width: 320px; }
-/* Zehnkampf-Antwortfenster im Stil der Fragewand-Karte: ruhiger Rahmen, Frage klein oben, Hinweis groß und mittig */
+/* Siegesserie-Antwortfenster im Stil der Fragewand-Karte: ruhiger Rahmen, Frage klein oben, Hinweis groß und mittig */
 .modal-back.zk-back { backdrop-filter: blur(3px); }
 .modal.zk { width: min(520px, 100%); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); gap: 12px; text-align: center; }
 .modal.zk .m-q { font-size: .8rem; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-weight: 800; }
@@ -2728,7 +2728,7 @@ body.qb-play .banner.win .trophy { display: none; }
   .modal-back.zk-back { place-items: end center; padding: 10px; }
   .modal.zk { padding: 16px; }
 }
-/* Fragewand: alle vier Reihen passen auf den Bildschirm (auch in der Stubenmeisterschaft mit 3 breiten Spalten) */
+/* Fragewand: alle vier Reihen passen auf den Bildschirm (auch im Stubenturnier mit 3 breiten Spalten) */
 .fw-tile { aspect-ratio: auto; height: clamp(46px, calc((100dvh - var(--fw-top, 330px)) / 4 - 8px), 120px); }
 .fw-board.narrow { max-width: 780px; margin: 0 auto; width: 100%; }
 body.qb-play .fw-main { --fw-top: 370px; }
@@ -3026,7 +3026,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .bb-note-box.bad { background: color-mix(in srgb, var(--bad) 16%, #17133d); border: 2px solid color-mix(in srgb, var(--bad) 65%, transparent); } .bb-note-box.bad > b { color: #ff9aa2; }
 .bb-note-box.safe { background: color-mix(in srgb, var(--ok) 12%, #17133d); border: 2px solid color-mix(in srgb, var(--ok) 55%, transparent); } .bb-note-box.safe > b { color: #7ee2b1; }
 @media (prefers-reduced-motion: reduce) { .bb-boom { display: none; } .bb-stop.crash, .bb-slot.crash { animation: none; } }
-/* Stubenmeisterschaft: „Anderes Spiel“ für die angekündigte Etappe (nur Gastgeber) */
+/* Stubenturnier: „Anderes Spiel“ für die angekündigte Etappe (nur Gastgeber) */
 .qb-skip { margin-left: auto; padding: 8px 14px; font-size: .88rem; }
 .qb-skipped { text-transform: none; letter-spacing: 0; color: var(--accent); font-weight: 700; }
 @media (max-width: 760px) { .qb-skip { margin-left: 0; flex-basis: 100%; } }
@@ -3321,7 +3321,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .dm-sacts span { width: 84px; height: 28px; border-radius: 9px; display: grid; place-items: center; font: 700 12px Fredoka, sans-serif; }
 .dm-sacts .hit { background: var(--accent); color: var(--accent-ink); box-shadow: 0 3px 0 #c48f0a; } .dm-sacts .stand { border: 1.5px solid rgba(255, 255, 255, .35); background: rgba(0, 0, 0, .18); }
 .dm-smsg { left: 0; right: 0; top: 188px; text-align: center; font: 700 14px Fredoka, sans-serif; color: #fff; opacity: 0; } .dm-smsg.win { color: var(--accent); top: 196px; font-size: 13px; }
-/* Vorführung Zehnkampf */
+/* Vorführung Siegesserie */
 .dm-zq { left: 0; right: 0; top: 8px; text-align: center; font: 700 14px Fredoka, sans-serif; color: var(--accent); }
 .dm-zt { width: 136px; height: 22px; border-radius: 7px; background: #15123a; border: 1px solid var(--line); font-weight: 800; font-size: 11.5px; display: grid; place-items: center; }
 .dm-zt > span { grid-area: 1 / 1; } .dm-zt .b { opacity: 0; font-size: 10.5px; } .dm-zt .b.ok { color: #b8f0d2; } .dm-zt .b.bad { color: #ffb3ba; }
@@ -3344,7 +3344,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .dm-fin { left: 10px; right: 10px; height: 30px; border-radius: 9px; border: 1.5px solid rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .3); display: flex; align-items: center; padding: 0 10px; font-weight: 800; font-size: 12px; }
 .dm-fin .t { overflow: hidden; white-space: nowrap; max-width: 0; } .dm-fin .caret { width: 2px; height: 14px; background: var(--ink); margin-left: 1px; }
 #fa.dm-fin { opacity: 0; }
-/* ---------- Zehnkampf: Spielshow-Bühne – Lichterkranz, goldene Mitte, Felder als 3D-Knöpfe (Schrift unverändert groß) ---------- */
+/* ---------- Siegesserie: Spielshow-Bühne – Lichterkranz, goldene Mitte, Felder als 3D-Knöpfe (Schrift unverändert groß) ---------- */
 .ring { background: radial-gradient(circle at 50% 50%, #2e2380 0%, #1b1550 62%, #120e35 63%, #0d0a28 100%);
   box-shadow: 0 0 0 10px #241c66, 0 0 0 12px #4a3fa0, 0 20px 50px rgba(0, 0, 0, .5); }
 .zk-bulbs { position: absolute; inset: -10px; border-radius: 50%; pointer-events: none; }
@@ -3372,10 +3372,10 @@ body.qb-play .fw-main { --fw-top: 370px; }
   .ring .center { box-shadow: 0 8px 18px rgba(0, 0, 0, .4), 0 0 0 3px #5b48c9; }
   .ring.myturn .center { box-shadow: 0 8px 18px rgba(0, 0, 0, .4), 0 0 0 3px var(--accent), 0 0 20px rgba(255, 200, 61, .3); }
 }
-/* Zehnkampf: Passen als goldener Knopf (wie die Show-Bühne) */
+/* Siegesserie: Passen als goldener Knopf (wie die Show-Bühne) */
 .pass-btn { border: 2px solid var(--accent); background: rgba(255, 200, 61, .12); color: var(--accent); font: 700 1.05rem Fredoka, sans-serif; box-shadow: none; }
 .pass-btn:hover { background: rgba(255, 200, 61, .22); }
-/* Zehnkampf: aus welchem Fragen-Set die Karte stammt */
+/* Siegesserie: aus welchem Fragen-Set die Karte stammt */
 .progress .zset { white-space: nowrap; color: #cfc6ff; font-weight: 700; }
 /* Siebzehn und Vier allein: die Bank oben am Tisch, erste Karte offen; Urteil über den Ergebnissen */
 .sv-bank .sv-nm { color: #fff; }
@@ -3572,7 +3572,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .fw-sbar { grid-column: 1 / -1; height: 4px; border-radius: 4px; background: rgba(35, 29, 77, .15); overflow: hidden; }
 .fw-sbar i { display: block; height: 100%; background: var(--pc); animation: fw-sbar var(--rms, 3s) linear forwards; }
 @keyframes fw-sbar { from { width: 100%; } to { width: 0; } }
-/* Zehnkampf: Wertungskarte am Rundenende in der Seitenleiste (schmal: Plakette oben, Text und Knopf darunter) */
+/* Siegesserie: Wertungskarte am Rundenende in der Seitenleiste (schmal: Plakette oben, Text und Knopf darunter) */
 .du-score.zero .du-plq { background: #8a7fb8; color: #fff; box-shadow: 0 0 0 5px rgba(138, 127, 184, .25); }
 .zk-score { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 18px 16px; }
 .zk-score .du-plq { grid-row: auto; }
@@ -3747,7 +3747,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
   .pult-main > .gh.gh-rev ~ .geo-wrap .geo-map { height: max(360px, calc(100vh - 246px)); }
 }
 
-/* ---------- Zehnkampf: Spielerkarten im Pult-Stil ---------- */
+/* ---------- Siegesserie: Spielerkarten im Pult-Stil ---------- */
 .zp { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 3px 10px; align-items: center; padding: 12px 14px 14px; border-radius: 16px; background: var(--panel); border: 1.5px solid var(--line); overflow: hidden; transition: border-color .2s, box-shadow .2s, opacity .2s; }
 .zp-lamp { width: 16px; height: 16px; border-radius: 50%; background: #2c2660; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .12); }
 .zp.turn { border-color: var(--pc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 25%, transparent); }
@@ -3856,7 +3856,7 @@ body.qb-play .fw-main { --fw-top: 370px; }
 #camdock.stage { width: min(96vw, 1600px) !important; height: 92vh !important; box-sizing: border-box; display: flex !important; flex-direction: column; }
 #camdock.stage .camtiles { margin: auto; flex: none; align-content: center; }
 #camdock.stage .camjoin { display: none; } /* im großen Fenster stehen Kamera und Mikro ohnehin unten */
-/* Meisterschaft: Zehnkampf-Etappe mit mehreren Karten – „Nächste Runde“ bis zur letzten Karte zeigen */
+/* Turnier: Siegesserie-Etappe mit mehreren Karten – „Nächste Runde“ bis zur letzten Karte zeigen */
 body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now { display: inline-flex !important; }
 /* Siebzehn und Vier: Spielstand am Tisch oben links */
 .sv-felt > .sv-stand { position: absolute; left: 18px; top: 16px; display: grid; gap: 3px; padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(255, 255, 255, .1); min-width: 150px; z-index: 2; }
@@ -4317,7 +4317,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   .tk-rows li { padding: 6px 12px; }
 }
 
-/* ---------- Stubenmeisterschaft: Spielbrett & Tourenplan ---------- */
+/* ---------- Stubenturnier: Spielbrett & Tourenplan ---------- */
 .qb-main:has(.qbb-board) { max-width: 1180px; }
 .qbb-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(260px, 1fr); gap: 14px; align-items: start; }
 @media (max-width: 860px) { .qbb-grid { grid-template-columns: minmax(0, 1fr); } }
@@ -4366,7 +4366,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .qbt-stop.goal .qbt-card { background: radial-gradient(circle at 35% 30%, #fff1b8, #ffc83d 55%, #c98d00); border-color: #a37400; transform: none; }
 .qbt-stop.more .qbt-card { background: #2a2366; border: 2px dashed #4a4290; color: var(--muted); font: 700 1.2rem Fredoka, sans-serif; transform: none; box-shadow: none; }
 
-/* Stubenmeisterschaft: nächste Etappe als Fenster über dem Spielbrett (--d: erst nach dem Ziehen der Figuren) */
+/* Stubenturnier: nächste Etappe als Fenster über dem Spielbrett (--d: erst nach dem Ziehen der Figuren) */
 .qbm { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; }
 .qbm.anim { animation: qbmIn .35s ease var(--d, 0ms) both; }
 .qbm.anim .qbm-win { animation: qbmPop .4s cubic-bezier(.2, 1.3, .4, 1) var(--d, 0ms) both; }
@@ -4413,7 +4413,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 @keyframes qbwTwinkle { 0%, 100% { opacity: .2; scale: .7; } 50% { opacity: 1; scale: 1.15; } }
 @media (prefers-reduced-motion: reduce) { .qbw-rays, .qbw-spark { animation: none; } }
 
-/* Stubenmeisterschaft: Etappenkarte im Fenster */
+/* Stubenturnier: Etappenkarte im Fenster */
 .qbx { border: 2px solid var(--gc); display: grid; gap: 14px; padding: 20px 22px; margin: 0; box-shadow: 0 30px 70px rgba(0, 0, 0, .65); }
 .qbx-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; padding-right: 36px; }
 .qbx-head .gt-icon.big { width: 52px; height: 52px; }

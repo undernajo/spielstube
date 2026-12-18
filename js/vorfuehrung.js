@@ -1,4 +1,4 @@
-// Kleine Vorführungen auf der Etappenkarte der Stubenmeisterschaft – für die Spiele, die man schwer aus einem Satz versteht.
+// Kleine Vorführungen auf der Etappenkarte des Stubenturniers – für die Spiele, die man schwer aus einem Satz versteht.
 // Rein gezeichnet (kein echtes Spiel), läuft in Schleife neben den drei Schritten.
 // Zeitbasiert: Startzeit je Etappe, beim Neuzeichnen läuft die Vorführung an derselben Stelle weiter.
 // „Bewegung reduzieren“: Standbild an einer aussagekräftigen Stelle.
@@ -270,7 +270,7 @@
       show(A, $("#m2"), T, 5.9);
     } },
 
-    // ---------------- Zehnkampf ----------------
+    // ---------------- Siegesserie ----------------
     zehn: { T: 9.5, still: 7.4, build(st, A, T) {
       const cities = ["Graz", "Lyon", "Porto", "Gent", "Krakau", "Turin", "Brünn", "Malmö", "Split", "Basel"];
       const res = { 0: ["ok", "Österreich"], 1: ["ok", "Frankreich"], 2: ["bad", "Portugal"] };
