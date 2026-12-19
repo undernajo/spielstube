@@ -2,11 +2,17 @@
 // Jede Etappe ist eine Kurzfassung eines Spiels. Gezählt wird nur die Platzierung pro Etappe – als Felder auf dem
 // Spielbrett: der Letzte rückt 0 Felder vor, jeder Platz davor eins mehr (der Sieger so viele, wie hinter ihm liegen).
 // Wettlauf ohne Etappenlimit: wer zuerst das Zielfeld erreicht, ist Stubenmeister.
-// Ziel = Länge × Felder für einen Etappensieg → ein Turnier dauert mit jeder Spielerzahl etwa gleich lang
-// (Simulation: kurz ≈ 3–4, mittel ≈ 5, lang ≈ 8 Etappen).
+// Ziel = Länge × Felder für einen Etappensieg → ein Turnier dauert mit jeder Spielerzahl etwa gleich lang.
 (function (root) {
   // Länge = wie viele Etappensiege bis ins Ziel reichen würden
-  const LENGTHS = { 3: { name: "Kurz – Ziel nach 3 Siegen (ca. 20 Min.)", short: "Kurz" }, 4: { name: "Mittel – 4 Siege (ca. 30 Min.)", short: "Mittel" }, 6: { name: "Lang – 6 Siege (ca. 55 Min.)", short: "Lang" } };
+  const LENGTHS = {
+    3: { name: "Kurz – Ziel nach 3 Siegen (ca. 20 Min.)", short: "Kurz" },
+    4: { name: "Mittel – 4 Siege (ca. 30 Min.)", short: "Mittel" },
+    6: { name: "Lang – 6 Siege (ca. 55 Min.)", short: "Lang" },
+    8: { name: "Extra lang – 8 Siege (ca. 75 Min.)", short: "Extra lang" },
+    10: { name: "Marathon – 10 Siege (ca. 95 Min.)", short: "Marathon" },
+    12: { name: "Ultramarathon – 12 Siege (ca. 2 Std.)", short: "Ultramarathon" },
+  };
   // Felder für einen Platz: der Letzte 0, jeder Platz davor eins mehr; allein gibt es pro Etappe 1 Feld
   const fieldsFor = (place, n) => n <= 1 ? 1 : n - place;
   const unitFor = (n) => Math.max(1, n - 1); // Felder für einen Etappensieg

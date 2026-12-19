@@ -3426,7 +3426,7 @@
         <li><b>Wettlauf übers Spielbrett:</b> Nach jeder Etappe ziehen alle ihre Figur vor – der Letzte bleibt stehen (±0), jeder Platz davor ein Feld mehr. Der Etappensieger zieht also so viele Felder, wie Spieler hinter ihm liegen. Bei Gleichstand teilen sich alle den besseren Platz.</li>
         <li>Gezogen wird nacheinander: zuerst wer in der Etappe hinten lag, zum Schluss der Etappensieger.</li>
         <li><b>Wer zuerst das Zielfeld erreicht, ist Stubenmeister</b> – es gibt keine feste Zahl von Etappen. Schaffen es mehrere in derselben Etappe, gewinnt, wer weiter darüber hinaus käme.</li>
-        <li><b>Länge:</b> Das Ziel richtet sich nach der Spielerzahl (Länge × Felder für einen Etappensieg), so dauert ein Turnier immer etwa gleich lang: kurz ca. 3–4 Etappen, mittel ca. 5, lang ca. 8.</li>
+        <li><b>Länge:</b> Das Zielfeld entspricht der gewählten Anzahl an Siegen × Felder pro Etappensieg. Auch andere Platzierungen und der Joker zählen. Rechnet bei „Kurz“ mit etwa 3–4 Etappen, bei „Mittel“ mit 5 und bei „Lang“ mit 8. „Extra lang“ dauert etwa 12 Etappen, „Marathon“ 15 und „Ultramarathon“ 19.</li>
         <li><b>Joker</b> (wenn der Gastgeber ihn einschaltet): Jeder hat einen Joker pro Turnier. Vor einer Etappe gesetzt, zählen deine Felder dieser Etappe doppelt – wer dann Letzter wird, hat ihn verschenkt (0 × 2 = 0).</li>
         <li><b>Thema:</b> „Südtirol“ oder „Welt“ wählt passende Inhalte für alle Etappen, „Gemischt“ alles durcheinander.</li>
         <li><b>Schwierigkeit:</b> „Leicht“ = bekannte Orte und Länder, deutliche Unterschiede bei Höher oder tiefer und nur leichte Buchstaben bei Stadt, Land, Fluss; „Profi“ = nur schwere Orte und Länder und möglichst knappe Vergleiche; „Gemischt“ = wie es kommt.</li>
