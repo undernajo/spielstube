@@ -270,7 +270,7 @@
       const myKill = mine && st.kills.find((k) => k.by.includes(me) && k.cells.includes(mine.i));
       const myTurn = seated && st.turn === me;
       const turnLabel = myTurn ? `<span class="jturn-badge" role="status">${RET} Du bist dran</span>` : esc(nameOf(v, st.turn)) + " ist dran";
-      const progress = `<b>${turnLabel} · Zug ${st.round}${st.rounds ? " von " + st.rounds : ""}</b>`;
+      const progress = `<b>${myTurn ? "" : turnLabel + " · "}Zug ${st.round}${st.rounds ? " von " + st.rounds : ""}</b>`;
       const task = progress + (!seated ? "" : mineView ? `<br>Hier jagt ${esc(nameOf(v, hunter))}. Zum Schießen ins andere Revier wechseln.`
         : waiting ? (mine && (mine.r !== "hit" || myKill) ? "<br>" + (myKill ? AN[myKill.a].name + " erlegt!" : mine.r === "track" ? "🐾 Fuchsspur direkt daneben." : "Nichts getroffen.") : "")
         : "<br>" + (aim.scope ? (fine() ? "🔭 Klick auf die Mitte des Bereichs (3×3), den du vom Hochsitz beobachten willst."
@@ -288,7 +288,7 @@
       // Wild eines Reviers als Symbole – erlegtes ausgegraut
       const wildRow = (id) => `<div class="jwild">${ANIMALS.map((a) => `<span class="${st.left[id].includes(a.id) ? "" : "gone"}" title="${a.name}${st.left[id].includes(a.id) ? "" : " – erlegt"}">${ICON[a.id]}</span>`).join("")}</div>`;
       const pickPanel = seated
-        ? `<section class="panel jpick" style="--pc:${colorOf(v, myT)}"><span class="game-label">Du jagst in</span><h3 class="jrevname">${esc(gen(nameOf(v, myT)))} Revier</h3>
+        ? `<section class="panel jpick" style="--pc:${colorOf(v, myT)}"><div class="jpick-heading"><span class="game-label">Du jagst in</span>${myTurn ? turnLabel : ""}</div><h3 class="jrevname">${esc(gen(nameOf(v, myT)))} Revier</h3>
             ${wildRow(myT)}<p class="jtask">${task}</p>${acts ? `<div class="jacts">${acts}</div>` : ""}</section>`
         : `<section class="panel jpick"><span class="game-label">Reviere</span><div class="jtabs jtabs-side">${tabs}</div></section>`;
       main = `<div class="jlayout${myTurn ? " j-my-turn" : ""}">
@@ -309,7 +309,7 @@
                   return `<div class="jsrow ${id === me ? "me" : ""} ${st.turn === id ? "j-current" : ""}" style="--pc:${colorOf(v, id)}"><span class="jsplace">${medal[place] || place + 1 + "."}</span><span class="pdot ${on ? "" : "off"}"></span>
                     <span class="jsname">${esc(nameOf(v, id))}${id === me ? " <em>(du)</em>" : ""}</span><span class="jskills">${kills.map((k) => `<span title="${AN[k.a].name} aus ${esc(gen(nameOf(v, k.t)))} Revier">${ICON[k.a]}</span>`).join("")}</span>
                     <b class="jspts">${st.pts[id] || 0}</b><span class="jsst ${shot ? "ok" : ""}" title="${shot ? "Zug beendet" : st.turn === id ? "ist dran" : "wartet"}">${shot ? "✓" : st.turn === id ? "🎯" : "…"}</span></div>`; }).join(""); })()}</div>
-              <p class="jtask">${task}</p>
+              <p class="jtask">${myTurn ? turnLabel + " · " : ""}${task}</p>
               ${cur.length || st.last.length ? `<p class="muted small jlastline">${cur.length ? "Diese Runde" : "Letzte Runde"}: ${(cur.length ? cur : st.last).map((x) => `<b style="color:${colorOf(v, x.by)}">${esc(nameOf(v, x.by))}</b> → ${esc(nameOf(v, x.t))}: ${resTxt(x)}`).join(" · ")}</p>` : ""}
             </section>
             ${seated ? `<section class="panel jmine"><div class="jhead"><h3>Dein Revier${hunter ? ` <span class="muted small">· hier jagt <b style="color:${colorOf(v, hunter)}">${esc(nameOf(v, hunter))}</b></span>` : ""}</h3>${wildRow(me)}</div>${boardHtml(v, { rev: me, shots: st.shots[me], kills: st.kills.filter((k) => k.t === me), hide: myHide, last: recent(me), small: true })}</section>` : ""}
