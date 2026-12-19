@@ -1649,7 +1649,7 @@
       ${camOK ? `<button class="btn ghost sm ${camOn ? "cam-on" : ""}" data-cam title="${camOn ? "Kamera aus" : "Kamera an"}" aria-label="Kamera an/aus">📷</button>
         <button class="btn ghost sm ${micOn ? "cam-on" : ""}" data-mic title="${micOn ? "Mikrofon aus" : "Mikrofon an"}" aria-label="Mikrofon an/aus">🎤</button>` : ""}
       <button id="mute" class="btn ghost sm" title="Ton an/aus" aria-label="Ton an/aus">${sfx.muted ? "🔇" : "🔊"}</button>
-      <button id="invite" class="btn sm" title="Link zum Beitreten teilen" aria-label="Einladen"><span class="lbl-long">＋ Einladen</span><span class="lbl-short">＋</span></button>
+      <button id="invite" class="btn sm" title="Raum-Link kopieren" aria-label="Raum-Link kopieren"><span class="lbl-long">🔗 Link kopieren</span><span class="lbl-short">🔗</span></button>
       ${isHost ? `<button id="hostLobby" class="btn ghost sm" title="Spiel beenden – alle zurück in die Lobby" aria-label="Zur Lobby"><span class="lbl-long">Zur Lobby</span><span class="lbl-short">⌂</span></button>` : ""}
       <button id="leave" class="btn ghost sm" title="${isHost ? "Stube schließen" : "Verlassen"}" aria-label="${isHost ? "Stube schließen" : "Verlassen"}"><span class="lbl-long">${isHost ? "Stube schließen" : "Verlassen"}</span><span class="lbl-short">✕</span></button>
     </div>`;
@@ -2123,10 +2123,10 @@
           <div class="gc-top"><button type="button" class="gc-code" id="copycode" title="Code kopieren" aria-label="Stuben-Code ${esc(view.code)} – zum Kopieren tippen">${esc(view.code)}</button>${view.roomName ? `<span class="gc-room">${roomSignHtml(view.roomName, view.code, "sm")} ${esc(view.roomName)}</span>` : ""}
             <span class="gc-btns">${camOK ? `<button class="btn ghost sm ${camOn ? "cam-on" : ""}" data-cam title="${camOn ? "Kamera ausschalten" : "Kamera einschalten"}" aria-label="Kamera">📷</button>
               <button class="btn ghost sm ${micOn ? "cam-on" : ""}" data-mic title="${micOn ? "Mikrofon ausschalten" : "Mikrofon einschalten"}" aria-label="Mikrofon">🎤</button>` : ""}
-              <input id="link" type="hidden" value="${esc(shareLink())}"><button id="lobbyInvite" class="btn ghost sm" title="Mitspieler einladen" aria-label="Mitspieler einladen">🔗</button>
+
               <button id="leave" class="btn ghost sm" title="Stube verlassen" aria-label="Verlassen">✕</button></span></div>
           <div class="gc-chips">${chips}</div>
-          ${pushHtml(true)}
+          ${location.protocol === "file:" ? "" : lobbyLinks()}
           ${meP ? `<div class="gc-pause">${meP.paused ? `<span class="muted small">Du pausierst – du schaust bei den Spielen nur zu.</span>` : ""}${pauseBtnHtml(meP, true)}</div>` : ""}
           ${status ? `<p class="err">${esc(status)}</p>` : ""}
         </div>
@@ -2199,7 +2199,7 @@
           <div class="panel lobby-col">
             <button type="button" class="code code-copy" id="copycode" title="Code kopieren" aria-label="Stuben-Code ${esc(view.code)} – zum Kopieren tippen">${esc(view.code)}</button>
             ${isFile ? `<p class="muted small">Schick deinen Mitspielern diesen Code. Sie öffnen das Spiel bei sich und geben ihn unter „Beitreten“ ein.</p>`
-              : `<input id="link" type="hidden" value="${esc(shareLink())}"><button id="lobbyInvite" class="btn">🔗 Mitspieler einladen</button>${pushHtml()}`}
+              : lobbyLinks()}
             ${isHost ? `<label class="field room-name"><span>Name der Stube <small>(zum Wiederöffnen)</small></span><input id="roomName" maxlength="20" placeholder="z. B. Familie" value="${esc(view.roomName || "")}"></label>`
               : view.roomName ? `<p class="room-name-g">${roomSignHtml(view.roomName, view.code, "sm")} ${esc(view.roomName)}</p>` : ""}
             <h3>Spieler</h3>
@@ -2245,7 +2245,6 @@
     });
     const li = app.querySelector("#lobbyInvite");
     if (li) li.onclick = invite;
-    bindPush();
     const rn = app.querySelector("#roomName");
     if (rn && isHost) { const save = () => { const nn = String(rn.value || "").trim().slice(0, 20); if (nn === (S.roomName || "")) return; S.roomName = nn; roomsPut("s10-myrooms", { code: roomCode, name: nn }); publish(); toast(nn ? `Gemerkt als „${nn}“ – auf der Startseite unter „Meine Stuben“.` : "Name entfernt.", "ok"); };
       rn.onchange = save; rn.onkeydown = (e) => { if (e.key === "Enter") rn.blur(); }; }
@@ -3842,107 +3841,21 @@
     };
   }
 
-  // ---------- Einladen per Benachrichtigung (js/einladen.js, Push-Dienst in worker/) ----------
-  // Gäste melden ihr Gerät für diese Stube an; der Gastgeber ruft später alle angemeldeten Geräte herbei.
-  const EL = window.Einladen;
-  let pushCount = null, pushCountAt = 0, pushCountCode = null, pushBusy = false, pushSig = "";
-  function pushHtml(compact) {
-    if (!EL || !EL.enabled() || !view) return "";
-    if (isHost) {
-      // neu nachfragen: andere Stube, nach einer Minute oder wenn jemand kommt oder geht (hat sich evtl. gerade angemeldet)
-      const sig = view.players.map((p) => p.name + (p.connected ? 1 : 0)).join("|");
-      if (pushCountCode !== roomCode || Date.now() - pushCountAt > 60000) { pushSig = sig; loadPushCount(); }
-      else if (sig !== pushSig) { pushSig = sig; clearTimeout(pushHtml.t); pushHtml.t = setTimeout(loadPushCount, 1500); }
-      const here = new Set(view.players.filter((p) => p.connected).map((p) => p.name.toLowerCase()));
-      const away = pushCount ? pushCount.names.filter((n) => !here.has(n.toLowerCase())) : [];
-      const note = !pushCount ? "" : !pushCount.n ? "Noch hat niemand Einladungen eingeschaltet. Mitspieler tippen dazu in der Lobby auf 🔔."
-        : away.length ? `Bekommen eine Benachrichtigung: ${away.map(esc).join(", ")}` : "Alle mit Benachrichtigung sind schon da.";
-      // Die Liste ist bis zu einer Minute alt (Zwischenspeicher des Push-Dienstes) – Knopf darum nie sperren
-      return `<button id="pushInvite" class="btn ghost" ${pushBusy ? "disabled" : ""}>🔔 Frühere Mitspieler benachrichtigen</button>${note ? `<p class="muted small push-note">${note}</p>` : ""}`;
-    }
-    if (EL.needsHomescreen()) return `<p class="muted small push-note">🔔 Einladungen aufs iPhone bekommen: Spielstube über „Teilen → Zum Home-Bildschirm“ hinzufügen und von dort öffnen.</p>`;
-    if (!EL.supported()) return "";
-    const on = EL.isOn(roomCode);
-    return `<button id="pushToggle" class="btn ghost ${compact ? "sm" : ""} ${on ? "cam-on" : ""}" ${pushBusy ? "disabled" : ""} title="${on ? "Keine Benachrichtigungen mehr zu dieser Stube" : "Benachrichtigung bekommen, wenn der Gastgeber einlädt"}">🔔 ${on ? "Einladungen an ✓" : "Bei Einladung benachrichtigen"}</button>`;
-  }
-  const lobbyRerender = () => { if (view && view.phase === "lobby") renderLobby(); };
-  // Gastgeber in der Lobby: alle 30 s nachsehen, ob sich jemand neu angemeldet hat
-  setInterval(() => { if (isHost && view && view.phase === "lobby" && EL && EL.enabled() && !document.hidden) loadPushCount(); }, 30000);
-  async function loadPushCount() {
-    const code = roomCode;
-    pushCountCode = code; pushCountAt = Date.now();
-    try { const c = await EL.count(code); if (roomCode === code) { pushCount = c; lobbyRerender(); } } catch { pushCountAt = Date.now() - 45000; }
-  }
-  function bindPush() {
-    const t = app.querySelector("#pushToggle");
-    if (t) t.onclick = async () => {
-      const on = EL.isOn(roomCode);
-      pushBusy = true; lobbyRerender();
-      try {
-        if (on) { await EL.unsubscribe(roomCode); toast("Keine Einladungen mehr zu dieser Stube.", "info"); }
-        else { await EL.subscribe(roomCode, myName); toast("Eingeschaltet – lädt der Gastgeber ein, bekommst du eine Benachrichtigung.", "ok"); }
-      } catch (e) {
-        toast(e && e.message === "denied" ? "Benachrichtigungen sind für diese Seite blockiert – in den Browser-Einstellungen erlauben." : "Hat nicht geklappt – bitte später nochmal versuchen.", "bad");
-      }
-      pushBusy = false; lobbyRerender();
-    };
-    const b = app.querySelector("#pushInvite");
-    if (b) b.onclick = async () => {
-      pushBusy = true; lobbyRerender();
-      try {
-        const r = await EL.invite(roomCode, {
-          title: `${myName || "Der Gastgeber"} lädt dich ein`,
-          body: S && S.roomName ? `Komm in die Stube „${S.roomName}“ und spiel mit!` : `Komm in die Stube ${roomCode} und spiel mit!`,
-          url: shareLink(),
-          skipNames: view.players.filter((p) => p.connected).map((p) => p.name),
-        });
-        const why = (r.errors || []).map((x) => `${x.name || x.host}: ${x.status} ${x.reason || ""}`.trim()).join("; ");
-        if (why) console.warn("Einladen:", r);
-        toast(r.sent ? `Benachrichtigung an ${r.sent} ${r.sent === 1 ? "Gerät" : "Geräte"} geschickt.${why ? " Nicht erreicht: " + why : ""}`
-          : r.targets === 0 ? "Kein Gerät zum Benachrichtigen (dieses Gerät und alle in der Stube werden übersprungen)." : `Kein Gerät erreicht – ${why}`, r.sent ? "ok" : "bad");
-        pushCount = null; loadPushCount();
-      } catch (e) {
-        toast(e && e.info && e.info.wait ? `Gerade erst eingeladen – in ${e.info.wait} s nochmal möglich.` : "Benachrichtigen hat nicht geklappt – bitte später nochmal versuchen.", "bad");
-      }
-      pushBusy = false; lobbyRerender();
-    };
+  function lobbyLinks() {
+    const message = `Spiel mit! 🎲 Meine Spielstube hat den Code ${roomCode}.\n${shareLink()}`;
+    return `<div class="lobby-links">
+      <button type="button" class="btn" id="lobbyInvite">🔗 Raum-Link kopieren</button>
+      <a class="btn invite-wa" href="https://wa.me/?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">Über WhatsApp einladen</a>
+    </div>`;
   }
 
-  function invite() {
-    const url = location.protocol === "file:" ? "" : shareLink();
-    const text = `Spiel mit! 🎲 Meine Spielstube hat den Code ${roomCode}.`;
-    const message = url ? text + "\n" + url : text;
-    const dlg = document.createElement("dialog");
-    dlg.className = "invite-dialog";
-    dlg.setAttribute("aria-label", "Mitspieler einladen");
-    dlg.innerHTML = `<form method="dialog">
-      <div class="invite-head"><h2>Mitspieler einladen</h2><button class="btn ghost sm" aria-label="Schließen">✕</button></div>
-      <a class="btn invite-wa" target="_blank" rel="noopener noreferrer">Über WhatsApp einladen</a>
-      <button type="button" class="btn" data-copy>${url ? "Link" : "Code"} kopieren</button>
-      ${navigator.share ? '<button type="button" class="btn ghost" data-share>Weitere Optionen …</button>' : ""}
-    </form>`;
-    dlg.querySelector("a").href = "https://wa.me/?text=" + encodeURIComponent(message);
-    dlg.querySelector("a").onclick = () => setTimeout(() => dlg.close(), 0);
-    dlg.querySelector("[data-copy]").onclick = async () => {
-      const value = url || roomCode;
-      try {
-        await navigator.clipboard.writeText(value);
-        toast(url ? "Einladungslink kopiert!" : "Code kopiert!", "ok");
-      } catch { prompt(url ? "Diesen Link verschicken:" : "Stuben-Code:", value); }
-      dlg.close();
-    };
-    const share = dlg.querySelector("[data-share]");
-    if (share) share.onclick = async () => {
-      try {
-        await navigator.share({ title: "Spielstube", text, ...(url ? { url } : {}) });
-        dlg.close();
-      } catch (e) {
-        if (e.name !== "AbortError") toast("Teilen fehlgeschlagen. Bitte die Kopierfunktion verwenden.", "bad");
-      }
-    };
-    dlg.onclose = () => dlg.remove();
-    document.body.appendChild(dlg);
-    dlg.showModal();
+  async function invite() {
+    const local = location.protocol === "file:";
+    const value = local ? roomCode : shareLink();
+    try {
+      await navigator.clipboard.writeText(value);
+      toast(local ? "Code kopiert!" : "Raum-Link kopiert!", "ok");
+    } catch { prompt(local ? "Code kopieren" : "Raum-Link kopieren", value); }
   }
 
   // ---------- Antwort-Dialog ----------
