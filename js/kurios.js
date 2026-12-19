@@ -76,7 +76,8 @@
         return true;
       }
       case "kuNext":
-        if (st.step !== "reveal" || (!st.seats.includes(pid) && !isHost)) return false;
+        if (st.step !== "reveal" || !st.cur) return false;
+        if (!isHost && pid !== st.cur.by) return false;
         next(s); return true;
     }
     return false;
@@ -88,7 +89,7 @@
     const D = data(), cols = st.cols || SIZES[st.opts.size].cols;
     const cur = st.cur ? (() => { const cell = st.board[st.cur.k], q = D[cell.i], open = st.step === "reveal";
       return { k: st.cur.k, by: st.cur.by, ico: q.ico, tag: q.tag, s: cell.order.map((o) => q.s[o]), pick: st.cur.pick,
-        right: open ? cell.order.indexOf(0) : null, e: open ? q.e : null }; })() : null;
+        hostNext: open && !active(s, st.cur.by), right: open ? cell.order.indexOf(0) : null, e: open ? q.e : null }; })() : null;
     return {
       step: st.step, move: st.move, seats: st.seats.slice(), chooser: st.step === "final" ? null : chooser(st), score: { ...st.score },
       round: st.round, turns: st.turns, cols,

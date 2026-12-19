@@ -14,7 +14,7 @@
     const me = G.myId, seated = st.seats.includes(me);
     const nameOf = (id) => (v.players.find((p) => p.id === id) || { name: "?" }).name;
     const colorOf = (id) => PLAYER_COLORS[Math.max(0, v.players.findIndex((p) => p.id === id)) % PLAYER_COLORS.length];
-    const key = [v.code, st.move, st.step, JSON.stringify(st.score)].join("|");
+    const key = [v.code, st.move, st.step, st.cur && st.cur.hostNext, JSON.stringify(st.score)].join("|");
     if (kuRendered === key && app.querySelector(".ku-main")) return;
     kuRendered = key;
     const myPick = st.step === "pick" && st.chooser === me, c = st.cur, mine = c && c.by === me;
@@ -41,7 +41,9 @@
         <p class="ku-ask">${open ? (ok ? `✓ ${mine ? "Richtig – du bekommst" : esc(nameOf(c.by)) + " liegt richtig und bekommt"} 1 Punkt!` : `✗ ${mine ? "Leider daneben." : esc(nameOf(c.by)) + " liegt daneben."}`) : `Nur eine Aussage stimmt – ${mine ? "welche?" : "welche nimmt " + esc(nameOf(c.by)) + "?"}`}</p>
         <div class="ku-opts">${opts}</div>
         ${open ? `<div class="ku-expl"><span>💡 Kaum zu glauben, aber wahr</span><p>${esc(c.e)}</p></div>
-          ${seated || G.isHost ? `<div class="wer-row pult-move"><button type="button" id="ku-next" class="btn primary next-btn">${st.round >= st.turns ? "Zum Ergebnis" : "Weiter"}</button></div>` : ""}` : ""}`;
+          ${mine ? `<div class="wer-row pult-move"><button type="button" id="ku-next" class="btn primary next-btn">${st.round >= st.turns ? "Zum Ergebnis" : "Weiter"}</button></div>`
+            : G.isHost ? `<div class="wer-row pult-move"><button type="button" id="ku-host-next" class="btn ghost sm next-host">Als Gastgeber sofort weiter</button></div>`
+            : `<p class="muted small">${c.hostNext ? "Der Gastgeber schaltet weiter." : `Warten auf ${esc(nameOf(c.by))} …`}</p>`}` : ""}`;
     }
     if (st.step === "final") {
       const items = st.seats.map((id) => ({ id, name: nameOf(id), pts: st.score[id] || 0, txt: `${st.score[id] || 0} ${st.score[id] === 1 ? "Punkt" : "Punkte"}` }));
@@ -77,7 +79,7 @@
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });
     on("#toLobby", () => send({ type: "lobby" }));
     on("#ku-restart", () => send({ type: "kuRestart" }));
-    on("#ku-next", () => send({ type: "kuNext", move: st.move }));
+    on(G.isHost && !mine ? "#ku-host-next" : "#ku-next", () => send({ type: "kuNext", move: st.move }));
     app.querySelectorAll("[data-kupick]").forEach((b) => b.onclick = () => send({ type: "kuPick", k: Number(b.dataset.kupick), move: st.move }));
     app.querySelectorAll("[data-kuans]").forEach((b) => b.onclick = () => { app.querySelectorAll("[data-kuans]").forEach((x) => x.disabled = true); b.classList.add("chosen"); send({ type: "kuAnswer", c: Number(b.dataset.kuans), move: st.move }); });
   }
