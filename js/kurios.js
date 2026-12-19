@@ -77,8 +77,7 @@
       }
       case "kuNext":
         if (st.step !== "reveal" || !st.cur) return false;
-        // Nur bei Ausfall der antwortenden Person übernimmt der Gastgeber.
-        if (active(s, st.cur.by) ? pid !== st.cur.by : !isHost) return false;
+        if (!isHost && pid !== st.cur.by) return false;
         next(s); return true;
     }
     return false;
