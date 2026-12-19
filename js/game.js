@@ -80,7 +80,7 @@
     { key: "umriss", color: "#ffd24d", name: "Umriss-Rätsel", desc: "Gebiet am Umriss erkennen", icon: umrissIcon() },
     { key: "oben", color: "#2fd4c8", name: "Von oben", desc: "Satellitenbild erkennen", icon: obenIcon() },
     // Spielarten der Sammelkachel „Klassiker zu zweit“ – in der Lobby über die Kachel, die Spielart in den Einstellungen
-    { key: "stich", min2: true, color: "#6f8cff", name: "Stichhaltig", desc: "Stiche genau ansagen", icon: stichIcon() },
+    { key: "stich", minPlayers: 3, color: "#6f8cff", name: "Stichhaltig", desc: "Stiche genau ansagen", icon: stichIcon() },
     { key: "klassik", two: true, color: "#e05a5a", name: "Klassiker zu zweit", desc: "Watten · Schnapsen", icon: wattenIcon(), modes: ["watten", "schnapsen"] },
     { key: "watten", group: "klassik", two: true, color: "#e05a5a", name: "Watten", desc: "Der Südtiroler Klassiker", icon: wattenIcon() },
     { key: "schnapsen", group: "klassik", two: true, color: "#c9883a", name: "Schnapsen", desc: "66 – Bummerl für Bummerl", icon: schnapsenIcon() },
@@ -2490,7 +2490,7 @@
   const twoCrowd = () => playing().length > 2;
   // Schild an der Kachel: „ab 2“ bei Spielen, für die man mindestens zu zweit sein muss;
   // bei reinen Zweierspielen und mehr als zwei Spielern stattdessen der Hinweis „nur 2 spielen“
-  const twoTagHtml = (g) => !(g.two || g.min2) ? "" : g.two && twoCrowd()
+  const twoTagHtml = (g) => g.minPlayers ? `<span class="gt-two" title="Mindestens ${g.minPlayers} Spieler nötig">ab ${g.minPlayers}</span>` : !(g.two || g.min2) ? "" : g.two && twoCrowd()
     ? `<span class="gt-two warn" title="Ihr seid mehr als zwei – es spielen nur die ersten beiden, die anderen schauen zu.">nur 2 spielen</span>`
     : `<span class="gt-two" title="Mindestens zwei Spieler nötig">ab 2</span>`;
   const twoCls = (g) => g.two && twoCrowd() ? "crowd" : "";
@@ -2906,7 +2906,7 @@
         <p class="muted small">${esc((GEO.LEVELS[lb.geo.level] || GEO.LEVELS.gemischt).name)} · ${lb.geo.rounds} Runden · ${esc((GEO.TIMERS[lb.geo.timer] || GEO.TIMERS.t30).name)} pro Runde</p>`;
     }
     if (KG.MODES[view.game] && lb.kg) {
-      return `<p class="muted small">${view.game === "siebzehn" ? `Wer zuerst ${lb.kg.wins || 3} Runden gewinnt · am nächsten an 21 gewinnt die Runde (allein: gegen die Bank)` : view.game === "bus" ? `${lb.kg.busRounds} ${lb.kg.busRounds === 1 ? "Runde" : "Runden"} · 5 Stationen, nach jeder: weiterfahren oder aussteigen` : `${lb.kg.stichRounds || 6} Runden · Stiche ansagen und genau so viele holen`}</p>`;
+      return `<p class="muted small">${view.game === "siebzehn" ? `Wer zuerst ${lb.kg.wins || 3} Runden gewinnt · am nächsten an 21 gewinnt die Runde (allein: gegen die Bank)` : view.game === "bus" ? `${lb.kg.busRounds} ${lb.kg.busRounds === 1 ? "Runde" : "Runden"} · 5 Stationen, nach jeder: weiterfahren oder aussteigen` : `Ab 3 Spielern · ${lb.kg.stichRounds || 6} Runden · Stiche ansagen und genau so viele holen`}</p>`;
     }
     if (QZ.MODES[view.game] && lb.quiz) {
       const det = view.game === "umriss" ? esc(LAND.REGION_NAMES[lb.quiz.region] || "Europa") + " · " + esc((QZ.LEVELS[lb.quiz.level] || QZ.LEVELS.gemischt).name)
@@ -3140,16 +3140,16 @@
   }
   // Liste der Querbeet-Spiele: beim Gastgeber zum Anhaken, bei Gästen gleich aussehend, aber nur zum Ansehen
   function qbGamesHtml(off, readOnly, on) {
-    const two = playing().length === 2, solo = playing().length < 2;
+    const n = playing().length, two = n === 2, solo = n < 2;
     const luckOff = (k) => !solo && QB.LUCK.includes(k) && !(on || []).includes(k); // Glücksspiel zu mehreren, nicht eigens angehakt
     const mx = QB.mixOf(off, on, playing().length), mxTxt = mx && QB.MIXES[mx].games ? ` · ${QB.MIXES[mx].icon} ${esc(QB.MIXES[mx].name)}` : "";
     const head = readOnly ? `<span>Mit dabei (wählt der Gastgeber)${mxTxt}</span>`
       : `<div class="pick-head"><span>Mit dabei</span>${off.length || QB.ORDER.some(luckOff) ? `<button type="button" id="qb-all" class="linkbtn" style="--gc:var(--accent)">Alle auswählen</button>`
         : `<button type="button" id="qb-none" class="linkbtn" style="--gc:var(--accent)">Keine auswählen</button>`}</div>`;
-    return `<div class="field">${head}<div class="setlist qb-games ${readOnly ? "qb-ro" : ""}">${QB.ORDER.map((k) => { const D = QB.STAGES[k], dis = (D.two && !two) || (D.min2 && solo);
+    return `<div class="field">${head}<div class="setlist qb-games ${readOnly ? "qb-ro" : ""}">${QB.ORDER.map((k) => { const D = QB.STAGES[k], dis = (D.two && !two) || (D.min2 && solo) || n < (D.minPlayers || 0);
         const sel = !off.includes(k) && !luckOff(k);
         return `<label class="setopt ${sel && !dis ? "on" : ""} ${dis ? "dis" : ""}"><input type="checkbox" ${readOnly ? `tabindex="-1" aria-readonly="true"` : "data-qbgame"} value="${k}" ${sel ? "checked" : ""} ${dis ? "disabled" : ""}>
-          <span class="setname">${esc(D.name)}</span><span class="setcount">${esc(D.two ? (two ? D.short : "nur zu zweit") : D.min2 && solo ? "ab 2 Spielern" : luckOff(k) ? "viel Glück – nur auf Wunsch" : D.short)}</span></label>`; }).join("")}</div>
+          <span class="setname">${esc(D.name)}</span><span class="setcount">${esc(D.two ? (two ? D.short : "nur zu zweit") : D.min2 && solo ? "ab 2 Spielern" : D.minPlayers && dis ? `ab ${D.minPlayers} Spielern` : luckOff(k) ? "viel Glück – nur auf Wunsch" : D.short)}</span></label>`; }).join("")}</div>
       ${!solo ? `<p class="muted small">Busfahrt und Siebzehn und Vier sind fast reines Glück – zu mehreren nur dabei, wenn sie angehakt sind (beim Kartenabend schon).</p>` : ""}</div>`;
   }
   function quizSettingsHtml(mode) {
@@ -3176,8 +3176,8 @@
             `<option value="${n}" ${Number(kgOpts.busRounds) === n ? "selected" : ""}>${n} ${n === 1 ? "Runde" : "Runden"}</option>`).join("")}</select></label>`
         : `<label class="field"><span>Runden</span><select id="kg-stichrounds">${KG.STICH_ROUNDS.map((n) =>
             `<option value="${n}" ${Number(kgOpts.stichRounds) === n ? "selected" : ""}>${n} Runden (1 bis ${n} Karten)</option>`).join("")}</select></label>`}
-      <button id="start" class="btn primary big" ${playing().length < (mode === "stich" ? 2 : 1) ? "disabled" : ""}>Spiel starten</button>
-      ${mode === "stich" ? playerNoteHtml(view.players.length, false) : ""}`;
+      <button id="start" class="btn primary big" ${playing().length < (KG.MODES[mode].minPlayers || 1) ? "disabled" : ""}>Spiel starten</button>
+      ${mode === "stich" && playing().length < 3 ? `<p class="muted small">Für Stichhaltig braucht ihr mindestens drei aktive Spieler.</p>` : ""}`;
   }
   function qbSettingsHtml() {
     const n = playing().length;
@@ -3380,7 +3380,7 @@
       </ul>
     </details>`;
   const stichRulesHtml = `
-    <details class="rules"><summary>Regeln: Stichhaltig</summary>
+    <details class="rules"><summary>Regeln: Stichhaltig (ab 3 Spielern)</summary>
       <ul>
         <li>Runde 1: Jeder bekommt 1 Karte, Runde 2: 2 Karten und so weiter. Die nächste Karte vom Stapel wird aufgedeckt – ihre Farbe ist <b>Trumpf</b>.</li>
         <li>Alle sagen <b>gleichzeitig und geheim</b> an, wie viele Stiche sie machen werden. Aufgedeckt wird erst, wenn alle angesagt haben.</li>
