@@ -39,6 +39,24 @@ assert.ok(pool.length >= 400);
 assert.ok(pool.every(q => q.t && q.a && q.k && [1,2,3,4].includes(q.d)));
 const masters = globalThis.SCHLAU10_MUENZ_MASTER;
 for (const row of masters) {
+  const [, value, , , alternatives] = row;
+  const allowed = new Set([value, ...alternatives]);
+  assert.equal(allowed.size, alternatives.length + 1);
+  assert.ok([...allowed].every(v => Number.isInteger(v) && v > 0));
+  const patterns = game.masterPatterns(row);
+  assert.ok(patterns.length > 1, row[0]);
+  for (const pattern of patterns) {
+    assert.equal(pattern.length, 4);
+    const gaps = opts => opts.slice(1).map((x, i) => x - opts[i]);
+    for (const [right, opts] of pattern.entries()) {
+      assert.equal(opts.length, 4);
+      assert.equal(opts[right], value);
+      assert.ok(opts.every(x => allowed.has(x)));
+      assert.ok(gaps(opts).every(g => g > 0));
+      assert.equal(new Set(gaps(opts)).size, 3);
+      assert.deepEqual(gaps(opts), gaps(pattern[0]));
+    }
+  }
   const m = game.masterFrom(row);
   assert.equal(m.opts[m.right], row[1]);
   assert.equal(new Set(m.opts).size, 4);
