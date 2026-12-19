@@ -8,7 +8,7 @@
 //    öffnet die Frage. Auf dem Notizzettel kann jeder beliebig viele eigene Notizen festhalten. Raten geht ebenfalls laut.
 //  - Neue Person: solange jemand noch keine Frage gestellt hat, können die anderen ihm eine neue Person losen
 //    (z. B. wenn sie glauben, er kennt sie nicht). Die alte kommt in dieser Partie nicht wieder.
-//  - Ende: wenn alle ihre Person haben (oder wahlweise schon, wenn der Erste sie hat). Wer zuerst errät, gewinnt.
+//  - Nach dem ersten Treffer wird die laufende Runde zu Ende gespielt. Alle Treffer dieser Runde teilen Platz 1.
 (function (root) {
   const THEMES = {
     mix: { name: "Bunt gemischt", desc: "echte Menschen und Figuren", ok: () => true },
@@ -18,7 +18,7 @@
   };
   const HINTS = { aus: { name: "Nichts verraten" }, bereich: { name: "Bereich verraten (z. B. „Sport“)" } };
   const MODES = { laut: { name: "Laut fragen – im Videoanruf oder am selben Tisch" }, tippen: { name: "Fragen eintippen" } };
-  const ENDS = { alle: { name: "Bis alle ihre Person erraten haben" }, erster: { name: "Bis der Erste seine Person errät" } };
+  const ENDS = { alle: { name: "Bis alle ihre Person erraten haben" }, erster: { name: "Erster Treffer mit Nachzug" } };
   const ANSWERS = ["ja", "nein", "egal"];
   const data = () => root.SCHLAU10_WER || [];
   const L = () => root.S10Logic;
@@ -30,7 +30,7 @@
     opts = opts || {};
     const seats = s.players.filter((p) => p.connected && !p.paused).map((p) => p.id);
     if (seats.length < 2) return false;
-    const theme = THEMES[opts.theme] ? opts.theme : "mix", hint = HINTS[opts.hint] ? opts.hint : "aus", end = ENDS[opts.end] ? opts.end : "alle", ask = MODES[opts.ask] ? opts.ask : "laut", level = LEVELS[opts.level] ? opts.level : "leicht";
+    const theme = THEMES[opts.theme] ? opts.theme : "mix", hint = HINTS[opts.hint] ? opts.hint : "aus", end = ENDS[opts.end] ? opts.end : "erster", ask = MODES[opts.ask] ? opts.ask : "laut", level = LEVELS[opts.level] ? opts.level : "leicht";
     const avoid = new Set(opts.avoid || []), all = pool(theme, level);
     if (all.length < seats.length) return false;
     const fresh = shuffle(all.filter((i) => !avoid.has(data()[i].n))), old = shuffle(all.filter((i) => avoid.has(data()[i].n)));
@@ -39,7 +39,7 @@
     s.game = "wer"; s.phase = "wer";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
     s.wer = { opts: { theme, hint, end, ask, level }, seats, avoid: [...avoid], used: picks.slice(), rr: {}, order: shuffle(seats.slice()), who, turn: null, step: "ask", move: 0,
-      q: null, guess: null, last: null, solved: {}, solvedN: 0, qn: Object.fromEntries(seats.map((id) => [id, 0])), log: Object.fromEntries(seats.map((id) => [id, []])) };
+      q: null, guess: null, last: null, solved: {}, solvedN: 0, catchUp: false, qn: Object.fromEntries(seats.map((id) => [id, 0])), log: Object.fromEntries(seats.map((id) => [id, []])) };
     s.wer.turn = s.wer.order[0];
     s.players.forEach((p) => { p.waiting = false; p.status = "active"; });
     return true;
@@ -53,16 +53,25 @@
   function nextTurn(s) {
     const st = s.wer;
     st.q = null; st.guess = null; st.move++;
-    const rest = open(st);
-    if (!rest.length || (st.opts.end === "erster" && st.solvedN > 0)) { st.step = "final"; st.turn = null; return; }
+    // Nur die noch ausstehenden Züge der laufenden Runde, kein neuer Umlauf.
     const i = st.order.indexOf(st.turn);
-    for (let k = 1; k <= st.order.length; k++) { const id = st.order[(i + k) % st.order.length]; if (!st.solved[id]) { st.turn = id; break; } }
+    const connected = connectedIds(s);
+    const remaining = st.order.slice(i + 1).filter(id => !st.solved[id] && connected.has(id));
+    if (st.catchUp && !remaining.length) st.catchUp = false;
+    const next = remaining[0] ?? open(st).find(id => connected.has(id));
+    if (!next || (st.opts.end === "erster" && st.solvedN && !st.catchUp)) {
+      st.step = "final"; st.turn = null; return;
+    }
+    st.turn = next;
     st.step = "ask";
   }
   function solve(s, id, gaveUp) {
     const st = s.wer;
-    if (!gaveUp) st.solvedN++;
-    st.solved[id] = { at: gaveUp ? 0 : st.solvedN, q: st.qn[id], gaveUp: !!gaveUp };
+    if (!gaveUp) {
+      st.solvedN++;
+      if (st.solvedN === 1) st.catchUp = true;
+    }
+    st.solved[id] = { at: gaveUp ? 0 : st.catchUp ? 1 : st.solvedN, q: st.qn[id], gaveUp: !!gaveUp };
   }
   // Fragen auswerten: Mehrheit der Ja- und Nein-Stimmen („Weiß nicht“ zählt nicht)
   function resolve(s) {
@@ -82,7 +91,7 @@
     const st = s.wer;
     // wer dran ist, hat die Stube verlassen: weiter zum Nächsten
     const c = connectedIds(s);
-    if ((st.step === "ask" || st.step === "answer" || st.step === "judge") && !c.has(st.turn) && open(st).some((id) => id !== st.turn && c.has(id))) {
+    if ((st.step === "ask" || st.step === "answer" || st.step === "judge") && !c.has(st.turn) && (st.catchUp || open(st).some((id) => id !== st.turn && c.has(id)))) {
       st.last = { kind: "skip", by: st.turn }; nextTurn(s); return true;
     }
     if (st.step === "answer") { const need = answerers(s); if (need.length && need.every((id) => st.q.answers[id])) { resolve(s); return true; } }
@@ -194,7 +203,7 @@
     st.seats.forEach((id) => { if (st.solved[id] || fin) revealed[id] = card(st.who[id]); });
     return {
       step: st.step, move: st.move, seats: st.seats.slice(), order: st.order.slice(), turn: st.turn, opts: { ...st.opts },
-      themeName: THEMES[st.opts.theme].name,
+      themeName: THEMES[st.opts.theme].name, catchUp: !fin && !!st.catchUp,
       q: st.q ? { text: st.q.text, answers: { ...st.q.answers } } : null, need: st.step === "answer" || (st.step === "ask" && st.opts.ask === "laut") ? answerers(s) : [],
       guess: st.guess ? { ...st.guess } : null, last: st.last ? { ...st.last } : null,
       solved: JSON.parse(JSON.stringify(st.solved)), qn: { ...st.qn }, log: JSON.parse(JSON.stringify(st.log)), revealed,

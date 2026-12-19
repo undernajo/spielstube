@@ -142,7 +142,7 @@
           <div class="wer-ans"><button type="button" class="wer-a a-ja" data-werjudge="1">✓ Richtig</button><button type="button" class="wer-a a-nein" data-werjudge="0">✗ Falsch</button></div>` : ""}`;
     } else {
       const r = st.ranking || [], winners = r.filter((x) => x.at === 1).map((x) => x.id);
-      const items = r.map((x, i) => ({ id: x.id, name: nameOf(x.id), pts: r.length - i, txt: x.at ? `nach ${x.q} ${x.q === 1 ? "Frage" : "Fragen"}` : x.gaveUp ? "aufgegeben" : "nicht erraten", sub: st.revealed[x.id] ? esc(st.revealed[x.id].n) : "" }));
+      const items = r.map((x, i) => ({ id: x.id, name: nameOf(x.id), pts: x.at === 1 ? r.length : r.length - i, txt: x.at ? `nach ${x.q} ${x.q === 1 ? "Frage" : "Fragen"}` : x.gaveUp ? "aufgegeben" : "nicht erraten", sub: st.revealed[x.id] ? esc(st.revealed[x.id].n) : "" }));
       // im Stubenturnier geht es über die Leiste unten weiter – kein „Nochmal spielen“
       body = (v.qb ? `<div class="banner win"><b>${winners.length ? `${winners.map((id) => esc(nameOf(id))).join(" & ")} ${winners.length > 1 ? "gewinnen" : "gewinnt"} die Etappe!` : "Niemand hat seine Person erraten."}</b></div>`
         : winners.length ? G.podiumHtml({ items, winners, restartId: "wer-restart" })
@@ -157,7 +157,7 @@
       : fp ? stbHtml(fp, `Steckbrief · Person von ${esc(nameOf(focus))}${focus === st.turn ? " (ist dran)" : ""}`, colorOf(focus)) + reroll(focus) + (focus !== me ? notes(focus, `Fragen von ${esc(nameOf(focus))}`) : "")
       : `<div class="wer-stb empty"><p class="muted small">Tippe oben auf einen Mitspieler, um den Steckbrief seiner Person zu sehen.</p></div>`;
     const head = `<div class="qz-head"><span class="qz-ico">${st.step === "final" ? "🏆" : st.step === "answer" ? "💬" : st.step === "judge" ? "⚖️" : "❓"}</span><div><small>Wer bin ich? · ${esc(st.themeName)}</small>
-        <b>${st.step === "final" ? "Endstand" : st.turn === me ? "Du bist dran" : esc(nameOf(st.turn)) + " ist dran"}</b></div></div>`;
+        <b>${st.step === "final" ? (st.ranking.filter(x => x.at === 1).length > 1 ? "Geteilter erster Platz" : "Endstand") : st.catchUp ? (st.turn === me ? "Nachzug – du kannst gleichziehen!" : esc(nameOf(st.turn)) + " kann gleichziehen") : st.turn === me ? "Du bist dran" : esc(nameOf(st.turn)) + " ist dran"}</b></div></div>`;
     // beim Neuzeichnen nicht aus dem Notizfeld werfen (die anderen antworten ja gerade weiter)
     if (document.activeElement && document.activeElement.id === "wer-n") werDraft.nFocus = true;
     app.innerHTML = `
