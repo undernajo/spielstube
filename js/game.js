@@ -493,7 +493,7 @@
     if (type === "start" && host && S.phase === "lobby") S.wishes = {}; // Wünsche gelten bis zum Spielstart
     if (type === "start" && action.game === "querbeet") {
       if (!host || S.phase !== "lobby") return false;
-      const q = QB.create(action.opts, S.players.filter((p) => !p.paused).length); // alle, die mitspielen (auch wenn die Verbindung gerade kurz hakt)
+      const q = qbCreate(action.opts);
       if (!q) return false;
       S.qb = q; S.game = "querbeet"; S.phase = "querbeet";
       S.players.forEach((p) => { p.waiting = false; p.status = "active"; });
@@ -674,6 +674,12 @@
     }
     return all({});
   }
+  function qbCreate(opts) {
+    // Die Brettlänge bleibt bei kurzen Unterbrechungen stabil. Für die Spielauswahl
+    // zählen wie in der Lobby nur verbundene, nicht pausierte Spieler.
+    const players = S.players.filter(p => !p.paused);
+    return QB.create(opts, players.length, players.filter(p => p.connected).length);
+  }
   function qbStartStage(now) {
     const q = S.qb, st = q.plan[q.idx], o = st.opts;
     q.ready = {}; q.done = false;
@@ -734,7 +740,7 @@
     if (a.type === "qbSkip") return host && S.phase === "querbeet" && QB.skipStage(q, S.players.filter((p) => p.connected && !p.paused).length);
     if (a.type === "qbRestart") {
       if (!host || q.step !== "final") return false;
-      const nq = QB.create(q.opts, S.players.filter((p) => !p.paused).length);
+      const nq = qbCreate(q.opts);
       if (!nq) return false;
       S.qb = nq; return true;
     }
@@ -3141,14 +3147,15 @@
   // Liste der Querbeet-Spiele: beim Gastgeber zum Anhaken, bei Gästen gleich aussehend, aber nur zum Ansehen
   function qbGamesHtml(off, readOnly, on) {
     const n = playing().length, two = n === 2, solo = n < 2;
+    const selected = new Set(QB.eligible(off, n, on));
     const luckOff = (k) => !solo && QB.LUCK.includes(k) && !(on || []).includes(k); // Glücksspiel zu mehreren, nicht eigens angehakt
     const mx = QB.mixOf(off, on, playing().length), mxTxt = mx && QB.MIXES[mx].games ? ` · ${QB.MIXES[mx].icon} ${esc(QB.MIXES[mx].name)}` : "";
     const head = readOnly ? `<span>Mit dabei (wählt der Gastgeber)${mxTxt}</span>`
       : `<div class="pick-head"><span>Mit dabei</span>${off.length || QB.ORDER.some(luckOff) ? `<button type="button" id="qb-all" class="linkbtn" style="--gc:var(--accent)">Alle auswählen</button>`
         : `<button type="button" id="qb-none" class="linkbtn" style="--gc:var(--accent)">Keine auswählen</button>`}</div>`;
     return `<div class="field">${head}<div class="setlist qb-games ${readOnly ? "qb-ro" : ""}">${QB.ORDER.map((k) => { const D = QB.STAGES[k], dis = (D.two && !two) || (D.min2 && solo) || n < (D.minPlayers || 0);
-        const sel = !off.includes(k) && !luckOff(k);
-        return `<label class="setopt ${sel && !dis ? "on" : ""} ${dis ? "dis" : ""}"><input type="checkbox" ${readOnly ? `tabindex="-1" aria-readonly="true"` : "data-qbgame"} value="${k}" ${sel ? "checked" : ""} ${dis ? "disabled" : ""}>
+        const sel = selected.has(k);
+        return `<label class="setopt ${sel ? "on" : ""} ${dis ? "dis" : ""}"><input type="checkbox" ${readOnly ? `tabindex="-1" aria-readonly="true"` : "data-qbgame"} value="${k}" ${sel ? "checked" : ""} ${dis ? "disabled" : ""}>
           <span class="setname">${esc(D.name)}</span><span class="setcount">${esc(D.two ? (two ? D.short : "nur zu zweit") : D.min2 && solo ? "ab 2 Spielern" : D.minPlayers && dis ? `ab ${D.minPlayers} Spielern` : luckOff(k) ? "viel Glück – nur auf Wunsch" : D.short)}</span></label>`; }).join("")}</div>
       ${!solo ? `<p class="muted small">Busfahrt und Siebzehn und Vier sind fast reines Glück – zu mehreren nur dabei, wenn sie angehakt sind (beim Kartenabend schon).</p>` : ""}</div>`;
   }
