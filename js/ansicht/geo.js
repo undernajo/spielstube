@@ -112,7 +112,7 @@
     } else if (st.step === "reveal") {
       main = G.gameHeadHtml({ ico: oben ? "🛰️" : "📍", small: `Auflösung · Runde ${st.round} / ${st.rounds}`, region: st.regionName, big: esc(st.place.name), sub: oben ? "" : esc(st.place.kind), final: st.final }).replace('class="gh"', 'class="gh gh-rev"') + `
         <div class="geo-bar">
-          <div class="geo-target"><div class="map-heading">${G.regionBadgeHtml(st.regionName)}<span class="game-label">Auflösung · Runde ${st.round}/${st.rounds}</span></div><div class="geo-name">${esc(st.place.name)}</div></div>
+          <div class="geo-target"><div class="map-heading"><span class="game-label">Auflösung · Runde ${st.round}/${st.rounds}</span>${G.regionLineHtml(st.regionName)}</div><div class="geo-name">${esc(st.place.name)}</div></div>
           <div class="geo-results">${geoResults(v, st)}</div>
           <div class="geo-actions">${G.nextBtnsHtml({ attr: 'id="geo-ready"', hostAttr: 'id="geo-next"', label: st.round >= st.rounds ? "Zum Endstand" : "Nächster Ort", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}</div>
         </div>
