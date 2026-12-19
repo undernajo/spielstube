@@ -851,7 +851,8 @@ textarea { resize: vertical; font: inherit; }
   .lobby-host .gt-icon { width: 36px; height: 36px; font-size: 1.15rem; margin-bottom: 2px; }
   .lobby-host .setlist, .lobby-guest .setlist.qb-ro { gap: 5px; }
   .lobby-host .setopt, .lobby-guest .setlist.qb-ro .setopt { padding: 7px 10px; }
-  .lobby-host .setopt .setcount, .lobby-guest .setlist.qb-ro .setopt .setcount { white-space: nowrap; font-size: .78rem; }
+  .lobby-host .setopt .setcount, .lobby-guest .setlist.qb-ro .setopt .setcount { font-size: .78rem; }
+  .lobby-host .setlist:not(.qb-games) .setopt .setcount { white-space: nowrap; }
   .lobby-guest .setlist { grid-template-columns: 1fr 1fr; gap: 6px; }
   .lobby-guest .setopt.ro { padding: 8px 10px; }
   .lobby .code { font-size: 2.1rem; letter-spacing: 8px; }
@@ -1991,7 +1992,7 @@ body.qb-play .banner.win .trophy { display: none; }
 .setlist.qb-games .setopt:last-child:nth-child(odd) { grid-column: 1 / -1; } /* einzelne letzte Kachel über die ganze Breite */
 .setlist.qb-games .setopt input { grid-row: 1 / span 2; align-self: center; width: 18px; height: 18px; }
 .setlist.qb-games .setname { grid-column: 2; font-size: .9rem; line-height: 1.2; overflow-wrap: anywhere; }
-.setlist.qb-games .setcount { grid-column: 2; text-align: left; font-size: .72rem; line-height: 1.25; white-space: normal; }
+.setlist.qb-games .setcount { grid-column: 2; min-width: 0; overflow-wrap: anywhere; text-align: left; font-size: .72rem; line-height: 1.25; white-space: normal; }
 
 /* ---------- Gäste am Handy: kompakte Lobby ---------- */
 .lobby.gc { display: grid; gap: 10px; padding-top: 10px; }
