@@ -419,6 +419,16 @@ textarea { resize: vertical; font: inherit; }
 .screen.geo { max-width: 1100px; }
 .geo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 12px 16px; }
+/* Region bleibt auch bei langen Namen unabhängig von der Rundenzeile sichtbar. */
+.map-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; min-width: 0; }
+.map-region {
+  display: inline-block; max-width: 100%; padding: 4px 11px; border-radius: 10px;
+  background: var(--accent); color: var(--accent-ink);
+  font: 700 clamp(1.05rem, 2vw, 1.3rem)/1.2 Fredoka, sans-serif;
+  white-space: normal; overflow-wrap: anywhere; hyphens: auto;
+}
+.gh-t .map-heading, .geo-target .map-heading { margin-bottom: 4px; }
+.gh-t .map-heading small { white-space: normal; overflow-wrap: anywhere; }
 .geo-target { flex: 1 1 200px; min-width: 0; }
 .geo-name { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; line-height: 1.15; }
 .geo-wrap { border-radius: var(--radius); overflow: hidden; border: 2px solid var(--line); }

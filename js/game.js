@@ -2646,11 +2646,12 @@
   }
   new MutationObserver(() => pultPlace()).observe(app, { childList: true });
   if (pultWide.addEventListener) pultWide.addEventListener("change", pultPlace);
-  function gameHeadHtml({ ico = "", icoHtml = "", small = "", big = "", sub = "", hint = "", players = [], ring = "", btn = "", final = false }) {
+  const regionBadgeHtml = name => name ? `<span class="map-region">${esc(name)}</span>` : "";
+  function gameHeadHtml({ region = "", ico = "", icoHtml = "", small = "", big = "", sub = "", hint = "", players = [], ring = "", btn = "", final = false }) {
     const pl = view && view.players ? view.players : [];
     const col = (id) => PLAYER_COLORS[Math.max(0, pl.findIndex((p) => p.id === id)) % PLAYER_COLORS.length];
     const conn = (id) => { const p = pl.find((x) => x.id === id); return !p || p.connected; };
-    return `<div class="gh">${icoHtml || `<span class="qz-ico">${ico}</span>`}<div class="gh-t"><small>${small}</small><b>${big}${sub ? `<span>${sub}</span>` : ""}</b>${final ? finalBadge() : ""}${hint ? `<div class="hint">${hint}</div>` : ""}</div>
+    return `<div class="gh">${icoHtml || `<span class="qz-ico">${ico}</span>`}<div class="gh-t">${region ? `<div class="map-heading">${regionBadgeHtml(region)}<small>${small}</small></div>` : `<small>${small}</small>`}<b>${big}${sub ? `<span>${sub}</span>` : ""}</b>${final ? finalBadge() : ""}${hint ? `<div class="hint">${hint}</div>` : ""}</div>
       <div class="gh-pl">${ghPillsHtml(players)}</div>
       ${ring ? `<div class="gh-ring">${ring}</div>` : ""}${btn ? `<div class="gh-btn">${btn}</div>` : ""}</div>`;
   }
@@ -3948,7 +3949,7 @@
     nextBtnsHtml,
     checkHtml,
     podiumHtml,
-    gameHeadHtml,
+    gameHeadHtml, regionBadgeHtml,
     finalBadge,
     rankMoves,
     rankArrow,

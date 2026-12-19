@@ -99,16 +99,16 @@
     let main = "";
     if (st.step === "guess") {
       const locked = landSent === st.round;
-      main = G.gameHeadHtml({ ico: "🗺️", small: `Länder finden · Runde ${st.round} / ${st.rounds} · ${esc(st.regionName)}`, big: esc(st.targetName),
+      main = G.gameHeadHtml({ ico: "🗺️", small: `Länder finden · Runde ${st.round} / ${st.rounds}`, region: st.regionName, big: esc(st.targetName),
           hint: sub ? "Tippe es auf der Karte an" : "Tippe das Land auf der Karte an", players: landPills(v, st), final: st.final,
           ring: st.endsIn != null ? G.ringHtml("land-timer", st.endsIn, st.timerMs || 30000) : "",
           btn: `<button id="land-lock" class="btn primary" ${locked || !landMine ? "disabled" : ""}>${locked ? "Festgelegt ✓ – warte auf die anderen …" : landMine ? "Festlegen" : sub ? "Tippe auf die Karte" : "Tippe ein Land an"}</button>` }) + `
         <div class="geo-wrap"><div id="land-map" class="geo-map land-map"></div></div>`;
       main = G.pultWrap(main, landPult(v, st));
     } else if (st.step === "reveal") {
-      main = G.gameHeadHtml({ ico: "🗺️", small: `Auflösung · Runde ${st.round} / ${st.rounds} · ${esc(st.regionName)}`, big: esc(st.targetName), final: st.final }).replace('class="gh"', 'class="gh gh-rev"') + `
+      main = G.gameHeadHtml({ ico: "🗺️", small: `Auflösung · Runde ${st.round} / ${st.rounds}`, region: st.regionName, big: esc(st.targetName), final: st.final }).replace('class="gh"', 'class="gh gh-rev"') + `
         <div class="geo-bar">
-          <div class="geo-target"><span class="game-label">Auflösung · Runde ${st.round}/${st.rounds}</span><div class="geo-name">${esc(st.targetName)}</div></div>
+          <div class="geo-target"><div class="map-heading">${G.regionBadgeHtml(st.regionName)}<span class="game-label">Auflösung · Runde ${st.round}/${st.rounds}</span></div><div class="geo-name">${esc(st.targetName)}</div></div>
           <div class="geo-results">${landResults(v, st)}</div>
           <div class="geo-actions">${G.nextBtnsHtml({ attr: 'id="land-ready"', hostAttr: 'id="land-next"', label: st.round >= st.rounds ? "Zum Endstand" : sub ? "Weiter" : "Nächstes Land", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}</div>
         </div>
