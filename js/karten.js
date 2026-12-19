@@ -7,7 +7,7 @@
 //  stich:    Stichhaltig – Stichspiel mit Ansage. Runde 1 eine Karte pro Spieler, Runde 2 zwei usw.; alle sagen gleichzeitig
 //            geheim an, wie viele Stiche sie machen, dann wird reihum gespielt (Farbe bedienen, Trumpf sticht).
 (function (root) {
-  const MODES = { siebzehn: { name: "Siebzehn und Vier" }, stich: { name: "Stichhaltig" }, bus: { name: "Busfahrt" } };
+  const MODES = { siebzehn: { name: "Siebzehn und Vier" }, stich: { minPlayers: 3, name: "Stichhaltig" }, bus: { name: "Busfahrt" } };
   const SUITS = ["herz", "laub", "eichel", "schelle"];
   const RANKS = ["7", "8", "9", "10", "U", "O", "K", "A"];
   const VALUE = { 7: 7, 8: 8, 9: 9, 10: 10, U: 2, O: 3, K: 4, A: 11 }; // Siebzehn und Vier
@@ -25,7 +25,7 @@
     opts = opts || {};
     const mode = MODES[opts.mode] ? opts.mode : "siebzehn";
     const seats = s.players.filter((p) => p.connected && !p.paused).map((p) => p.id);
-    if (!seats.length) return false;
+    if (seats.length < (MODES[mode].minPlayers || 1)) return false;
     const rn = Number(opts.rounds), rounds = ROUND_CHOICES.includes(rn) || (opts.free && Number.isInteger(rn) && rn > 0 && rn <= 10) ? rn : 5;
     s.game = mode; s.phase = "karten";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;

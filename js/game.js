@@ -80,7 +80,7 @@
     { key: "umriss", color: "#ffd24d", name: "Umriss-Rätsel", desc: "Gebiet am Umriss erkennen", icon: umrissIcon() },
     { key: "oben", color: "#2fd4c8", name: "Von oben", desc: "Satellitenbild erkennen", icon: obenIcon() },
     // Spielarten der Sammelkachel „Klassiker zu zweit“ – in der Lobby über die Kachel, die Spielart in den Einstellungen
-    { key: "stich", min2: true, color: "#6f8cff", name: "Stichhaltig", desc: "Stiche genau ansagen", icon: stichIcon() },
+    { key: "stich", minPlayers: 3, color: "#6f8cff", name: "Stichhaltig", desc: "Stiche genau ansagen", icon: stichIcon() },
     { key: "klassik", two: true, color: "#e05a5a", name: "Klassiker zu zweit", desc: "Watten · Schnapsen", icon: wattenIcon(), modes: ["watten", "schnapsen"] },
     { key: "watten", group: "klassik", two: true, color: "#e05a5a", name: "Watten", desc: "Der Südtiroler Klassiker", icon: wattenIcon() },
     { key: "schnapsen", group: "klassik", two: true, color: "#c9883a", name: "Schnapsen", desc: "66 – Bummerl für Bummerl", icon: schnapsenIcon() },
@@ -97,8 +97,8 @@
   let kgOpts = Object.assign({ rounds: 5, wins: 3, busRounds: 3, stichRounds: 6 }, store.get("s10-kg") || {});
   let quizOpts = Object.assign({ rounds: 5, theme: "mix", region: "europa", level: "gemischt" }, store.get("s10-quiz") || {});
   const QB = window.S10Querbeet;
-  let qbOpts = Object.assign({ length: 4, off: [], on: [], joker: true }, store.get("s10-qb") || {});
-  if (!QB.LENGTHS[qbOpts.length]) qbOpts.length = 4; // alte Auswahl (feste Etappenzahl) gibt es nicht mehr
+  let qbOpts = Object.assign({ length: 5, off: [], on: [], joker: true }, store.get("s10-qb") || {});
+  qbOpts.length = QB.normalizeLength(qbOpts.length);
   const LAND = window.S10Land;
   // Länderkarte (gut 400 KB) erst laden, wenn „Länder finden“ gebraucht wird – gleiche Versionsnummer wie game.js
   const ASSET_V = ((document.currentScript && /[?&]v=([\w.]+)/.exec(document.currentScript.src)) || [])[1] || "1";
@@ -179,7 +179,7 @@
     geoOpts = Object.assign({ region: "suedtirol", level: "gemischt", rounds: 10, timer: "t30" }, store.get("s10-geo") || {});
     kgOpts = Object.assign({ rounds: 5, wins: 3, busRounds: 3, stichRounds: 6 }, store.get("s10-kg") || {});
     quizOpts = Object.assign({ rounds: 5, theme: "mix", region: "europa", level: "gemischt" }, store.get("s10-quiz") || {});
-    qbOpts = Object.assign({ length: 4, off: [], on: [], joker: true }, store.get("s10-qb") || {});
+    qbOpts = Object.assign({ length: 5, off: [], on: [], joker: true }, store.get("s10-qb") || {});
     landOpts = Object.assign({ region: "europa", level: "gemischt", rounds: 10, timer: "t45" }, store.get("s10-land") || {});
     hlOpts = Object.assign({ length: "mittel", theme: "mix", level: "gemischt", scoring: "serie" }, store.get("s10-hl") || {});
     duOpts = Object.assign({ target: 5, timer: "30" }, store.get("s10-du") || {});
@@ -197,7 +197,7 @@
     seilOpts = Object.assign({ swap: false }, store.get("s10-seil-opts") || {});
     jagdOpts = Object.assign({ length: "normal", map: "zufall" }, store.get("s10-jagd") || {});
     slfOpts = Object.assign({ preset: "klassisch", custom: "", rounds: 5, timer: "stopp", surprise: true, letters: "alle" }, store.get("s10-slf") || {});
-    if (!QB.LENGTHS[qbOpts.length]) qbOpts.length = 4;
+    qbOpts.length = QB.normalizeLength(qbOpts.length);
     introOpts = store.get("s10-intro") || {};
     chosenSets = store.get("s10-sets"); if (!Array.isArray(chosenSets)) { const old = store.get("s10-set"); chosenSets = old ? L.normSets(old) : null; }
     chosenTarget = store.get("s10-target");
@@ -493,7 +493,7 @@
     if (type === "start" && host && S.phase === "lobby") S.wishes = {}; // Wünsche gelten bis zum Spielstart
     if (type === "start" && action.game === "querbeet") {
       if (!host || S.phase !== "lobby") return false;
-      const q = QB.create(action.opts, S.players.filter((p) => !p.paused).length); // alle, die mitspielen (auch wenn die Verbindung gerade kurz hakt)
+      const q = qbCreate(action.opts);
       if (!q) return false;
       S.qb = q; S.game = "querbeet"; S.phase = "querbeet";
       S.players.forEach((p) => { p.waiting = false; p.status = "active"; });
@@ -674,6 +674,12 @@
     }
     return all({});
   }
+  function qbCreate(opts) {
+    // Die Brettlänge bleibt bei kurzen Unterbrechungen stabil. Für die Spielauswahl
+    // zählen wie in der Lobby nur verbundene, nicht pausierte Spieler.
+    const players = S.players.filter(p => !p.paused);
+    return QB.create(opts, players.length, players.filter(p => p.connected).length);
+  }
   function qbStartStage(now) {
     const q = S.qb, st = q.plan[q.idx], o = st.opts;
     q.ready = {}; q.done = false;
@@ -734,7 +740,7 @@
     if (a.type === "qbSkip") return host && S.phase === "querbeet" && QB.skipStage(q, S.players.filter((p) => p.connected && !p.paused).length);
     if (a.type === "qbRestart") {
       if (!host || q.step !== "final") return false;
-      const nq = QB.create(q.opts, S.players.filter((p) => !p.paused).length);
+      const nq = qbCreate(q.opts);
       if (!nq) return false;
       S.qb = nq; return true;
     }
@@ -2490,7 +2496,7 @@
   const twoCrowd = () => playing().length > 2;
   // Schild an der Kachel: „ab 2“ bei Spielen, für die man mindestens zu zweit sein muss;
   // bei reinen Zweierspielen und mehr als zwei Spielern stattdessen der Hinweis „nur 2 spielen“
-  const twoTagHtml = (g) => !(g.two || g.min2) ? "" : g.two && twoCrowd()
+  const twoTagHtml = (g) => g.minPlayers ? `<span class="gt-two" title="Mindestens ${g.minPlayers} Spieler nötig">ab ${g.minPlayers}</span>` : !(g.two || g.min2) ? "" : g.two && twoCrowd()
     ? `<span class="gt-two warn" title="Ihr seid mehr als zwei – es spielen nur die ersten beiden, die anderen schauen zu.">nur 2 spielen</span>`
     : `<span class="gt-two" title="Mindestens zwei Spieler nötig">ab 2</span>`;
   const twoCls = (g) => g.two && twoCrowd() ? "crowd" : "";
@@ -2906,7 +2912,7 @@
         <p class="muted small">${esc((GEO.LEVELS[lb.geo.level] || GEO.LEVELS.gemischt).name)} · ${lb.geo.rounds} Runden · ${esc((GEO.TIMERS[lb.geo.timer] || GEO.TIMERS.t30).name)} pro Runde</p>`;
     }
     if (KG.MODES[view.game] && lb.kg) {
-      return `<p class="muted small">${view.game === "siebzehn" ? `Wer zuerst ${lb.kg.wins || 3} Runden gewinnt · am nächsten an 21 gewinnt die Runde (allein: gegen die Bank)` : view.game === "bus" ? `${lb.kg.busRounds} ${lb.kg.busRounds === 1 ? "Runde" : "Runden"} · 5 Stationen, nach jeder: weiterfahren oder aussteigen` : `${lb.kg.stichRounds || 6} Runden · Stiche ansagen und genau so viele holen`}</p>`;
+      return `<p class="muted small">${view.game === "siebzehn" ? `Wer zuerst ${lb.kg.wins || 3} Runden gewinnt · am nächsten an 21 gewinnt die Runde (allein: gegen die Bank)` : view.game === "bus" ? `${lb.kg.busRounds} ${lb.kg.busRounds === 1 ? "Runde" : "Runden"} · 5 Stationen, nach jeder: weiterfahren oder aussteigen` : `Ab 3 Spielern · ${lb.kg.stichRounds || 6} Runden · Stiche ansagen und genau so viele holen`}</p>`;
     }
     if (QZ.MODES[view.game] && lb.quiz) {
       const det = view.game === "umriss" ? esc(LAND.REGION_NAMES[lb.quiz.region] || "Europa") + " · " + esc((QZ.LEVELS[lb.quiz.level] || QZ.LEVELS.gemischt).name)
@@ -2915,7 +2921,7 @@
     }
     if (view.game === "querbeet" && lb.qb) {
       return `${qbGamesHtml(lb.qb.off, true, lb.qb.on)}
-        <p class="muted small">Thema: ${esc((QB.THEMES[lb.qb.theme] || QB.THEMES.mix).name)} · Schwierigkeit: ${esc((QB.LEVELS[lb.qb.level] || QB.LEVELS.gemischt).name)} · ${lb.qb.joker ? "mit Joker" : "ohne Joker"} · ${esc((QB.LENGTHS[lb.qb.length] || QB.LENGTHS[4]).name)} · Wettlauf übers Spielbrett: Letzter ±0, jeder Platz davor ein Feld mehr</p>`;
+        <p class="muted small">Thema: ${esc((QB.THEMES[lb.qb.theme] || QB.THEMES.mix).name)} · Schwierigkeit: ${esc((QB.LEVELS[lb.qb.level] || QB.LEVELS.gemischt).name)} · ${lb.qb.joker ? "mit Joker" : "ohne Joker"} · ${esc(QB.LENGTHS[QB.normalizeLength(lb.qb.length)].name)} · Wettlauf übers Spielbrett: Letzter ±0, jeder Platz davor ein Feld mehr</p>`;
     }
     if (view.game === "land" && lb.land) {
       const maps = LAND.REGION_KEYS.map((k) => row(lb.land.region === k, esc(LAND.REGION_NAMES[k]), "", true));
@@ -3140,16 +3146,17 @@
   }
   // Liste der Querbeet-Spiele: beim Gastgeber zum Anhaken, bei Gästen gleich aussehend, aber nur zum Ansehen
   function qbGamesHtml(off, readOnly, on) {
-    const two = playing().length === 2, solo = playing().length < 2;
+    const n = playing().length, two = n === 2, solo = n < 2;
+    const selected = new Set(QB.eligible(off, n, on));
     const luckOff = (k) => !solo && QB.LUCK.includes(k) && !(on || []).includes(k); // Glücksspiel zu mehreren, nicht eigens angehakt
     const mx = QB.mixOf(off, on, playing().length), mxTxt = mx && QB.MIXES[mx].games ? ` · ${QB.MIXES[mx].icon} ${esc(QB.MIXES[mx].name)}` : "";
     const head = readOnly ? `<span>Mit dabei (wählt der Gastgeber)${mxTxt}</span>`
       : `<div class="pick-head"><span>Mit dabei</span>${off.length || QB.ORDER.some(luckOff) ? `<button type="button" id="qb-all" class="linkbtn" style="--gc:var(--accent)">Alle auswählen</button>`
         : `<button type="button" id="qb-none" class="linkbtn" style="--gc:var(--accent)">Keine auswählen</button>`}</div>`;
-    return `<div class="field">${head}<div class="setlist qb-games ${readOnly ? "qb-ro" : ""}">${QB.ORDER.map((k) => { const D = QB.STAGES[k], dis = (D.two && !two) || (D.min2 && solo);
-        const sel = !off.includes(k) && !luckOff(k);
-        return `<label class="setopt ${sel && !dis ? "on" : ""} ${dis ? "dis" : ""}"><input type="checkbox" ${readOnly ? `tabindex="-1" aria-readonly="true"` : "data-qbgame"} value="${k}" ${sel ? "checked" : ""} ${dis ? "disabled" : ""}>
-          <span class="setname">${esc(D.name)}</span><span class="setcount">${esc(D.two ? (two ? D.short : "nur zu zweit") : D.min2 && solo ? "ab 2 Spielern" : luckOff(k) ? "viel Glück – nur auf Wunsch" : D.short)}</span></label>`; }).join("")}</div>
+    return `<div class="field">${head}<div class="setlist qb-games ${readOnly ? "qb-ro" : ""}">${QB.ORDER.map((k) => { const D = QB.STAGES[k], dis = (D.two && !two) || (D.min2 && solo) || n < (D.minPlayers || 0);
+        const sel = selected.has(k);
+        return `<label class="setopt ${sel ? "on" : ""} ${dis ? "dis" : ""}"><input type="checkbox" ${readOnly ? `tabindex="-1" aria-readonly="true"` : "data-qbgame"} value="${k}" ${sel ? "checked" : ""} ${dis ? "disabled" : ""}>
+          <span class="setname">${esc(D.name)}</span><span class="setcount">${esc(D.two ? (two ? D.short : "nur zu zweit") : D.min2 && solo ? "ab 2 Spielern" : D.minPlayers && dis ? `ab ${D.minPlayers} Spielern` : luckOff(k) ? "viel Glück – nur auf Wunsch" : D.short)}</span></label>`; }).join("")}</div>
       ${!solo ? `<p class="muted small">Busfahrt und Siebzehn und Vier sind fast reines Glück – zu mehreren nur dabei, wenn sie angehakt sind (beim Kartenabend schon).</p>` : ""}</div>`;
   }
   function quizSettingsHtml(mode) {
@@ -3176,8 +3183,8 @@
             `<option value="${n}" ${Number(kgOpts.busRounds) === n ? "selected" : ""}>${n} ${n === 1 ? "Runde" : "Runden"}</option>`).join("")}</select></label>`
         : `<label class="field"><span>Runden</span><select id="kg-stichrounds">${KG.STICH_ROUNDS.map((n) =>
             `<option value="${n}" ${Number(kgOpts.stichRounds) === n ? "selected" : ""}>${n} Runden (1 bis ${n} Karten)</option>`).join("")}</select></label>`}
-      <button id="start" class="btn primary big" ${playing().length < (mode === "stich" ? 2 : 1) ? "disabled" : ""}>Spiel starten</button>
-      ${mode === "stich" ? playerNoteHtml(view.players.length, false) : ""}`;
+      <button id="start" class="btn primary big" ${playing().length < (KG.MODES[mode].minPlayers || 1) ? "disabled" : ""}>Spiel starten</button>
+      ${mode === "stich" && playing().length < 3 ? `<p class="muted small">Für Stichhaltig braucht ihr mindestens drei aktive Spieler.</p>` : ""}`;
   }
   function qbSettingsHtml() {
     const n = playing().length;
@@ -3193,7 +3200,7 @@
       <div class="field"><span>Mischung je nach Stimmung</span><div class="qb-mixes">${Object.entries(QB.MIXES).map(([k, m]) =>
         `<button type="button" class="qb-mix ${QB.mixOf(qbOpts.off, qbOpts.on, n) === k ? "on" : ""}" data-qbmix="${k}">${m.icon} ${esc(m.name)}</button>`).join("")}</div></div>
       ${qbGamesHtml(qbOpts.off, false, qbOpts.on)}
-      <p class="muted small">Jede Etappe ist eine Kurzfassung. Danach ziehen alle auf dem Spielbrett vor – der Letzte ±0, jeder Platz davor ein Feld mehr${n > 1 ? ` (mit ${n} Spielern: Sieg = ${n - 1} Felder, Ziel bei Feld ${QB.targetFor(Number(qbOpts.length) || 4, n)})` : ""}. Wer zuerst im Ziel ist, ist Stubenmeister.</p>
+      <p class="muted small">Jede Etappe ist eine Kurzfassung. Danach ziehen alle auf dem Spielbrett vor – der Letzte ±0, jeder Platz davor ein Feld mehr${n > 1 ? ` (mit ${n} Spielern: Sieg = ${n - 1} Felder, Ziel bei Feld ${QB.targetFor(QB.normalizeLength(qbOpts.length), n)})` : ""}. Wer zuerst im Ziel ist, ist Stubenmeister.</p>
       <button id="start" class="btn primary big" ${!games.length || n < 1 ? "disabled" : ""}>Turnier starten</button>
       ${!games.length ? `<p class="err small">Bitte mindestens ein Spiel auswählen.</p>` : ""}`;
   }
@@ -3380,7 +3387,7 @@
       </ul>
     </details>`;
   const stichRulesHtml = `
-    <details class="rules"><summary>Regeln: Stichhaltig</summary>
+    <details class="rules"><summary>Regeln: Stichhaltig (ab 3 Spielern)</summary>
       <ul>
         <li>Runde 1: Jeder bekommt 1 Karte, Runde 2: 2 Karten und so weiter. Die nächste Karte vom Stapel wird aufgedeckt – ihre Farbe ist <b>Trumpf</b>.</li>
         <li>Alle sagen <b>gleichzeitig und geheim</b> an, wie viele Stiche sie machen werden. Aufgedeckt wird erst, wenn alle angesagt haben.</li>
@@ -3426,7 +3433,7 @@
         <li><b>Wettlauf übers Spielbrett:</b> Nach jeder Etappe ziehen alle ihre Figur vor – der Letzte bleibt stehen (±0), jeder Platz davor ein Feld mehr. Der Etappensieger zieht also so viele Felder, wie Spieler hinter ihm liegen. Bei Gleichstand teilen sich alle den besseren Platz.</li>
         <li>Gezogen wird nacheinander: zuerst wer in der Etappe hinten lag, zum Schluss der Etappensieger.</li>
         <li><b>Wer zuerst das Zielfeld erreicht, ist Stubenmeister</b> – es gibt keine feste Zahl von Etappen. Schaffen es mehrere in derselben Etappe, gewinnt, wer weiter darüber hinaus käme.</li>
-        <li><b>Länge:</b> Das Ziel richtet sich nach der Spielerzahl (Länge × Felder für einen Etappensieg), so dauert ein Turnier immer etwa gleich lang: kurz ca. 3–4 Etappen, mittel ca. 5, lang ca. 8.</li>
+        <li><b>Länge:</b> Das Zielfeld entspricht der gewählten Anzahl an Siegen × Felder pro Etappensieg. Auch andere Platzierungen und der Joker zählen. Die sechs Strecken entsprechen 3, 5, 8, 12, 15 oder 19 Etappensiegen.</li>
         <li><b>Joker</b> (wenn der Gastgeber ihn einschaltet): Jeder hat einen Joker pro Turnier. Vor einer Etappe gesetzt, zählen deine Felder dieser Etappe doppelt – wer dann Letzter wird, hat ihn verschenkt (0 × 2 = 0).</li>
         <li><b>Thema:</b> „Südtirol“ oder „Welt“ wählt passende Inhalte für alle Etappen, „Gemischt“ alles durcheinander.</li>
         <li><b>Schwierigkeit:</b> „Leicht“ = bekannte Orte und Länder, deutliche Unterschiede bei Höher oder tiefer und nur leichte Buchstaben bei Stadt, Land, Fluss; „Profi“ = nur schwere Orte und Länder und möglichst knappe Vergleiche; „Gemischt“ = wie es kommt.</li>
