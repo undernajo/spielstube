@@ -59,7 +59,10 @@
   // bis 8 Felder eine gerade Leiste, darüber die kleinste Spirale, in die alle Felder passen
   function layout(fields) {
     if (fields <= 8) return { cols: fields, rows: 1, line: true, cells: Array.from({ length: fields }, (_, i) => [i, 0]) };
-    for (let rows = 3; rows < 14; rows++) { const cols = Math.round(rows * 1.55), cells = spiral(cols, rows); if (fields <= cells.length) return { cols, rows, cells: cells.slice(0, fields) }; }
+    let rows = 3;
+    while (rows * Math.round(rows * 1.55) < fields) rows++;
+    const cols = Math.round(rows * 1.55);
+    return { cols, rows, cells: spiral(cols, rows).slice(0, fields) };
   }
   let board = null; // { key, spots, W, H } – Positionen der Felder (0 = Start)
   function boardGeom(target) {

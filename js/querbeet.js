@@ -2,11 +2,22 @@
 // Jede Etappe ist eine Kurzfassung eines Spiels. Gezählt wird nur die Platzierung pro Etappe – als Felder auf dem
 // Spielbrett: der Letzte rückt 0 Felder vor, jeder Platz davor eins mehr (der Sieger so viele, wie hinter ihm liegen).
 // Wettlauf ohne Etappenlimit: wer zuerst das Zielfeld erreicht, ist Stubenmeister.
-// Ziel = Länge × Felder für einen Etappensieg → ein Turnier dauert mit jeder Spielerzahl etwa gleich lang
-// (Simulation: kurz ≈ 3–4, mittel ≈ 5, lang ≈ 8 Etappen).
+// Ziel = Länge × Felder für einen Etappensieg → ein Turnier dauert mit jeder Spielerzahl etwa gleich lang.
 (function (root) {
   // Länge = wie viele Etappensiege bis ins Ziel reichen würden
-  const LENGTHS = { 3: { name: "Kurz – Ziel nach 3 Siegen (ca. 20 Min.)", short: "Kurz" }, 4: { name: "Mittel – 4 Siege (ca. 30 Min.)", short: "Mittel" }, 6: { name: "Lang – 6 Siege (ca. 55 Min.)", short: "Lang" } };
+  const LENGTHS = {
+    3: { name: "Kurz – 3 Siege (ca. 20 Min.)", short: "Kurz" },
+    5: { name: "Mittel – 5 Siege (ca. 45 Min.)", short: "Mittel" },
+    8: { name: "Lang – 8 Siege (ca. 75 Min.)", short: "Lang" },
+    12: { name: "Extra lang – 12 Siege (ca. 2 Std.)", short: "Extra lang" },
+    15: { name: "Marathon – 15 Siege (ca. 2½ Std.)", short: "Marathon" },
+    19: { name: "Ultramarathon – 19 Siege (ca. 3¼ Std.)", short: "Ultramarathon" },
+  };
+  // Bereits gespeicherte Einstellungen für Mittel und Lang übernehmen.
+  function normalizeLength(value) {
+    const n = Number(value);
+    return n === 6 ? 8 : LENGTHS[n] ? n : 5;
+  }
   // Felder für einen Platz: der Letzte 0, jeder Platz davor eins mehr; allein gibt es pro Etappe 1 Feld
   const fieldsFor = (place, n) => n <= 1 ? 1 : n - place;
   const unitFor = (n) => Math.max(1, n - 1); // Felder für einen Etappensieg
@@ -218,7 +229,7 @@
   }
 
   function create(opts, players) {
-    const length = LENGTHS[opts && opts.length] ? Number(opts.length) : 4;
+    const length = normalizeLength(opts && opts.length);
     const theme = THEMES[opts && opts.theme] ? opts.theme : "mix";
     const level = LEVELS[opts && opts.level] ? opts.level : "gemischt";
     const games = eligible(opts && opts.off, players, opts && opts.on);
@@ -326,5 +337,5 @@
     return Object.keys(q.pts).filter((id) => q.pts[id] === max);
   }
 
-  root.S10Querbeet = { HOWTO_SOLO, winText, skipStage, extendPlan, fieldsFor, unitFor, targetFor, LENGTHS, STAGES, HOWTO, ORDER, THEMES, LEVELS, MIXES, LUCK, mixOff, mixOn, mixOf, eligible, buildPlan, stageOpts, create, placePoints, finishStage, setJoker, titles, winners };
+  root.S10Querbeet = { HOWTO_SOLO, winText, skipStage, extendPlan, fieldsFor, unitFor, targetFor, normalizeLength, LENGTHS, STAGES, HOWTO, ORDER, THEMES, LEVELS, MIXES, LUCK, mixOff, mixOn, mixOf, eligible, buildPlan, stageOpts, create, placePoints, finishStage, setJoker, titles, winners };
 })(typeof window !== "undefined" ? window : globalThis);
