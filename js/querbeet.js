@@ -43,7 +43,7 @@
     kurios: { kind: "wissen", min2: true, name: "Kaum zu glauben", short: "3 Fragen pro Spieler", rule: "Reihum ein Feld der Tafel wählen – von drei Aussagen stimmt nur eine. Richtig erkannt = 1 Punkt." },
     auktion: { kind: "wissen", min2: true, name: "Unterm Hammer", short: "5 Produkte", rule: "Produkte ersteigern, ohne die Preise zu kennen. Billiger gekauft = Gewinn, zu teuer = Verlust." },
     muenz: { kind: "wissen", min2: true, name: "Wer wagt, gewinnt", short: "4 Fragen + Masterfrage", rule: "Erst die Kategorie, dann 5 bis 20 Münzen setzen und die Antwort eintippen. Richtig verdoppelt den Einsatz, zum Schluss alle Münzen auf die Masterfrage verteilen." },
-    wer: { kind: "raten", min2: true, name: "Wer bin ich?", short: "bis einer seine Person errät", rule: "Jeder bekommt geheim eine bekannte Person – reihum Ja/Nein-Fragen über sich stellen. Wer seine Person zuerst errät, gewinnt die Etappe." },
+    wer: { kind: "raten", min2: true, name: "Wer bin ich?", short: "mit Nachzug", rule: "Jeder bekommt geheim eine bekannte Person – reihum Ja/Nein-Fragen über sich stellen. Nach dem ersten Treffer wird die Runde zu Ende gespielt. Alle, die in dieser Runde richtig raten, gewinnen." },
     umriss: { kind: "karte", name: "Umriss-Rätsel", short: "6 Umrisse", rule: "Nur der Umriss ist zu sehen – welches Land (oder Bundesland, Region, Kanton) ist das?" },
   };
   // „So geht's“ auf der Etappenkarte: drei kurze Schritte (*fett*) und wie man die Etappe gewinnt
@@ -67,7 +67,7 @@
     auktion: { steps: ["Alle bekommen gleich viel *Startgeld*. Die Produkte kommen *eins nach dem anderen* dran.", "*Biete*, so oft du willst. Wer als *Letzter* übrig bleibt, kauft das Produkt zu seinem Gebot.", "Dann kommt der *echte Preis*: billiger gekauft = *Gewinn*, zu teuer = *Verlust*."], win: "Der höchste Kontostand: übriges Geld + echter Preis von allem, was man gekauft hat." },
     muenz: { steps: ["Alle starten mit *50 Münzen*. Zuerst kommt nur die *Kategorie* – jeder setzt verdeckt *5 bis 20 Münzen*.", "Dann die Frage: Antwort *eintippen*. Richtig = Einsatz *verdoppelt*, falsch = Einsatz *weg* (bei 0 gibt es eine Trostmünze).", "Zum Schluss die *Masterfrage*: alle Münzen auf vier Antworten verteilen – nur was auf der *richtigen* liegt, bleibt."], win: "Die meisten Münzen nach der Masterfrage." },
     kurios: { steps: ["Reihum *wählt jeder ein Feld* der Tafel – zu sehen ist nur ein Stichwort.", "Dann kommen *drei Aussagen* – nur eine davon stimmt.", "Die wahre erkannt = *1 Punkt*. Danach gibt es die Erklärung."], win: "Die meisten richtig erkannten Aussagen." },
-    wer: { steps: ["Jeder bekommt *geheim eine Person* – alle anderen sehen sie samt Steckbrief, nur du nicht.", "Wer dran ist, stellt *Ja/Nein-Fragen* über sich – die anderen antworten per Knopf.", "Bei *Ja* darfst du weiterfragen, bei *Nein* ist der Nächste dran. *Raten* geht, wenn du dran bist."], win: "Wer zuerst *seine Person errät*." },
+    wer: { steps: ["Jeder bekommt *geheim eine Person* – alle anderen sehen sie samt Steckbrief, nur du nicht.", "Wer dran ist, stellt *Ja/Nein-Fragen* über sich – die anderen antworten per Knopf.", "Bei *Ja* darfst du weiterfragen, bei *Nein* ist der Nächste dran. *Raten* geht, wenn du dran bist."], win: "Wer in der ersten erfolgreichen Runde richtig rät, *gewinnt mit*." },
     jagd: { steps: ["*Versteck dein Wild* im eigenen Revier: Fuchs, Hirschpaar, Gamsrudel, Murmeltiere.", "Jede Runde *schießen alle gleichzeitig* ins Revier des Nachbarn. Eine *Fuchsspur* 🐾 heißt: Der Fuchs steht direkt daneben.", "*Treffer* und *erlegtes Wild* bringen Punkte."], win: "Die meisten Punkte nach 12 Runden." },
   };
   // „Etappensieg: …“ passend zur Kurzfassung (Rundenzahl usw. aus den Etappen-Einstellungen)
@@ -94,7 +94,7 @@
       case "muenz": return `Die meisten Münzen nach ${n(o.per || 4, "Frage", "Fragen")} und der Masterfrage.`;
       case "auktion": return `Der höchste Kontostand nach ${n(o.per || 5, "Produkt", "Produkten")}: übriges Geld + echter Preis von allem, was man gekauft hat.`;
       case "duell": case "frage": return `Wer zuerst ${n(o.target || 3, "Runde", "Runden")} gewinnt.`;
-      case "wer": return "Wer zuerst *seine Person errät* – dann ist die Etappe vorbei.";
+      case "wer": return "Nach dem ersten Treffer dürfen die übrigen Spieler der Runde *gleichziehen*.";
     }
     return HOWTO[game] ? HOWTO[game].win : "";
   }
@@ -219,8 +219,8 @@
       case "alm": return { weeks: 8, storms: 0, map: "zufall" }; // Kurzsommer: 8 Wochen ohne Gewitter, Tal ausgelost
       case "jagd": return { rounds: 12, map: "zufall" }; // 12 Runden, Jagdgebiet ausgelost
       case "kurios": return { per: 3 }; // jeder wählt 3 Felder
-      // bis der Erste seine Person errät, mit Bereich-Hinweis; nur sehr bekannte Personen (bei „Profi“ alle). Fragen laut oder getippt wie in der Lobby
-      case "wer": return { theme: st ? "suedtirol" : "mix", level: pro ? "alle" : "leicht", hint: "bereich", end: "erster" };
+      // erster Treffer mit Nachzug, mit Bereich-Hinweis; nur sehr bekannte Personen (bei „Profi“ alle). Fragen laut oder getippt wie in der Lobby
+      case "wer": return { theme: st ? "suedtirol" : "mix", level: pro ? "alle" : level === "leicht" ? "leicht" : "normal", hint: "bereich", end: "erster" };
       case "auktion": return { per: 5, reveal: "ende", hammer: "aus" }; // 5 Produkte, Kassensturz am Ende, ohne Zeitdruck
       case "muenz": return { per: 4, theme: st ? "suedtirol" : w ? "welt" : "mix" }; // 4 Fragen + Masterfrage, Südtirol-Fragen zuerst bzw. ohne
       case "duell": return { target: 3, timer: "0" }; // ohne Zeitlimit

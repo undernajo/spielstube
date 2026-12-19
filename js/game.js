@@ -151,7 +151,7 @@
   const MZ = window.S10Muenz;
   let mzOpts = Object.assign({ size: "8" }, store.get("s10-muenz") || {});
   let tkOpts = Object.assign({ rounds: "2", mode: "laut" }, store.get("s10-tick") || {});
-  let werOpts = Object.assign({ theme: "mix", hint: "aus", end: "alle", ask: "laut", level: "leicht" }, store.get("s10-wer") || {});
+  let werOpts = Object.assign({ theme: "mix", hint: "aus", end: "erster", ask: "laut", level: "normal" }, store.get("s10-wer") || {});
   const SEIL = window.S10Seil;
   let seilOpts = Object.assign({ swap: false }, store.get("s10-seil-opts") || {});
   const seilKey = () => "s10-seil-" + roomCode; // Fortschritt der Seilschaft pro Stube (Stammstube = gleicher Code)
@@ -193,7 +193,7 @@
     auOpts = Object.assign({ size: "8", reveal: "ende", hammer: "aus" }, store.get("s10-auktion") || {});
     mzOpts = Object.assign({ size: "8" }, store.get("s10-muenz") || {});
     tkOpts = Object.assign({ rounds: "2", mode: "laut" }, store.get("s10-tick") || {});
-    werOpts = Object.assign({ theme: "mix", hint: "aus", end: "alle", ask: "laut", level: "leicht" }, store.get("s10-wer") || {});
+    werOpts = Object.assign({ theme: "mix", hint: "aus", end: "erster", ask: "laut", level: "normal" }, store.get("s10-wer") || {});
     seilOpts = Object.assign({ swap: false }, store.get("s10-seil-opts") || {});
     jagdOpts = Object.assign({ length: "normal", map: "zufall" }, store.get("s10-jagd") || {});
     slfOpts = Object.assign({ preset: "klassisch", custom: "", rounds: 5, timer: "stopp", surprise: true, letters: "alle" }, store.get("s10-slf") || {});
@@ -798,7 +798,7 @@
       auktion: { size: AU.SIZES[auOpts.size] ? auOpts.size : "8", reveal: AU.REVEALS[auOpts.reveal] ? auOpts.reveal : "ende", hammer: AU.HAMMERS[auOpts.hammer] ? auOpts.hammer : "aus" },
       muenz: { size: MZ.SIZES[mzOpts.size] ? mzOpts.size : "8" },
       tick: { rounds: TK.ROUNDS[tkOpts.rounds] ? tkOpts.rounds : "2", mode: TK.MODES[tkOpts.mode] ? tkOpts.mode : "laut" },
-      wer: { theme: WER.THEMES[werOpts.theme] ? werOpts.theme : "mix", hint: WER.HINTS[werOpts.hint] ? werOpts.hint : "aus", end: WER.ENDS[werOpts.end] ? werOpts.end : "alle", ask: WER.MODES[werOpts.ask] ? werOpts.ask : "laut", level: WER.LEVELS[werOpts.level] ? werOpts.level : "leicht" },
+      wer: { theme: WER.THEMES[werOpts.theme] ? werOpts.theme : "mix", hint: WER.HINTS[werOpts.hint] ? werOpts.hint : "aus", end: WER.ENDS[werOpts.end] ? werOpts.end : "erster", ask: WER.MODES[werOpts.ask] ? werOpts.ask : "laut", level: WER.LEVELS[werOpts.level] ? werOpts.level : "normal" },
       geo: { region: geoOpts.region, level: geoOpts.level, rounds: Number(geoOpts.rounds), timer: geoOpts.timer },
       hl: { length: hlOpts.length, theme: hlOpts.theme, level: HL.LEVELS[hlOpts.level] ? hlOpts.level : "gemischt", scoring: HL.SCORING[hlOpts.scoring] ? hlOpts.scoring : "serie" },
       qb: { length: Number(qbOpts.length), off: qbOpts.off.slice(), on: (qbOpts.on || []).slice(), theme: qbOpts.theme || "mix", level: QB.LEVELS[qbOpts.level] ? qbOpts.level : "gemischt", joker: qbOpts.joker !== false },
@@ -2717,7 +2717,7 @@
     if (ph === "tick" && v.tick) return { goal: v.tick.seats.length === 2 ? `<em>${N(v.tick.total, "Hinweis", "Hinweise")}</em> – ihr spielt als Team: Je näher der Tipp an der geheimen Zahl, desto mehr Punkte sammelt ihr gemeinsam.`
         : `<em>${N(v.tick.total, "Hinweis", "Hinweise")}</em> – je näher dein Tipp an der geheimen Zahl, desto mehr Punkte. Wer am Ende die meisten hat, gewinnt.`, path: null,
       rules: [["🎯", "Genau getroffen <b>+3</b>, eins daneben <b>+2</b>, zwei daneben <b>+1</b>"], ["🗣️", "Wer den Hinweis gibt, bekommt den <b>Durchschnitt</b> der Ratenden"], ["🔁", "Reihum gibt jeder Hinweise"]] };
-    if (ph === "wer" && v.wer) return { goal: `Finde heraus, <em>wer du bist</em> – mit Ja/Nein-Fragen. Wer seine Person zuerst errät, gewinnt.`, path: null,
+    if (ph === "wer" && v.wer) return { goal: `Finde heraus, <em>wer du bist</em> – mit Ja/Nein-Fragen. Nach dem ersten Treffer wird die Runde zu Ende gespielt. Wer dann ebenfalls richtig rät, teilt den Sieg.`, path: null,
       rules: [["✓", "Bei <b>Ja</b> darfst du weiterfragen"], ["✗", "Bei <b>Nein</b> ist der Nächste dran"], ["🎯", "Raten, wenn du dran bist – falsch = der Nächste ist dran"]] };
     if (ph === "jagd" && v.jagd) { const n = v.jagd.rounds;
       return { goal: `${n ? `<em>${n} Runden</em>` : "Bis einer das Revier seines Nachbarn leergejagt hat"} – Punkte gibt es für Treffer und erlegtes Wild. Die meisten Punkte gewinnen.`, path: n ? { type: "rounds", n, fin: false } : null,
@@ -2948,7 +2948,7 @@
       return `<p class="muted small">Ab 2 Spielern · ${esc((TK.ROUNDS[lb.tick.rounds] || TK.ROUNDS["2"]).name)} · ${lb.tick.mode === "tippen" ? "Hinweise eintippen" : "Hinweise laut"}</p>`;
     }
     if (view.game === "wer" && lb.wer) {
-      return `<p class="muted small">Ab 2 Spielern · ${lb.wer.ask === "tippen" ? "Fragen eintippen" : "laut fragen"} · ${esc((WER.THEMES[lb.wer.theme] || WER.THEMES.mix).name)}${lb.wer.level === "alle" ? "" : " (nur sehr bekannte)"} · ${lb.wer.hint === "bereich" ? "Bereich wird verraten" : "ohne Hinweis"} · ${lb.wer.end === "erster" ? "bis der Erste errät" : "bis alle erraten haben"}</p>`;
+      return `<p class="muted small">Ab 2 Spielern · ${lb.wer.ask === "tippen" ? "Fragen eintippen" : "laut fragen"} · ${esc((WER.THEMES[lb.wer.theme] || WER.THEMES.mix).name)} · ${esc((WER.LEVELS[lb.wer.level] || WER.LEVELS.normal).name)} · ${lb.wer.hint === "bereich" ? "Bereich wird verraten" : "ohne Hinweis"} · ${lb.wer.end === "erster" ? "erster Treffer mit Nachzug" : "bis alle erraten haben"}</p>`;
     }
     if (view.game === "frage" && lb.frage) {
       return `<p class="muted small">Zu zweit · bis ${lb.frage.target} Punkte · ${lb.frage.choices === "1" ? "1 Kategorie vorgegeben" : "3 Kategorien zur Auswahl"} · ${esc((FQ.WRITE[lb.frage.write] || FQ.WRITE["0"]).name)} zum Ausdenken · ${esc((FQ.ANSWER[lb.frage.answer] || FQ.ANSWER["0"]).name)} zum Antworten</p>`;
@@ -3568,7 +3568,7 @@
     </details>`;
   function werSettingsHtml() {
     const n = playing().length, sel = (id, obj, val, desc) => `<select id="${id}">${Object.entries(obj).map(([k, t]) => `<option value="${k}" ${String(val) === k ? "selected" : ""}>${esc(t.name)}${desc && t.desc ? " – " + esc(t.desc) : ""}</option>`).join("")}</select>`;
-    const theme = WER.THEMES[werOpts.theme] ? werOpts.theme : "mix", level = WER.LEVELS[werOpts.level] ? werOpts.level : "leicht", pool = WER.pool(theme, level), seen = store.get("s10-wer-seen") || [];
+    const theme = WER.THEMES[werOpts.theme] ? werOpts.theme : "mix", level = WER.LEVELS[werOpts.level] ? werOpts.level : "normal", pool = WER.pool(theme, level), seen = store.get("s10-wer-seen") || [];
     const fresh = pool.filter((i) => !seen.includes(window.SCHLAU10_WER[i].n)).length;
     return `<label class="field"><span>Fragen</span>${sel("wer-ask", WER.MODES, WER.MODES[werOpts.ask] ? werOpts.ask : "laut")}</label>
       <label class="field"><span>Personen</span>${sel("wer-theme", WER.THEMES, theme, true)}</label>
@@ -3589,8 +3589,8 @@
         <li>Bei <b>Ja</b> (oder unklar) darfst du weiterfragen, bei <b>Nein</b> ist der Nächste dran. Dein <b>Notizzettel</b> merkt sich alle Antworten.</li>
         <li>Wenn du dran bist, kannst du statt einer Frage <b>raten</b>. Erkennt das Spiel den Namen nicht sicher, entscheiden die anderen. Falsch geraten: der Nächste ist dran.</li>
         <li><b>Neue Person losen:</b> Glaubst du, jemand kennt seine Person nicht, tippe bei deren Steckbrief auf „🎲 Neue Person losen“. Das geht, solange diese Person noch keine Frage gestellt hat.</li>
-        <li>Wer seine Person <b>zuerst</b> errät, gewinnt; die anderen spielen um die Plätze weiter (einstellbar: Schluss schon nach dem Ersten). Aufgeben geht auch – du antwortest dann weiter für die anderen.</li>
-        <li>Einstellbar: nur echte Menschen, nur Südtirol &amp; Alpen, nur erfundene Figuren oder gemischt; auf Wunsch wird dir der Bereich verraten. Mit „Nur sehr bekannte Personen“ (Standard) fallen weniger bekannte weg. Personen kommen erst wieder, wenn alle einmal dran waren.</li>
+        <li>Nach dem ersten Treffer haben alle, die in dieser Runde noch nicht dran waren, einen <b>Nachzug</b>. Wer dabei richtig rät, teilt Platz 1. Bei „Bis alle ihre Person erraten haben“ geht es danach um die weiteren Plätze. Aufgeben geht auch – du antwortest dann weiter für die anderen.</li>
+        <li>Einstellbar: nur echte Menschen, nur Südtirol &amp; Alpen, nur erfundene Figuren oder gemischt; auf Wunsch wird dir der Bereich verraten. Leicht enthält sehr bekannte Namen, Normal (Standard) erweitert die Auswahl und Schwer enthält alle Personen. Personen kommen erst wieder, wenn alle einmal dran waren.</li>
       </ul>
     </details>`;
   function jagdSettingsHtml() {

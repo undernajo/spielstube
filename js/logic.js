@@ -471,5 +471,5 @@
     return out;
   }
 
-  root.S10Logic = { newGame, addPlayer, setConnected, applyAction, publicState, fmt, textMatches, parseNumCandidates, parseDecade, cardKey, unseenCount, normSets, SET_KEYS };
+  root.S10Logic = { newGame, addPlayer, setConnected, applyAction, publicState, fmt, norm, textMatches, parseNumCandidates, parseDecade, cardKey, unseenCount, normSets, SET_KEYS };
 })(typeof window !== "undefined" ? window : globalThis);
