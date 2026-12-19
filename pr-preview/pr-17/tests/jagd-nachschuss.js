@@ -18,7 +18,10 @@ const fire = (s,id,i) => J.apply(s,id,{type:"jgShoot", round:s.jagd.round, i});
   check(!J.apply(s,a,{type:"jgScout",round:1,i:13}), "Kein Hochsitz im Nachschuss");
   check(fire(s,a,13) && fire(s,a,14), "Trefferserie");
   check(J.publicState(s).follow[a].includes(21) && fire(s,a,21), "Nachbar des ersten Treffers");
-  check(s.jagd.step === "final" && s.jagd.pts[a] === 8 && s.jagd.pts[b] === 5 && s.jagd.last.length === 5, "Endstand");
+  check(J.publicState(s).reveal && !fire(s,a,0), "Reviere sichtbar und gesperrt");
+  check(!J.apply(s,b,{type:"jgResults"},false), "Gast darf nicht überspringen");
+  check(s.jagd.step === "review" && s.jagd.pts[a] === 8 && s.jagd.pts[b] === 5 && s.jagd.last.length === 5, "Endstand");
+  check(J.apply(s,a,{type:"jgResults"},true) && s.jagd.step === "final", "Gastgeber zeigt Ergebnis");
 }
 {
   const s = game(), [a,b] = s.jagd.order;
@@ -52,5 +55,5 @@ const fire = (s,id,i) => J.apply(s,id,{type:"jgShoot", round:s.jagd.round, i});
     check(s.jagd.step === "play" && s.jagd.turn === b, "Letzter Zug bleibt erhalten");
     for (const i of cells) check(fire(s,b,i), "Gleichziehen");
   }
-  check(s.jagd.step === "final" && s.jagd.round === 4 && s.jagd.winners.length === 2, "Geteilter Sieg");
+  check(s.jagd.step === "review" && s.jagd.round === 4 && s.jagd.winners.length === 2, "Geteilter Sieg");
 }

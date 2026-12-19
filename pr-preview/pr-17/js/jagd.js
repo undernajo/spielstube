@@ -123,7 +123,7 @@
 
   function finish(s, reason) {
     const st = s.jagd;
-    st.turn = null; st.step = "final"; st.endReason = reason; st.pick = {};
+    st.turn = null; st.step = "review"; st.endReason = reason; st.pick = {};
     const best = Math.max(...st.seats.map((id) => st.pts[id] || 0));
     st.winners = st.seats.filter((id) => (st.pts[id] || 0) === best);
   }
@@ -186,7 +186,7 @@
   const canShoot = (st, pid) => hasWild(st, st.target[pid]);
   const validTarget = (st, pid, t, i) => t === st.target[pid] && hasWild(st, t) && Number.isInteger(i) && i >= 0 && i < CELLS;
 
-  function apply(s, pid, a) {
+  function apply(s, pid, a, host = false) {
     if (!a || typeof a !== "object" || !s.jagd) return false;
     const st = s.jagd, seated = st.seats.includes(pid);
     switch (a.type) {
@@ -223,6 +223,10 @@
         st.scout[pid] = { t, center: c, cells, seen, res, round: st.round };
         return true;
       }
+      case "jgResults":
+        if (!host || st.step !== "review") return false;
+        st.step = "final";
+        return true;
       case "jgRestart":
         if (st.step !== "final") return false;
         return start(s, st.opts);
@@ -240,7 +244,7 @@
       left: Object.fromEntries(st.seats.map((t) => [t, ANIMALS.filter((a) => !killed(st, t, a.id)).map((a) => a.id)])),
       endReason: st.endReason, winners: st.winners, lengthName: st.free ? `${st.rounds} Runden` : LENGTHS[st.opts.length].name, map: st.map, mapName: mapOf(st.map).name,
       // am Ende alle Verstecke aufdecken
-      reveal: st.step === "final" ? st.hide : null,
+      reveal: st.step === "review" || st.step === "final" ? st.hide : null,
     };
   }
   // ---------- Was nur der Spieler selbst sieht ----------
