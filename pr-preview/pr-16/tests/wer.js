@@ -35,3 +35,19 @@ check(play(4, "erster", [["0","wrong"],["1","hit"],["2","nein"],["3","hit"]]) ==
 check(play(3, "alle", [["0","hit"],["1","wrong"],["2","hit"],["1","hit"]]) === "0,2");
 const result = globalThis.S10Querbeet.placePoints({ a: 1, b: 1, c: 0 }, ["a","b","c"]);
 check(result.a.pts === 2 && result.b.pts === 2 && result.c.pts === 0);
+
+function checkReroll() {
+  const s = { players: ["a","b"].map(id => ({ id, connected: true })) };
+  check(W.start(s, {ask:"tippen"}));
+  const target = s.wer.turn, other = s.wer.seats.find(id => id !== target);
+  const action = { type:"wbReroll", target, revision:0 };
+  const old = s.wer.who[target];
+  check(!W.apply(s, target, action));
+  check(W.apply(s, other, action));
+  check(old !== s.wer.who[target] && !W.privateState(s,target).persons[target]);
+  check(!W.apply(s, other, action));
+  check(W.apply(s, target, {type:"wbAsk", move:s.wer.move, text:"Lebe ich noch?"}));
+  check(!W.publicState(s).rerollable.includes(target));
+  check(!W.apply(s, other, {...action, revision:1}));
+}
+checkReroll();
