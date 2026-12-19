@@ -2580,7 +2580,7 @@ body.qb-play .banner.win .trophy { display: none; }
 /* Jagd, rechte Spalte am PC kompakt: Wild und Hochsitz-Knopf in einer Zeile, eigenes Wild in der Überschrift */
 @media (min-width: 861px) {
   .jpick { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label label" "name name" "wild acts" "task task"; gap: 6px 10px; align-items: center; }
-  .jpick > .game-label { grid-area: label; } .jpick .jrevname { grid-area: name; margin: -2px 0 0; } .jpick .jwild { grid-area: wild; }
+  .jpick > .game-label, .jpick > .jpick-heading { grid-area: label; } .jpick .jrevname { grid-area: name; margin: -2px 0 0; } .jpick .jwild { grid-area: wild; }
   .jpick .jacts { grid-area: acts; display: flex; } .jpick .jacts .btn { min-height: 38px; padding: 4px 12px; }
   .jpick .jtask { grid-area: task; }
   .jmine .jhead { margin-bottom: 6px; } .jmine .jhead h3 { font-size: .95rem; }
@@ -4714,3 +4714,27 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .mz-aform input { font: 600 1.1rem Nunito, sans-serif; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: inherit; }
 .mz-sol .l { background: var(--ok); color: #fff; }
 .mz-given .mz-judge { margin-left: 6px; padding: 2px 8px; font-size: .8rem; }
+
+/* Auf der Jagd – Zugwechsel ohne Verschieben des Spielfelds */
+.jturn-badge {
+  display: inline-flex; align-items: center; gap: .35em; vertical-align: middle;
+  background: var(--accent); color: var(--accent-ink); border-radius: 999px;
+  padding: 0 .65em; line-height: 1.3; font-weight: 900; white-space: nowrap;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.jturn-badge .jret { width: 1em; height: 1em; color: inherit; }
+.j-active-target .jboard {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 0 16px #ffc83d66;
+}
+.j-my-turn .jtabs-top .jtab:not(.mine) { border-color: var(--accent); }
+.jstand .jsrow.j-current {
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.jpick-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 6px; min-width: 0;
+}
+.jpick-heading .jturn-badge { margin-left: auto; font-size: .92rem; }
