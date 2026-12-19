@@ -190,7 +190,7 @@
       if (st.mode === "schaetzen") q = `<div class="quiz-q">${esc(it.q)}</div>${!ask ? `<div class="quiz-answer">${quizFmt(it.v)}${it.unit ? " " + esc(it.unit) : ""}</div>${estLineHtml(v, st)}` : ""}`;
       else if (st.mode === "hinweis") q = `<div class="quiz-q">Wer oder was ist gemeint?</div>${!ask ? `<div class="quiz-answer">${esc(it.a)}</div>` : ""}<div class="quiz-hintbox" data-n="${it.hints ? it.hints.length : 0}">
           ${quizHintsHtml(st)}${ask ? `<p class="qz-pts">Richtig jetzt: <b id="quiz-pts">${6 - (it.hints || [1]).length}</b> Punkte</p>` : ""}</div>`;
-      else q = `<div class="quiz-q map-heading">${G.regionBadgeHtml(LAND.REGION_NAMES[st.region])}<span>${umrissFrage(it.c)}</span></div><div class="umriss-box">${umrissSvg(it.c, umrissFresh)}</div>${!ask ? `<div class="quiz-answer">${esc(it.a)}</div>` : ""}`;
+      else q = `<div class="quiz-q map-heading">${G.regionLineHtml(LAND.REGION_NAMES[st.region])}<span>${umrissFrage(it.c)}</span></div><div class="umriss-box">${umrissSvg(it.c, umrissFresh)}</div>${!ask ? `<div class="quiz-answer">${esc(it.a)}</div>` : ""}`;
       // Kopfzeile: Symbol, Spiel · Runde, Stand – rechts oben der Zeitring
       const ico = { schaetzen: "🎯", hinweis: "🔎", umriss: "🗺️" }[st.mode] || "❓";
       const sub = !ask ? "Auflösung" : st.mode === "hinweis" ? `Hinweis ${(it.hints || []).length} von 5 · alle antworten gleichzeitig` : "Alle antworten gleichzeitig";
