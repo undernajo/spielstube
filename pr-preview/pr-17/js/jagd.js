@@ -123,7 +123,7 @@
 
   function finish(s, reason) {
     const st = s.jagd;
-    st.turn = null; st.step = "review"; st.endReason = reason; st.pick = {};
+    st.turn = null; st.step = "review"; st.resultReady = []; st.endReason = reason; st.pick = {};
     const best = Math.max(...st.seats.map((id) => st.pts[id] || 0));
     st.winners = st.seats.filter((id) => (st.pts[id] || 0) === best);
   }
@@ -161,6 +161,11 @@
     if (s.phase !== "jagd" || !s.jagd) return false;
     const st = s.jagd, act = activeSeats(s);
     if (!act.length) return false;
+    if (st.step === "review") {
+      if (!act.every(id => st.resultReady.includes(id))) return false;
+      st.step = "final";
+      return true;
+    }
     if (st.step === "hide" && act.every((id) => st.ready[id])) {
       // wer (getrennt) noch nicht versteckt hat, bekommt ein zufälliges Versteck
       st.seats.forEach((id) => { if (!st.hide[id]) { st.hide[id] = randomHide(st.map); st.ready[id] = true; } });
@@ -223,6 +228,11 @@
         st.scout[pid] = { t, center: c, cells, seen, res, round: st.round };
         return true;
       }
+      case "jgReady":
+        if (st.step !== "review" || !activeSeats(s).includes(pid) || st.resultReady.includes(pid)) return false;
+        st.resultReady.push(pid);
+        tick(s);
+        return true;
       case "jgResults":
         if (!host || st.step !== "review") return false;
         st.step = "final";
@@ -244,6 +254,8 @@
       left: Object.fromEntries(st.seats.map((t) => [t, ANIMALS.filter((a) => !killed(st, t, a.id)).map((a) => a.id)])),
       endReason: st.endReason, winners: st.winners, lengthName: st.free ? `${st.rounds} Runden` : LENGTHS[st.opts.length].name, map: st.map, mapName: mapOf(st.map).name,
       // am Ende alle Verstecke aufdecken
+      resultReady: st.step === "review" ? activeSeats(s).filter(id => st.resultReady.includes(id)) : [],
+      resultTotal: st.step === "review" ? activeSeats(s).length : 0,
       reveal: st.step === "review" || st.step === "final" ? st.hide : null,
     };
   }
