@@ -220,7 +220,7 @@
       case "jagd": return { rounds: 12, map: "zufall" }; // 12 Runden, Jagdgebiet ausgelost
       case "kurios": return { per: 3 }; // jeder wählt 3 Felder
       // erster Treffer mit Nachzug, mit Bereich-Hinweis; nur sehr bekannte Personen (bei „Profi“ alle). Fragen laut oder getippt wie in der Lobby
-      case "wer": return { theme: st ? "suedtirol" : "mix", level: pro ? "alle" : "leicht", hint: "bereich", end: "erster" };
+      case "wer": return { theme: st ? "suedtirol" : "mix", level: pro ? "alle" : level === "leicht" ? "leicht" : "normal", hint: "bereich", end: "erster" };
       case "auktion": return { per: 5, reveal: "ende", hammer: "aus" }; // 5 Produkte, Kassensturz am Ende, ohne Zeitdruck
       case "muenz": return { per: 4, theme: st ? "suedtirol" : w ? "welt" : "mix" }; // 4 Fragen + Masterfrage, Südtirol-Fragen zuerst bzw. ohne
       case "duell": return { target: 3, timer: "0" }; // ohne Zeitlimit
