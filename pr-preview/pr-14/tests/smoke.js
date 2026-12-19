@@ -55,6 +55,7 @@ const DEEP = {
     await me.evaluate(() => document.querySelector("[data-kuans]").click());
     for (const [p, w] of [[me, "Wählenden"], [other, "Zuschauenden"]]) if (!(await until(p, ".ku-expl"))) errs.push(`Kaum zu glauben: keine Erklärung beim ${w}`);
     if (await other.$("#ku-next")) errs.push("Kaum zu glauben: Weiter ist auch beim anderen Spieler sichtbar");
+    if (other === host && !(await host.$("#ku-host-next"))) errs.push("Kaum zu glauben: Gastgeber kann nicht sofort weiter");
     await me.evaluate(() => document.querySelector("#ku-next").click());
     if (!(await until(other, "[data-kupick]"))) errs.push("Kaum zu glauben: danach ist nicht der andere dran");
   },
