@@ -6,7 +6,7 @@
 // Zum Schluss die Masterfrage (Schätzfrage mit vier Zahlen): Jeder verteilt ALLE seine Münzen auf die vier Antworten
 // und behält nur, was auf der richtigen liegt. Wer am Ende die meisten Münzen hat, gewinnt.
 // Fragen: eigener Pool in data/muenz-data.js (jede Frage mit eigener Kategorie, kurze Antwort mit Schreibvarianten);
-// Masterfrage: Schätzfragen aus „Schätzen“.
+// Eigene Masterfragen und Schwierigkeitsstufen in data/muenz-data.js.
 (function (root) {
   const START = 50;
   const BET_MIN = 5, BASE_MAX = 20;
@@ -19,7 +19,7 @@
   }
   const SIZES = { "6": { name: "Kurz (6 Fragen + Masterfrage)", n: 6 }, "8": { name: "Mittel (8 Fragen + Masterfrage)", n: 8 }, "10": { name: "Lang (10 Fragen + Masterfrage)", n: 10 } };
   const data = () => root.SCHLAU10_MUENZ || [];
-  const schaetzen = () => (root.SCHLAU10_QUIZ && root.SCHLAU10_QUIZ.schaetzen) || [];
+  const masters = () => root.SCHLAU10_MUENZ_MASTER || [];
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const active = (s, id) => { const p = s.players.find((x) => x.id === id); return !!(p && p.connected && !p.paused); };
@@ -43,7 +43,7 @@
     }
     return false;
   }
-  const qOf = (key) => { const q = data().find((x) => x.t === key) || data()[0]; return { cat: { ico: q.i || "❓", name: q.k }, q }; };
+  const qOf = (key) => { const q = data().find((x) => x.t === key) || (root.SCHLAU10_MUENZ_ARCHIV || []).find((x) => x.t === key) || data()[0]; return { cat: { ico: q.i || "❓", name: q.k }, q }; };
 
   // Masterfrage aus einer Schätzfrage: vier Zahlen im gleichen Abstand, die richtige an zufälliger Stelle
   function niceStep(x, minStep) {
@@ -67,34 +67,41 @@
     opts = opts || {};
     const seats = s.players.filter((p) => p.connected && !p.paused).map((p) => p.id);
     const P = pool();
-    if (seats.length < 2 || !Object.keys(P).length || !schaetzen().length) return false;
+    if (seats.length < 2 || !Object.keys(P).length || !masters().length) return false;
     const size = SIZES[String(opts.size)] ? String(opts.size) : "8";
     // Stubenturnier: feste Zahl (per) und Thema (suedtirol = Südtirol-Fragen zuerst, welt = ohne Südtirol)
-    const per = Math.max(1, Math.min(20, Number(opts.per) || 0));
+    const per = Math.max(1, Math.min(20, Math.floor(Number(opts.per) || 0)));
     const n = opts.per ? per : SIZES[size].n, avoid = new Set(opts.avoid || []);
     const theme = opts.theme === "suedtirol" || opts.theme === "welt" ? opts.theme : null;
-    // ungespielte Fragen zuerst, jede aus einer anderen Kategorie (reicht das nicht, dürfen sich Kategorien wiederholen)
-    const isSt = (t) => !!qOf(t).q.st, catOf = (t) => qOf(t).q.k;
-    const all = Object.values(P).flat().filter((t) => theme !== "welt" || !isSt(t));
-    const fresh = all.filter((t) => !avoid.has(t)), seen = all.filter((t) => avoid.has(t));
-    const groups = theme === "suedtirol"
-      ? [fresh.filter(isSt), seen.filter(isSt), fresh.filter((t) => !isSt(t)), seen.filter((t) => !isSt(t))]
-      : [fresh, seen];
+    // Gleichmäßig verteilte Stichprobe mit zufälligem Start. So kommen auch bei
+    // vier Fragen im Mittel 20 / 50 / 25 / 5 Prozent der vier Stufen vor.
+    const offset = Math.random();
+    const levels = Array.from({ length: n }, (_, i) => {
+      const x = (i + offset) / n;
+      return x < 0.20 ? 1 : x < 0.70 ? 2 : x < 0.95 ? 3 : 4;
+    });
+    const all = shuffle(data().filter((q) => theme !== "welt" || !q.st));
     const qs = [], used = new Set();
-    for (const group of groups.map(shuffle)) {
-      for (const t of group) { if (qs.length >= n) break; if (!used.has(catOf(t))) { qs.push(t); used.add(catOf(t)); } }
-      for (const t of group) { if (qs.length >= n) break; if (!qs.includes(t)) qs.push(t); }
+    // Seltene Stufen zuerst reservieren, danach die Spielreihenfolge mischen.
+    for (const level of levels.sort((a, b) => b - a)) {
+      if (!all.length) break;
+      // Priorität: Thema, ungespielt, passende Stufe, neue Kategorie.
+      const cost = (q) => (theme === "suedtirol" && !q.st ? 32 : 0)
+        + (avoid.has(q.t) ? 16 : 0) + 2 * Math.abs(q.d - level) + Number(used.has(q.k));
+      let best = 0;
+      for (let i = 1; i < all.length; i++) if (cost(all[i]) < cost(all[best])) best = i;
+      const [q] = all.splice(best, 1);
+      qs.push(q.t);
+      used.add(q.k);
     }
-    // Masterfrage: keine, die schon als normale Frage dran ist (z. B. Ötzis Fundjahr); beim Thema passend zu Südtirol bzw. ohne
-    const texts = new Set(qs.map((k) => qOf(k).q.t.toLowerCase()));
-    const ok = schaetzen().map((_, i) => i).filter((i) => !texts.has(String(schaetzen()[i][0]).toLowerCase()));
-    const fit = ok.filter((i) => theme === "suedtirol" ? !!schaetzen()[i][3] : theme === "welt" ? !schaetzen()[i][3] : true);
-    const mi = pick(fit.length ? fit : ok.length ? ok : schaetzen().map((_, i) => i));
+    shuffle(qs);
+    const fit = masters().filter((row) => !theme || !!row[3] === (theme === "suedtirol"));
+    const master = pick(fit.length ? fit : masters());
     s.game = "muenz"; s.phase = "muenz";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
     s.muenz = { opts: { size, ...(opts.per ? { per: n } : {}), ...(theme ? { theme } : {}) }, seats, start: START, coins: Object.fromEntries(seats.map((id) => [id, START])),
       qs, idx: 0, step: "bet", bets: {}, picks: {}, last: null, history: [],
-      master: masterFrom(schaetzen()[mi]), dist: {}, mres: null, move: 0, winners: null };
+      master: masterFrom(master), dist: {}, mres: null, move: 0, winners: null };
     s.players.forEach((p) => { p.waiting = false; p.status = "active"; });
     return true;
   }
