@@ -3,7 +3,7 @@ require("../js/wer.js");
 require("../js/querbeet.js");
 const W = globalThis.S10Wer;
 globalThis.SCHLAU10_WER = ["Anna", "Bert", "Clara", "David"].map(n => ({ n, f: [] }));
-globalThis.S10Logic = { textMatches: (a, b) => a === b };
+require("../js/logic.js");
 function check(value) { if (!value) throw Error("Nachzug bei Wer bin ich?"); }
 function play(n, end, moves) {
   const s = { players: Array.from({ length: n }, (_, i) => ({ id: String(i), connected: true })) };

@@ -23,14 +23,25 @@
   const data = () => root.SCHLAU10_WER || [];
   const L = () => root.S10Logic;
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const LEVELS = { leicht: { name: "Nur sehr bekannte Personen" }, alle: { name: "Alle – auch weniger bekannte" } };
-  const pool = (theme, level) => data().map((p, i) => i).filter((i) => (THEMES[theme] || THEMES.mix).ok(data()[i]) && (level === "alle" || !data()[i].sch));
+  const LEVELS = {
+    leicht: { name: "Leicht – sehr bekannte Namen" },
+    normal: { name: "Normal – erweiterte Auswahl" },
+    alle: { name: "Schwer – alle Namen" },
+  };
+  // Ein exakter Name hat Vorrang vor Tippfehlertoleranz (z. B. Monet / Manet).
+  function matchesPerson(p, t) {
+    if (!L().textMatches(p.n, t, p.alt, false)) return false;
+    const key = L().norm(t);
+    const exact = q => [q.n, ...(q.alt || [])].some(v => L().norm(v) === key);
+    return exact(p) || !data().some(exact);
+  }
+  const pool = (theme, level) => data().map((p, i) => i).filter((i) => (THEMES[theme] || THEMES.mix).ok(data()[i]) && (level === "alle" || (!data()[i].sch && (level !== "leicht" || !data()[i].mittel))));
 
   function start(s, opts) {
     opts = opts || {};
     const seats = s.players.filter((p) => p.connected && !p.paused).map((p) => p.id);
     if (seats.length < 2) return false;
-    const theme = THEMES[opts.theme] ? opts.theme : "mix", hint = HINTS[opts.hint] ? opts.hint : "aus", end = ENDS[opts.end] ? opts.end : "erster", ask = MODES[opts.ask] ? opts.ask : "laut", level = LEVELS[opts.level] ? opts.level : "leicht";
+    const theme = THEMES[opts.theme] ? opts.theme : "mix", hint = HINTS[opts.hint] ? opts.hint : "aus", end = ENDS[opts.end] ? opts.end : "erster", ask = MODES[opts.ask] ? opts.ask : "laut", level = LEVELS[opts.level] ? opts.level : "normal";
     const avoid = new Set(opts.avoid || []), all = pool(theme, level);
     if (all.length < seats.length) return false;
     const fresh = shuffle(all.filter((i) => !avoid.has(data()[i].n))), old = shuffle(all.filter((i) => avoid.has(data()[i].n)));
@@ -150,7 +161,7 @@
         if (!t) return false;
         const p = data()[st.who[pid]];
         st.qn[pid]++;
-        if (L().textMatches(p.n, t, p.alt, false)) { st.last = { kind: "guess", by: pid, text: t, ok: true }; solve(s, pid); nextTurn(s); }
+        if (matchesPerson(p, t)) { st.last = { kind: "guess", by: pid, text: t, ok: true }; solve(s, pid); nextTurn(s); }
         else { st.guess = { text: t }; st.step = "judge"; st.move++; }
         return true;
       }
