@@ -1024,7 +1024,7 @@
   async function swapTrack(kind, track) {
     for (const [id, pc] of [...pcOut]) {
       const tr = pc.getTransceivers().find((x) => x.receiver && x.receiver.track && x.receiver.track.kind === kind);
-      if (tr && tr.sender) { try { await tr.sender.replaceTrack(track); if (track && kind === "video") applyQuality(id); continue; } catch {} }
+      if (tr && tr.sender) { try { await tr.sender.replaceTrack(track); if (track && kind === "video") applyQuality(id); else if (track) prioritizeAudio(pc); continue; } catch {} }
       if (track) { pc.close(); pcOut.delete(id); rtcSend(id, { t: "bye", cid: pc._cid }); }
     }
   }
@@ -1106,6 +1106,7 @@
   // Bildqualität je Empfänger: Jeder meldet, wie groß er das Bild gerade sieht; geschickt wird nur so viel, wie dort ankommt.
   // Die Kamera nimmt weiter in HD auf – verkleinert wird nur beim Versenden, im laufenden Betrieb und ohne Neuaufbau.
   const QUALITY = {
+    low: { height: 120, maxBitrate: 100000, maxFramerate: 10 },          // Reserve für Sprache bei Engpässen
     closed: { active: false },                                         // Kamerafenster zugeklappt: Bild pausieren (Ton läuft weiter)
     small: { height: 180, maxBitrate: 250000, maxFramerate: 15 },      // kleines Kamerafenster im Spiel
     big: { height: 360, maxBitrate: 600000, maxFramerate: 24 },        // vergrößert im Spiel / Spalte in der Lobby
@@ -1113,6 +1114,16 @@
   };
   const isQ = (q) => typeof q === "string" && Object.prototype.hasOwnProperty.call(QUALITY, q);
   const wantQ = new Map(); // Empfänger-ID → gewünschte Stufe
+  async function prioritizeAudio(pc) {
+    const sender = pc.getSenders().find(s => s.track && s.track.kind === "audio");
+    if (!sender) return;
+    try {
+      const p = sender.getParameters();
+      if (!p.encodings?.length) return;
+      p.encodings[0].priority = "high";
+      await sender.setParameters(p);
+    } catch { /* Priorität ist nicht in jedem Browser einstellbar. */ }
+  }
   async function applyQuality(id) {
     const pc = pcOut.get(id), t = liveTrack("video");
     if (!pc || !t) return;
@@ -1130,12 +1141,24 @@
   }
   // was ich selbst gerade sehe, allen melden, deren Bild ich empfange (nur bei Änderung)
   const myQ = () => !camOpen ? "closed" : camStage ? "stage" : (camBig || camDock.classList.contains("docked")) ? "big" : "small";
-  const sentQ = new Map();
-  function sendView() {
-    const q = myQ();
-    for (const id of pcIn.keys()) if (sentQ.get(id) !== q) { sentQ.set(id, q); rtcSend(id, { t: "view", q }); }
+  const sentQ = new Map(), callHealth = new Map(), talkAt = new Map();
+  function health(id) {
+    if (!callHealth.has(id)) callHealth.set(id, window.S10CallQuality.create());
+    return callHealth.get(id);
   }
-  const forgetPeer = (id) => { remoteMedia.delete(id); sentQ.delete(id); };
+  function sendQuality(id, size) {
+    const q = health(id).quality(size);
+    if (sentQ.get(id) === q) return;
+    sentQ.set(id, q);
+    rtcSend(id, { t: "view", q });
+  }
+  function sendView() {
+    const size = myQ();
+    for (const id of pcIn.keys()) sendQuality(id, size);
+  }
+  const forgetPeer = (id) => {
+    remoteMedia.delete(id); sentQ.delete(id); callHealth.delete(id); talkAt.delete(id);
+  };
   const camPeers = () => (view && view.players ? view.players.filter((p) => p.id !== myId && p.connected).map((p) => p.id) : []);
   async function camSync() {
     const ps = camPeers();
@@ -1169,6 +1192,7 @@
         if (callLeft) { rtcSend(id, { t: "hangup" }); return; } // ich habe aufgelegt
         hungUp.delete(id); // wer mir sendet, ist (wieder) im Anruf
         const old = pcIn.get(id); if (old) old.close();
+        health(id).reset();
         remoteMedia.set(id, { cam: m.cam !== false, mic: m.mic !== false }); sentQ.delete(id);
         const pc = new RTCPeerConnection(RTC_CFG); pcIn.set(id, pc); pc._cid = m.cid || null;
         pc.ontrack = (e) => { remoteCams.set(id, e.streams[0] || new MediaStream([e.track])); renderCamDock();
@@ -1177,13 +1201,14 @@
         pc.onconnectionstatechange = () => { if (pc.connectionState === "failed" && pcIn.get(id) === pc) { remoteCams.set(id, "failed"); renderCamDock(); } };
         await pc.setRemoteDescription({ type: "offer", sdp: m.sdp }); await flushIce("in:" + id, pc, pc._cid);
         await pc.setLocalDescription(await pc.createAnswer());
-        const q = myQ(); sentQ.set(id, q);
+        const q = health(id).quality(myQ()); sentQ.set(id, q);
         rtcSend(id, { t: "answer", cid: pc._cid, sdp: pc.localDescription.sdp, q }); // gleich mitteilen, wie groß ich das Bild sehe
       } else if (m.t === "answer") {
         const pc = pcOut.get(id);
         if (pc && pc.signalingState === "have-local-offer" && (!m.cid || m.cid === pc._cid)) {
           await pc.setRemoteDescription({ type: "answer", sdp: m.sdp }); await flushIce("out:" + id, pc, pc._cid);
           if (isQ(m.q)) wantQ.set(id, m.q);
+          prioritizeAudio(pc);
           applyQuality(id);
         }
       } else if (m.t === "view") { // der andere sieht mein Bild jetzt größer oder kleiner
@@ -1200,6 +1225,7 @@
       } else if (m.t === "incall") { // jemand ist (nicht mehr) im Anruf – für den Hinweis „… sind im Anruf“
         if (m.cam || m.mic) callers.set(id, true); else callers.delete(id); callHint();
       } else if (m.t === "rejoin") { // der andere ist wieder eingestiegen: Verbindung zu ihm frisch aufbauen
+        if (m.cid && (hungUp.has(id) || pcOut.get(id)?._cid !== m.cid)) return;
         hungUp.delete(id); const pc = pcOut.get(id); if (pc) pc.close(); pcOut.delete(id); iceWait.delete("out:" + id); wantQ.delete(id); camSync();
       } else if (m.t === "bye") {
         const pc = pcIn.get(id); if (pc && m.cid && pc._cid && m.cid !== pc._cid) return; // gilt einer älteren Verbindung
@@ -1256,35 +1282,43 @@
       tile.classList.toggle("speaking", talking);
     }
   }, 120);
-  // Mitspieler: Lautstärke aus der Verbindungsstatistik (audioLevel 0–1)
-  const talkAt = new Map();
-  setInterval(async () => {
+  // Lautstärke direkt am Audioempfänger lesen, ohne vier vollständige Statistikabfragen pro Sekunde.
+  function showSpeaker(id, tile, level) {
+    if (level > 0.04 && !tile.classList.contains("muted")) talkAt.set(id, Date.now());
+    tile.classList.toggle("speaking", Date.now() - (talkAt.get(id) || 0) < 600);
+  }
+  setInterval(() => {
+    if (document.hidden || !camOpen) return;
     for (const [id, pc] of pcIn) {
-      const tile = camVideos.get(id); if (!tile) continue;
-      let lvl = 0;
-      try { (await pc.getStats()).forEach((r) => { if (r.type === "inbound-rtp" && r.kind === "audio" && r.audioLevel != null) lvl = Math.max(lvl, r.audioLevel); }); } catch {}
-      if (lvl > 0.04 && !tile.classList.contains("muted")) talkAt.set(id, Date.now());
-      tile.classList.toggle("speaking", Date.now() - (talkAt.get(id) || 0) < 600);
+      const tile = camVideos.get(id);
+      if (!tile || pc.connectionState !== "connected") continue;
+      const audio = pc.getReceivers().find(r => r.track?.kind === "audio");
+      const source = audio?.getSynchronizationSources?.()[0];
+      showSpeaker(id, tile, source && performance.now() - source.timestamp < 600 ? source.audioLevel : 0);
     }
   }, 250);
-  // Verbindungsgüte je empfangenem Bild: wenige Bilder pro Sekunde oder viel Verlust → „schwach“
-  const weakPrev = new Map();
-  setInterval(async () => {
-    for (const [id, pc] of pcIn) {
-      const tile = camVideos.get(id); if (!tile) continue;
-      let weak = pc.connectionState === "disconnected";
-      try {
-        const st = await pc.getStats(); let lost = 0, got = 0, fps = null;
-        st.forEach((r) => { if (r.type === "inbound-rtp") { lost += r.packetsLost || 0; got += r.packetsReceived || 0; if (r.kind === "video" && r.framesPerSecond != null) fps = r.framesPerSecond; } });
-        const prev = weakPrev.get(id) || { lost, got }; weakPrev.set(id, { lost, got });
-        const dl = lost - prev.lost, dg = got - prev.got;
-        const md = remoteMedia.get(id) || { cam: true };
-        if (dg + dl > 20 && dl / (dg + dl) > 0.05) weak = true;
-        if (md.cam && fps != null && fps < 6) weak = true;
-      } catch {}
-      tile.classList.toggle("weak", weak);
-    }
-  }, 3000);
+
+  const sampling = new WeakSet();
+  async function sampleCall(id, pc) {
+    if (sampling.has(pc)) return;
+    sampling.add(pc);
+    try {
+      let stats;
+      try { stats = await pc.getStats(); }
+      catch { if (!["failed", "disconnected"].includes(pc.connectionState)) return; }
+      if (pcIn.get(id) !== pc || callLeft || hungUp.has(id)) return;
+      const size = document.hidden || remoteMedia.get(id)?.cam === false ? "closed" : myQ();
+      const result = health(id).sample(size, pc.connectionState, stats ? stats.values() : [], Date.now());
+      const tile = camVideos.get(id);
+      if (tile) {
+        tile.classList.toggle("weak", result.weak);
+        showSpeaker(id, tile, result.audioLevel);
+      }
+      sendQuality(id, myQ());
+      if (result.retry && camPeers().includes(id)) rtcSend(id, { t: "rejoin", cid: pc._cid });
+    } finally { sampling.delete(pc); }
+  }
+  setInterval(() => { for (const [id, pc] of pcIn) sampleCall(id, pc); }, 3000);
   function camTile(id, stream, label, mirror) {
     let tile = camVideos.get(id);
     if (!tile) {
