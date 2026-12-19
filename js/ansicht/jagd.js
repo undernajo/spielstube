@@ -92,7 +92,7 @@
   // ---------- lokaler Zustand ----------
   let draft = null;        // Verstecken: { key, hide: {tier: [felder]}, sel }
   let aim = { key: null, t: null, i: null, scope: false, sc: null }; // Zielen in der laufenden Runde
-  let sentKey = null;      // Runde, für die schon geschossen wurde
+  let sentKey = null;      // Kennung des zuletzt gesendeten Schusses
   let newsSeen = null, confettiKey = null;
 
   // PC mit Maus: ein Klick schießt (Feld leuchtet beim Überfahren); Touch: erster Tipp visiert an, zweiter schießt
@@ -212,7 +212,8 @@
         heard.round = st.round; heard.step = st.step;
       }
     }
-    const roundKey = v.code + ":" + st.step + ":" + st.round;
+    const follow = st.follow && st.follow[me];
+    const roundKey = v.code + ":" + st.step + ":" + st.round + ":" + (st.cur || []).filter(x => x.by === me).length;
     // Meldungen der letzten Runde (erlegtes Wild) kurz einblenden
     const lastNews = st.news[st.news.length - 1], nk = lastNews ? lastNews.round + ":" + lastNews.t + ":" + lastNews.a : "";
     if (newsSeen !== null && nk && nk !== newsSeen) st.news.filter((n) => n.round === lastNews.round).forEach((n) => {
@@ -256,7 +257,7 @@
       const iShot = seated && (st.picked.includes(me) || sentKey === roundKey);
       const t = aim.t, myScout = priv && priv.scout;
       const scoutHere = myScout && myScout.t === t ? myScout : null;
-      const canScout = seated && !iShot && !myScout && t && !mineView;
+      const canScout = seated && !iShot && !follow && !myScout && t && !mineView;
       const pickHere = priv && priv.pick && priv.pick.t === t ? priv.pick.i : null;
       const tabs = (seated ? [myT] : st.seats).map((id) => `<button type="button" class="jtab ${id === t ? "on" : ""}" data-jt="${id}" style="--pc:${colorOf(v, id)}">
           <span class="jtab-name"><i></i>${seated ? `${RET} ${esc(gen(nameOf(v, id)))} Revier` : esc(nameOf(v, id))}</span><span class="jtab-left">${ANIMALS.map((a) => `<span class="${st.left[id].includes(a.id) ? "" : "gone"}">${ICON[a.id]}</span>`).join("")}</span></button>`).join("")
@@ -265,9 +266,10 @@
       // neueste Schüsse je Revier: aus dieser Runde, sonst aus der letzten
       const cur = st.cur || [], recent = (rv) => { const c = cur.filter((x) => x.t === rv); return c.length ? c : st.last.filter((x) => x.t === rv); };
       const lastHere = recent(t);
-      const mine = cur.find((x) => x.by === me), resTxt = (x) => (x.r === "hit" ? "Treffer" : x.r === "track" ? "🐾 Fuchsspur" : "nichts");
+      const mine = cur.slice().reverse().find((x) => x.by === me), resTxt = (x) => (x.r === "hit" ? "Treffer" : x.r === "track" ? "🐾 Fuchsspur" : "nichts");
       const myKill = mine && st.kills.find((k) => k.round === st.round && k.by.includes(me) && k.cells.includes(mine.i));
       const task = !seated ? "Du schaust zu." : mineView ? `Dein Revier – hier jagt ${esc(nameOf(v, hunter))}. Geschossen wird in ${esc(gen(nameOf(v, myT)))} Revier.` : iShot ? `${mine ? (myKill ? `${RET} Treffer – ${AN[myKill.a].name} erlegt!` : mine.r === "hit" ? `${RET} Treffer!` : mine.r === "track" ? "🐾 Fuchsspur – der Fuchs ist direkt daneben." : "Nichts getroffen.") : "✓ Geschossen."} Warte auf ${st.seats.filter((id) => !st.picked.includes(id)).map((id) => esc(nameOf(v, id))).join(", ") || "die anderen"} …`
+        : follow ? (aim.i != null ? "Nachschuss – nochmal tippen oder „Schießen“." : "<b>Treffer! Schieß weiter</b> – wähle ein grün umrandetes Feld.")
         : aim.scope ? (fine() ? "🔭 Klick auf die Mitte des Bereichs (3×3), den du vom Hochsitz beobachten willst."
           : aim.sc != null ? "🔭 Dieser Bereich wird beobachtet – <b>nochmal auf die Mitte tippen</b> (oder „Beobachten“) bestätigt." : "🔭 Tippe die Mitte des Bereichs (3×3) an, den du vom Hochsitz beobachten willst.")
         : fine() ? `Klick auf ein Feld in ${esc(gen(nameOf(v, t)))} Revier – damit schießt du.`
@@ -290,7 +292,8 @@
             <div class="jtabs jtabs-top">${tabs}</div>
             ${mineView ? boardHtml(v, { rev: me, shots: st.shots[me], kills: st.kills.filter((k) => k.t === me), hide: myHide, last: recent(me) })
               : t ? boardHtml(v, { rev: t, shots: st.shots[t], kills: st.kills.filter((k) => k.t === t), scout: scoutHere, last: lastHere, pick: iShot ? null : pickHere, aim: iShot || aim.scope ? null : aim, scopeArea: aim.scope && aim.sc != null ? J.area3(aim.sc) : null,
-              click: (i) => seated && !iShot && (aim.scope || !st.shots[t][i]) }) : `<p class="muted">Kein Revier mit Wild mehr.</p>`}
+              cand: follow && !iShot ? (i) => follow.includes(i) : null,
+              click: (i) => seated && !iShot && (follow ? follow.includes(i) : aim.scope || !st.shots[t][i]) }) : `<p class="muted">Kein Revier mit Wild mehr.</p>`}
           </section>
           <aside class="jside">
             ${pickPanel}
