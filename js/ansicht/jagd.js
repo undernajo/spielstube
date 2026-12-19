@@ -174,7 +174,7 @@
     const v = G.view, st = v.jagd;
     if (!st) return;
     T = J.terrain(st.map);
-    if (st.step === "hide") born.clear();
+    if (st.step === "hide") { born.clear(); sentKey = null; }
     seeding = !bornReady; bornReady = true;
     const me = G.myId, seated = st.seats.includes(me), priv = G.wattenPriv && G.wattenPriv.jagd ? G.wattenPriv : null;
     const myHide = priv && priv.hide;
@@ -185,7 +185,7 @@
       // Schüsse der laufenden Runde stehen in „cur“; der Schuss, der eine Runde abschließt, steht sofort in „last“
       const lastRound = st.step === "final" ? st.round : st.round - 1;
       const keyOf = (r, x) => r + ":" + x.by + ":" + x.i;
-      if (!heard || heard.key !== key) heard = { key, shots: new Set([...cur.map((x) => keyOf(st.round, x)), ...st.last.map((x) => keyOf(lastRound, x))]), round: st.round, step: st.step };
+      if (!heard || heard.key !== key) heard = { key, shots: new Set([...cur.map((x) => keyOf(st.round, x)), ...st.last.map((x) => keyOf(lastRound, x))]), round: st.round, step: st.step, turn: st.turn };
       else {
         const roundDone = st.round !== heard.round || (st.step === "final" && heard.step !== "final");
         const entries = (roundDone ? st.last.map((x) => [heard.round, x]) : []).concat(cur.map((x) => [st.round, x]));
@@ -202,9 +202,9 @@
             if (killNow) SND.hornKurz(d + 0.45);
           } else if (x.t === me) { SND.fern(); fernNow = true; } // jemand schießt in deinem Revier
         }
-        // alle haben geschossen: der Doppelton nur für den, der warten musste – wer als Letzter schießt, hört ihn nicht
-        // (sonst klingt er direkt nach dem eigenen Schuss wie eine Bestätigung); nach einem fernen Schuss erst, wenn der verklungen ist
-        if (st.step === "play" && heard.step === "play" && st.round > heard.round && seated && !mineNow && Date.now() - shotAt > 2500) SND.runde(fernNow ? 0.9 : 0.2);
+        // Der Doppelton kündigt den eigenen Zug an, nach einem fernen Schuss zeitversetzt.
+        if (st.step === "play" && st.turn === me && heard.turn !== me) SND.runde(fernNow ? 0.9 : 0.2);
+        heard.turn = st.turn;
         // Ende der Jagd: langes Horn, nach dem letzten Treffer/kurzen Horn
         // Ende der Jagd: Sieg- bzw. Niederlage-Ton der Spielstube (statt des langen Horns, das sich damit beißen würde) –
         // nach dem letzten Treffer/kurzen Horn; Zuschauer hören nichts
@@ -213,7 +213,7 @@
       }
     }
     const follow = st.follow && st.follow[me];
-    const roundKey = v.code + ":" + st.step + ":" + st.round + ":" + (st.cur || []).filter(x => x.by === me).length;
+    const roundKey = v.code + ":" + st.step + ":" + st.round + ":" + st.turn + ":" + (st.cur || []).filter(x => x.by === me).length;
     // Meldungen der letzten Runde (erlegtes Wild) kurz einblenden
     const lastNews = st.news[st.news.length - 1], nk = lastNews ? lastNews.round + ":" + lastNews.t + ":" + lastNews.a : "";
     if (newsSeen !== null && nk && nk !== newsSeen) st.news.filter((n) => n.round === lastNews.round).forEach((n) => {
@@ -221,7 +221,7 @@
       toast(`🎯 ${who} ${n.by.length > 1 ? "haben" : n.by[0] === me ? "hast" : "hat"} ${n.t === me ? "deine" : esc(gen(nameOf(v, n.t)))} ${AN[n.a].name} erlegt (+${n.pts})`, n.by.includes(me) ? "ok" : "info");
     });
     newsSeen = nk;
-    const chips = st.seats.slice().sort((a, b) => (st.pts[b] || 0) - (st.pts[a] || 0)).map((id) => `<span class="geo-score ${st.picked.includes(id) || st.ready.includes(id) ? "done" : ""}" style="--pc:${colorOf(v, id)}">
+    const chips = st.seats.slice().sort((a, b) => (st.pts[b] || 0) - (st.pts[a] || 0)).map((id) => `<span class="geo-score ${(st.step === "hide" ? st.ready.includes(id) : st.picked.includes(id)) ? "done" : ""}" style="--pc:${colorOf(v, id)}">
         <span class="pdot ${(v.players.find((p) => p.id === id) || {}).connected ? "" : "off"}"></span><span class="geo-score-name">${esc(nameOf(v, id))}${id === me ? " <em>(du)</em>" : ""}</span>
         <b>${st.pts[id] || 0}</b>${st.step === "play" ? `<span class="geo-mark">${st.picked.includes(id) ? "✓" : "…"}</span>` : st.step === "hide" ? `<span class="geo-mark">${st.ready.includes(id) ? "✓" : "…"}</span>` : ""}</span>`).join("");
     let main = "", bar = "";
@@ -248,16 +248,16 @@
             ${myHide ? boardHtml(v, { hide: myHide, small: true }) : ""}</section>`;
       }
     } else if (st.step === "play") {
-      if (aim.key !== roundKey) aim = { key: roundKey, t: aim.t, i: null, scope: false, sc: null };
+      if (aim.key !== roundKey) aim = { key: roundKey, t: st.turn === me ? st.target[me] : aim.t, i: null, scope: false, sc: null };
       // Nachbar-Jagd: jeder schießt nur im Revier des Nächsten im Kreis; Zuschauer können alle Reviere ansehen
       const myT = seated ? st.target[me] : null, hunter = seated ? st.seats.find((id) => st.target[id] === me) : null;
       if (seated) { if (aim.t !== myT && aim.t !== me) aim.t = myT; }
       else if (!st.seats.includes(aim.t)) aim.t = st.seats[0];
       const mineView = seated && aim.t === me; // Handy: eigenes Revier als eigener Reiter
-      const iShot = seated && (st.picked.includes(me) || sentKey === roundKey);
+      const waiting = st.turn !== me || sentKey === roundKey;
       const t = aim.t, myScout = priv && priv.scout;
       const scoutHere = myScout && myScout.t === t ? myScout : null;
-      const canScout = seated && !iShot && !follow && !myScout && t && !mineView;
+      const canScout = seated && !waiting && !follow && !myScout && t && !mineView;
       const pickHere = priv && priv.pick && priv.pick.t === t ? priv.pick.i : null;
       const tabs = (seated ? [myT] : st.seats).map((id) => `<button type="button" class="jtab ${id === t ? "on" : ""}" data-jt="${id}" style="--pc:${colorOf(v, id)}">
           <span class="jtab-name"><i></i>${seated ? `${RET} ${esc(gen(nameOf(v, id)))} Revier` : esc(nameOf(v, id))}</span><span class="jtab-left">${ANIMALS.map((a) => `<span class="${st.left[id].includes(a.id) ? "" : "gone"}">${ICON[a.id]}</span>`).join("")}</span></button>`).join("")
@@ -266,16 +266,19 @@
       // neueste Schüsse je Revier: aus dieser Runde, sonst aus der letzten
       const cur = st.cur || [], recent = (rv) => { const c = cur.filter((x) => x.t === rv); return c.length ? c : st.last.filter((x) => x.t === rv); };
       const lastHere = recent(t);
-      const mine = cur.slice().reverse().find((x) => x.by === me), resTxt = (x) => (x.r === "hit" ? "Treffer" : x.r === "track" ? "🐾 Fuchsspur" : "nichts");
-      const myKill = mine && st.kills.find((k) => k.round === st.round && k.by.includes(me) && k.cells.includes(mine.i));
-      const task = !seated ? "Du schaust zu." : mineView ? `Dein Revier – hier jagt ${esc(nameOf(v, hunter))}. Geschossen wird in ${esc(gen(nameOf(v, myT)))} Revier.` : iShot ? `${mine ? (myKill ? `${RET} Treffer – ${AN[myKill.a].name} erlegt!` : mine.r === "hit" ? `${RET} Treffer!` : mine.r === "track" ? "🐾 Fuchsspur – der Fuchs ist direkt daneben." : "Nichts getroffen.") : "✓ Geschossen."} Warte auf ${st.seats.filter((id) => !st.picked.includes(id)).map((id) => esc(nameOf(v, id))).join(", ") || "die anderen"} …`
-        : follow ? (aim.i != null ? "Nachschuss – nochmal tippen oder „Schießen“." : "<b>Treffer! Schieß weiter</b> – wähle ein grün umrandetes Feld.")
-        : aim.scope ? (fine() ? "🔭 Klick auf die Mitte des Bereichs (3×3), den du vom Hochsitz beobachten willst."
+      const mine = cur.slice().reverse().find((x) => x.by === me) || st.last.slice().reverse().find((x) => x.by === me), resTxt = (x) => (x.r === "hit" ? "Treffer" : x.r === "track" ? "🐾 Fuchsspur" : "nichts");
+      const myKill = mine && st.kills.find((k) => k.by.includes(me) && k.cells.includes(mine.i));
+      const turnLabel = st.turn === me ? "Du bist dran" : esc(nameOf(v, st.turn)) + " ist dran";
+      const progress = `<b>${turnLabel} · Zug ${st.round}${st.rounds ? " von " + st.rounds : ""}</b>`;
+      const task = progress + (!seated ? "" : mineView ? `<br>Hier jagt ${esc(nameOf(v, hunter))}. Zum Schießen ins andere Revier wechseln.`
+        : waiting ? (mine && (mine.r !== "hit" || myKill) ? "<br>" + (myKill ? AN[myKill.a].name + " erlegt!" : mine.r === "track" ? "🐾 Fuchsspur direkt daneben." : "Nichts getroffen.") : "")
+        : "<br>" + (aim.scope ? (fine() ? "🔭 Klick auf die Mitte des Bereichs (3×3), den du vom Hochsitz beobachten willst."
           : aim.sc != null ? "🔭 Dieser Bereich wird beobachtet – <b>nochmal auf die Mitte tippen</b> (oder „Beobachten“) bestätigt." : "🔭 Tippe die Mitte des Bereichs (3×3) an, den du vom Hochsitz beobachten willst.")
+        : follow ? (aim.i != null ? "Nachschuss – nochmal tippen oder „Schießen“." : "<b>Treffer! Schieß weiter</b> – wähle ein grün umrandetes Feld.")
         : fine() ? `Klick auf ein Feld in ${esc(gen(nameOf(v, t)))} Revier – damit schießt du.`
-        : aim.i != null ? `Feld ${String.fromCharCode(65 + (aim.i % N))}${Math.floor(aim.i / N) + 1} anvisiert – <b>nochmal tippen</b> (oder „Schießen“) schießt.` : `Tippe auf ein Feld in ${esc(gen(nameOf(v, t)))} Revier – zweimal tippen schießt.`;
+        : aim.i != null ? `Feld ${String.fromCharCode(65 + (aim.i % N))}${Math.floor(aim.i / N) + 1} anvisiert – <b>nochmal tippen</b> (oder „Schießen“) schießt.` : `Tippe auf ein Feld in ${esc(gen(nameOf(v, t)))} Revier – zweimal tippen schießt.`));
       // Knöpfe: am Handy als feste Leiste unten, am PC in der rechten Spalte (das Revier bekommt dann die volle Höhe)
-      const acts = !seated || iShot ? "" : aim.scope
+      const acts = !seated || waiting || mineView ? "" : aim.scope
         ? `<button type="button" class="btn ghost" data-jact="scope">✕ Abbrechen</button>
           <button type="button" class="btn primary" data-jact="observe" ${aim.sc != null ? "" : "disabled"}>🔭 Beobachten</button>`
         : `<button type="button" class="btn ghost" data-jact="scope" ${canScout ? "" : "disabled"} title="Einmal pro Partie, kostet keinen Schuss: 3×3 beobachten – nur du siehst das Ergebnis">🔭 Hochsitz<small class="jhs">${myScout ? "benutzt" : "1× pro Jagd"}</small></button>
@@ -291,9 +294,9 @@
           <section class="panel jtarget ${aim.scope ? "scoping" : ""}">
             <div class="jtabs jtabs-top">${tabs}</div>
             ${mineView ? boardHtml(v, { rev: me, shots: st.shots[me], kills: st.kills.filter((k) => k.t === me), hide: myHide, last: recent(me) })
-              : t ? boardHtml(v, { rev: t, shots: st.shots[t], kills: st.kills.filter((k) => k.t === t), scout: scoutHere, last: lastHere, pick: iShot ? null : pickHere, aim: iShot || aim.scope ? null : aim, scopeArea: aim.scope && aim.sc != null ? J.area3(aim.sc) : null,
-              cand: follow && !iShot ? (i) => follow.includes(i) : null,
-              click: (i) => seated && !iShot && (follow ? follow.includes(i) : aim.scope || !st.shots[t][i]) }) : `<p class="muted">Kein Revier mit Wild mehr.</p>`}
+              : t ? boardHtml(v, { rev: t, shots: st.shots[t], kills: st.kills.filter((k) => k.t === t), scout: scoutHere, last: lastHere, pick: waiting ? null : pickHere, aim: waiting || aim.scope ? null : aim, scopeArea: aim.scope && aim.sc != null ? J.area3(aim.sc) : null,
+              cand: follow && !waiting ? (i) => follow.includes(i) : null,
+              click: (i) => seated && !waiting && (follow ? follow.includes(i) : aim.scope || !st.shots[t][i]) }) : `<p class="muted">Kein Revier mit Wild mehr.</p>`}
           </section>
           <aside class="jside">
             ${pickPanel}
@@ -304,7 +307,7 @@
                   const on = (v.players.find((p) => p.id === id) || {}).connected, shot = st.picked.includes(id);
                   return `<div class="jsrow ${id === me ? "me" : ""}" style="--pc:${colorOf(v, id)}"><span class="jsplace">${medal[place] || place + 1 + "."}</span><span class="pdot ${on ? "" : "off"}"></span>
                     <span class="jsname">${esc(nameOf(v, id))}${id === me ? " <em>(du)</em>" : ""}</span><span class="jskills">${kills.map((k) => `<span title="${AN[k.a].name} aus ${esc(gen(nameOf(v, k.t)))} Revier">${ICON[k.a]}</span>`).join("")}</span>
-                    <b class="jspts">${st.pts[id] || 0}</b><span class="jsst ${shot ? "ok" : ""}" title="${shot ? "hat geschossen" : "zielt noch"}">${shot ? "✓" : "…"}</span></div>`; }).join(""); })()}</div>
+                    <b class="jspts">${st.pts[id] || 0}</b><span class="jsst ${shot ? "ok" : ""}" title="${shot ? "Zug beendet" : st.turn === id ? "ist dran" : "wartet"}">${shot ? "✓" : st.turn === id ? "🎯" : "…"}</span></div>`; }).join(""); })()}</div>
               <p class="jtask">${task}</p>
               ${cur.length || st.last.length ? `<p class="muted small jlastline">${cur.length ? "Diese Runde" : "Letzte Runde"}: ${(cur.length ? cur : st.last).map((x) => `<b style="color:${colorOf(v, x.by)}">${esc(nameOf(v, x.by))}</b> → ${esc(nameOf(v, x.t))}: ${resTxt(x)}`).join(" · ")}</p>` : ""}
             </section>
@@ -356,7 +359,7 @@
     app.querySelectorAll("[data-jt]").forEach((b) => b.onclick = () => { aim.t = b.dataset.jt; aim.i = null; renderJagd(); });
     // Hochsitz-Klang beim Hinaufsteigen (Knopf), nicht erst beim Beobachten; Abbrechen bleibt still
     app.querySelectorAll('[data-jact="scope"]').forEach((b) => b.onclick = () => { aim.scope = !aim.scope; aim.sc = null; renderJagd(); });
-    const observe = () => { if (aim.sc == null) return; send({ type: "jgScout", t: aim.t, i: aim.sc }); aim.scope = false; aim.sc = null; renderJagd(); };
+    const observe = () => { if (aim.sc == null) return; send({ type: "jgScout", round: st.round, t: aim.t, i: aim.sc }); aim.scope = false; aim.sc = null; renderJagd(); };
     const fire = () => { if (aim.i == null) return; sentKey = roundKey; shotAt = Date.now(); SND.schuss(); send({ type: "jgShoot", round: st.round, t: aim.t, i: aim.i }); renderJagd(); };
     app.querySelectorAll('[data-jact="observe"]').forEach((b) => b.onclick = observe);
     app.querySelectorAll('[data-jact="shoot"]').forEach((b) => b.onclick = fire);

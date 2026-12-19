@@ -3618,7 +3618,7 @@
     <details class="rules"><summary>Regeln: Auf der Jagd</summary>
       <ul>
         <li>Jeder versteckt sein Wild im eigenen Revier – alle haben dasselbe Gelände (${JG.MAP_LIST.length} Jagdgebiete zur Wahl: ${JG.MAP_LIST.map((m) => m.name).join(", ")}): <b>Fuchs</b> (1 Feld, überall), <b>Hirschpaar</b> (2 Felder, Wald), <b>Gamsrudel</b> (3 Felder, Fels), <b>Murmeltier-Kolonie</b> (4 Felder, Wiese). Die Form ist frei, die Felder müssen aber zusammenhängen; verschiedene Tiere berühren sich nicht.</li>
-        <li>Jeder jagt im <b>Revier seines Nachbarn</b> (im Kreis: Anna bei Berta, Berta bei Chris, Chris bei Anna; zu zweit beim anderen). Alle beginnen gleichzeitig. Die nächste Runde startet, wenn alle Züge beendet sind.</li>
+        <li>Jeder jagt im <b>Revier seines Nachbarn</b> (im Kreis: Anna bei Berta, Berta bei Chris, Chris bei Anna; zu zweit beim anderen). Das Los bestimmt, wer anfängt. Danach schießt ihr reihum. Auch wenn ein Revier leer ist, spielt ihr die laufende Runde zu Ende.</li>
         <li><b>Treffer? Schieß weiter!</b> Solange das Tier noch nicht erlegt ist, darfst du direkt neben jedem seiner Treffer nachschießen – waagerecht oder senkrecht. Die erlaubten Felder sind grün umrandet. Bei einem Fehlschuss, einer Fuchsspur oder erlegtem Wild endet dein Zug.</li>
         <li><b>Treffer</b> = Wild getroffen, <b>🐾 Fuchsspur</b> = direkt daneben (oben, unten, links, rechts) steht der Fuchs, sonst nichts. Nur der Fuchs hinterlässt Spuren.</li>
         <li><b>Punkte:</b> jeder Treffer +${JG.HIT}. Wer ein Tier fertig trifft, erlegt es und bekommt dazu ${JG.ANIMALS.map((a) => `${a.name} +${a.kill}`).join(", ")}.</li>
