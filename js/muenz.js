@@ -1,6 +1,6 @@
 // „Wer wagt, gewinnt“ – Spiellogik (läuft beim Gastgeber, testbar in Node). Zustand in s.muenz.
 // Alle starten mit 50 Münzen. Pro Frage wird zuerst nur die Kategorie gezeigt; alle setzen verdeckt und gleichzeitig
-// (Pflichteinsatz 5 bis 20 Münzen; wer weniger als 5 hat, setzt alles). Dann kommt die Frage, alle tippen ihre Antwort verdeckt ein
+// (Pflichteinsatz 5 bis 20 Münzen, bei Rückstand bis 50; wer weniger als 5 hat, setzt alles). Dann kommt die Frage, alle tippen ihre Antwort verdeckt ein
 // (unscharfer Abgleich wie bei der Fragewand; Zweifelsfälle kann der Gastgeber bei der Auflösung als richtig werten).
 // Richtig = Einsatz verdoppelt (+Einsatz), falsch = Einsatz weg. Wer auf 0 fällt, bekommt eine Trostmünze.
 // Zum Schluss die Masterfrage (Schätzfrage mit vier Zahlen): Jeder verteilt ALLE seine Münzen auf die vier Antworten
@@ -9,9 +9,14 @@
 // Masterfrage: Schätzfragen aus „Schätzen“.
 (function (root) {
   const START = 50;
-  const BET_MIN = 5, BET_MAX = 20;
-  // erlaubter Einsatz bei so vielen Münzen: 5 bis 20, wer weniger hat, setzt alles
-  const betRange = (coins) => ({ lo: Math.min(BET_MIN, coins), hi: Math.min(BET_MAX, coins) });
+  const BET_MIN = 5, BASE_MAX = 20;
+  // Je 20 Münzen Rückstand steigt das Limit um 10, höchstens auf 50.
+  function betRange(st, id) {
+    const coins = st.coins[id] || 0;
+    const gap = Math.max(...st.seats.map((seat) => st.coins[seat])) - coins;
+    const limit = BASE_MAX + 10 * Math.min(3, Math.floor(gap / 20));
+    return { lo: Math.min(BET_MIN, coins), hi: Math.min(limit, coins), gap };
+  }
   const SIZES = { "6": { name: "Kurz (6 Fragen + Masterfrage)", n: 6 }, "8": { name: "Mittel (8 Fragen + Masterfrage)", n: 8 }, "10": { name: "Lang (10 Fragen + Masterfrage)", n: 10 } };
   const data = () => root.SCHLAU10_MUENZ || [];
   const schaetzen = () => (root.SCHLAU10_QUIZ && root.SCHLAU10_QUIZ.schaetzen) || [];
@@ -101,7 +106,7 @@
   function check(s, force) {
     const st = s.muenz;
     if (st.step === "bet" && (force || need(s).every((id) => id in st.bets))) {
-      st.seats.forEach((id) => { if (!(id in st.bets)) st.bets[id] = betRange(st.coins[id]).lo; });
+      st.seats.forEach((id) => { if (!(id in st.bets)) st.bets[id] = betRange(st, id).lo; });
       st.step = "answer"; st.move++; return true;
     }
     if (st.step === "answer" && (force || need(s).every((id) => id in st.picks))) { resolve(s); return true; }
@@ -145,10 +150,10 @@
     if (!st || !a) return false;
     const seated = st.seats.includes(pid);
     switch (a.type) {
-      case "mzBet": { // Einsatz: ganze Münzen von 5 bis 20 (bzw. alles, wenn weniger da ist); einmal abgegeben, gilt er
+      case "mzBet": { // Einsatz: ganze Münzen bis zum persönlichen Limit (bzw. alles, wenn weniger da ist); einmal abgegeben, gilt er
         const amt = Math.round(Number(a.amt));
         if (st.step !== "bet" || Number(a.k) !== st.idx || !seated || pid in st.bets) return false;
-        const r = betRange(st.coins[pid]);
+        const r = betRange(st, pid);
         if (!(amt >= r.lo && amt <= r.hi)) return false;
         st.bets[pid] = amt; st.move++; check(s); return true;
       }
@@ -213,5 +218,5 @@
   }
   const usedKeys = (st) => st.qs.slice(0, st.step === "bet" ? st.idx : st.idx + 1);
 
-  root.S10Muenz = { start, apply, tick, publicState, privateState, usedKeys, SIZES, START, BET_MIN, BET_MAX, betRange, masterFrom, pool };
+  root.S10Muenz = { start, apply, tick, publicState, privateState, usedKeys, SIZES, START, BET_MIN, BASE_MAX, betRange, masterFrom, pool };
 })(typeof window !== "undefined" ? window : globalThis);
