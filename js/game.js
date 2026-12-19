@@ -97,8 +97,8 @@
   let kgOpts = Object.assign({ rounds: 5, wins: 3, busRounds: 3, stichRounds: 6 }, store.get("s10-kg") || {});
   let quizOpts = Object.assign({ rounds: 5, theme: "mix", region: "europa", level: "gemischt" }, store.get("s10-quiz") || {});
   const QB = window.S10Querbeet;
-  let qbOpts = Object.assign({ length: 4, off: [], on: [], joker: true }, store.get("s10-qb") || {});
-  if (!QB.LENGTHS[qbOpts.length]) qbOpts.length = 4; // alte Auswahl (feste Etappenzahl) gibt es nicht mehr
+  let qbOpts = Object.assign({ length: 5, off: [], on: [], joker: true }, store.get("s10-qb") || {});
+  qbOpts.length = QB.normalizeLength(qbOpts.length);
   const LAND = window.S10Land;
   // Länderkarte (gut 400 KB) erst laden, wenn „Länder finden“ gebraucht wird – gleiche Versionsnummer wie game.js
   const ASSET_V = ((document.currentScript && /[?&]v=([\w.]+)/.exec(document.currentScript.src)) || [])[1] || "1";
@@ -179,7 +179,7 @@
     geoOpts = Object.assign({ region: "suedtirol", level: "gemischt", rounds: 10, timer: "t30" }, store.get("s10-geo") || {});
     kgOpts = Object.assign({ rounds: 5, wins: 3, busRounds: 3, stichRounds: 6 }, store.get("s10-kg") || {});
     quizOpts = Object.assign({ rounds: 5, theme: "mix", region: "europa", level: "gemischt" }, store.get("s10-quiz") || {});
-    qbOpts = Object.assign({ length: 4, off: [], on: [], joker: true }, store.get("s10-qb") || {});
+    qbOpts = Object.assign({ length: 5, off: [], on: [], joker: true }, store.get("s10-qb") || {});
     landOpts = Object.assign({ region: "europa", level: "gemischt", rounds: 10, timer: "t45" }, store.get("s10-land") || {});
     hlOpts = Object.assign({ length: "mittel", theme: "mix", level: "gemischt", scoring: "serie" }, store.get("s10-hl") || {});
     duOpts = Object.assign({ target: 5, timer: "30" }, store.get("s10-du") || {});
@@ -197,7 +197,7 @@
     seilOpts = Object.assign({ swap: false }, store.get("s10-seil-opts") || {});
     jagdOpts = Object.assign({ length: "normal", map: "zufall" }, store.get("s10-jagd") || {});
     slfOpts = Object.assign({ preset: "klassisch", custom: "", rounds: 5, timer: "stopp", surprise: true, letters: "alle" }, store.get("s10-slf") || {});
-    if (!QB.LENGTHS[qbOpts.length]) qbOpts.length = 4;
+    qbOpts.length = QB.normalizeLength(qbOpts.length);
     introOpts = store.get("s10-intro") || {};
     chosenSets = store.get("s10-sets"); if (!Array.isArray(chosenSets)) { const old = store.get("s10-set"); chosenSets = old ? L.normSets(old) : null; }
     chosenTarget = store.get("s10-target");
@@ -2915,7 +2915,7 @@
     }
     if (view.game === "querbeet" && lb.qb) {
       return `${qbGamesHtml(lb.qb.off, true, lb.qb.on)}
-        <p class="muted small">Thema: ${esc((QB.THEMES[lb.qb.theme] || QB.THEMES.mix).name)} · Schwierigkeit: ${esc((QB.LEVELS[lb.qb.level] || QB.LEVELS.gemischt).name)} · ${lb.qb.joker ? "mit Joker" : "ohne Joker"} · ${esc((QB.LENGTHS[lb.qb.length] || QB.LENGTHS[4]).name)} · Wettlauf übers Spielbrett: Letzter ±0, jeder Platz davor ein Feld mehr</p>`;
+        <p class="muted small">Thema: ${esc((QB.THEMES[lb.qb.theme] || QB.THEMES.mix).name)} · Schwierigkeit: ${esc((QB.LEVELS[lb.qb.level] || QB.LEVELS.gemischt).name)} · ${lb.qb.joker ? "mit Joker" : "ohne Joker"} · ${esc(QB.LENGTHS[QB.normalizeLength(lb.qb.length)].name)} · Wettlauf übers Spielbrett: Letzter ±0, jeder Platz davor ein Feld mehr</p>`;
     }
     if (view.game === "land" && lb.land) {
       const maps = LAND.REGION_KEYS.map((k) => row(lb.land.region === k, esc(LAND.REGION_NAMES[k]), "", true));
@@ -3193,7 +3193,7 @@
       <div class="field"><span>Mischung je nach Stimmung</span><div class="qb-mixes">${Object.entries(QB.MIXES).map(([k, m]) =>
         `<button type="button" class="qb-mix ${QB.mixOf(qbOpts.off, qbOpts.on, n) === k ? "on" : ""}" data-qbmix="${k}">${m.icon} ${esc(m.name)}</button>`).join("")}</div></div>
       ${qbGamesHtml(qbOpts.off, false, qbOpts.on)}
-      <p class="muted small">Jede Etappe ist eine Kurzfassung. Danach ziehen alle auf dem Spielbrett vor – der Letzte ±0, jeder Platz davor ein Feld mehr${n > 1 ? ` (mit ${n} Spielern: Sieg = ${n - 1} Felder, Ziel bei Feld ${QB.targetFor(Number(qbOpts.length) || 4, n)})` : ""}. Wer zuerst im Ziel ist, ist Stubenmeister.</p>
+      <p class="muted small">Jede Etappe ist eine Kurzfassung. Danach ziehen alle auf dem Spielbrett vor – der Letzte ±0, jeder Platz davor ein Feld mehr${n > 1 ? ` (mit ${n} Spielern: Sieg = ${n - 1} Felder, Ziel bei Feld ${QB.targetFor(QB.normalizeLength(qbOpts.length), n)})` : ""}. Wer zuerst im Ziel ist, ist Stubenmeister.</p>
       <button id="start" class="btn primary big" ${!games.length || n < 1 ? "disabled" : ""}>Turnier starten</button>
       ${!games.length ? `<p class="err small">Bitte mindestens ein Spiel auswählen.</p>` : ""}`;
   }
@@ -3426,7 +3426,7 @@
         <li><b>Wettlauf übers Spielbrett:</b> Nach jeder Etappe ziehen alle ihre Figur vor – der Letzte bleibt stehen (±0), jeder Platz davor ein Feld mehr. Der Etappensieger zieht also so viele Felder, wie Spieler hinter ihm liegen. Bei Gleichstand teilen sich alle den besseren Platz.</li>
         <li>Gezogen wird nacheinander: zuerst wer in der Etappe hinten lag, zum Schluss der Etappensieger.</li>
         <li><b>Wer zuerst das Zielfeld erreicht, ist Stubenmeister</b> – es gibt keine feste Zahl von Etappen. Schaffen es mehrere in derselben Etappe, gewinnt, wer weiter darüber hinaus käme.</li>
-        <li><b>Länge:</b> Das Zielfeld entspricht der gewählten Anzahl an Siegen × Felder pro Etappensieg. Auch andere Platzierungen und der Joker zählen. Rechnet bei „Kurz“ mit etwa 3–4 Etappen, bei „Mittel“ mit 5 und bei „Lang“ mit 8. „Extra lang“ dauert etwa 12 Etappen, „Marathon“ 15 und „Ultramarathon“ 19.</li>
+        <li><b>Länge:</b> Das Zielfeld entspricht der gewählten Anzahl an Siegen × Felder pro Etappensieg. Auch andere Platzierungen und der Joker zählen. Die sechs Strecken entsprechen 3, 5, 8, 12, 15 oder 19 Etappensiegen.</li>
         <li><b>Joker</b> (wenn der Gastgeber ihn einschaltet): Jeder hat einen Joker pro Turnier. Vor einer Etappe gesetzt, zählen deine Felder dieser Etappe doppelt – wer dann Letzter wird, hat ihn verschenkt (0 × 2 = 0).</li>
         <li><b>Thema:</b> „Südtirol“ oder „Welt“ wählt passende Inhalte für alle Etappen, „Gemischt“ alles durcheinander.</li>
         <li><b>Schwierigkeit:</b> „Leicht“ = bekannte Orte und Länder, deutliche Unterschiede bei Höher oder tiefer und nur leichte Buchstaben bei Stadt, Land, Fluss; „Profi“ = nur schwere Orte und Länder und möglichst knappe Vergleiche; „Gemischt“ = wie es kommt.</li>
