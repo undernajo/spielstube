@@ -207,7 +207,7 @@
       coins: { ...st.coins }, need: need(s),
       betDone: Object.keys(st.bets), pickDone: Object.keys(st.picks), distDone: Object.keys(st.dist),
       // Kategorie sofort, die Frage erst nach dem Setzen
-      cat: q && !inMaster ? { ico: q.cat.ico, name: q.cat.name } : null,
+      cat: q && !inMaster ? { ico: st.step === "reveal" ? q.cat.ico : "❓", name: q.cat.name } : null,
       q: q && !inMaster && st.step !== "bet" ? { t: q.q.t } : null,
       last: st.step === "reveal" ? st.last : null,
       master: inMaster ? { t: m.t, unit: m.unit, year: m.year, opts: m.opts.slice(), right: st.step === "master" ? null : m.right } : null,

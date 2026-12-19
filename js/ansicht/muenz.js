@@ -30,7 +30,7 @@
     const waiting = st.need.filter((id) => !done.includes(id));
     const waitHtml = (what) => `<div class="mz-wait"><span>${waiting.length ? `Warten auf ${waiting.map((id) => `<b style="color:${colorOf(id)}">${esc(nameOf(id))}</b>`).join(", ")} …` : "Alle fertig!"}</span>
       ${G.isHost && waiting.length ? `<button type="button" id="mz-skip" class="btn ghost small">Nicht warten</button>` : ""}<small class="muted">${what}</small></div>`;
-    const catHead = (small) => st.cat ? `<div class="ku-q mz-cat"><span class="ico">${st.cat.ico}</span><div><small>${small}</small><b>${esc(st.cat.name)}</b></div></div>` : "";
+    const catHead = (small) => st.cat ? `<div class="ku-q mz-cat">${st.step === "reveal" ? `<span class="ico">${st.cat.ico}</span>` : ""}<div><small>${small}</small><b>${esc(st.cat.name)}</b></div></div>` : "";
 
     let panel = "";
     if (st.step === "bet") {

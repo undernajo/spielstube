@@ -17,3 +17,14 @@ for (const [gap, max] of [[0, 20], [19, 20], [20, 30], [39, 30], [40, 40], [59, 
     assert.equal(st.bets.a, hi);
   }
 }
+
+// Das Kategoriesymbol kann die Lösung verraten und gehört erst zur Auflösung.
+const question = { k: "Wappentiere", i: "🦅", t: "Wappentier der USA?", a: "Weißkopfseeadler" };
+globalThis.SCHLAU10_MUENZ = [question];
+const state = { players: [], muenz: { seats: [], qs: [question.t], idx: 0, bets: {}, picks: {}, dist: {} } };
+for (const step of ["bet", "answer", "reveal"]) {
+  state.muenz.step = step;
+  const view = game.publicState(state);
+  assert.equal(view.cat.name, question.k);
+  assert.equal(view.cat.ico, step === "reveal" ? question.i : "❓");
+}
