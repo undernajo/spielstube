@@ -60,7 +60,7 @@
     const help = seated && ["check", "judge", "reveal", "final"].includes(st.step) && st.question && st.guess && st.answer
       ? ai.button("frage", { Kategorie: st.cat, Frage: st.question, Antwort: st.guess, Lösungsvorschlag: st.answer }) : "";
     const bubble = st.question ? `<div class="fq-bubble2" style="--pc:${colorOf(st.asker)}"><div class="who"><i>${esc(nameOf(st.asker).charAt(0).toUpperCase())}</i>${iAsk ? "Deine Frage" : esc(nameOf(st.asker)) + " fragt"}</div>
-        <div class="q">${esc(st.question)}</div>${help}</div>` : "";
+        <div class="q">${esc(st.question)}</div>${st.step === "check" && iGuess ? "" : help}</div>` : "";
     const waiting = (id, text, icon) => `<div class="fq-wait2" style="--pc:${colorOf(id)}"><span class="ico">${icon}</span><div><b>${esc(nameOf(id))}</b> ${text}<span class="fq-dotsanim"><i></i><i></i><i></i></span></div></div>`;
     let body = "";
     if (st.step === "write") {
@@ -134,6 +134,10 @@
           ${!seated ? `<p class="muted small du-watch">Du schaust zu – es spielen ${esc(nameOf(st.seats[0]))} und ${esc(nameOf(st.seats[1]))}.</p>` : ""}</div>
         </section>
       </main>`;
+    // Vor dem Einspruch gehört die KI-Hilfe direkt zu den Entscheidungen.
+    if (st.step === "check" && iGuess && help) {
+      app.querySelector(".chk-btns").insertAdjacentHTML("beforeend", help);
+    }
     ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
