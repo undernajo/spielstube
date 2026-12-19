@@ -2580,7 +2580,7 @@ body.qb-play .banner.win .trophy { display: none; }
 /* Jagd, rechte Spalte am PC kompakt: Wild und Hochsitz-Knopf in einer Zeile, eigenes Wild in der Überschrift */
 @media (min-width: 861px) {
   .jpick { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label label" "name name" "wild acts" "task task"; gap: 6px 10px; align-items: center; }
-  .jpick > .game-label { grid-area: label; } .jpick .jrevname { grid-area: name; margin: -2px 0 0; } .jpick .jwild { grid-area: wild; }
+  .jpick > .game-label, .jpick > .jpick-heading { grid-area: label; } .jpick .jrevname { grid-area: name; margin: -2px 0 0; } .jpick .jwild { grid-area: wild; }
   .jpick .jacts { grid-area: acts; display: flex; } .jpick .jacts .btn { min-height: 38px; padding: 4px 12px; }
   .jpick .jtask { grid-area: task; }
   .jmine .jhead { margin-bottom: 6px; } .jmine .jhead h3 { font-size: .95rem; }
@@ -4732,3 +4732,9 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
+
+.jpick-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 6px; min-width: 0;
+}
+.jpick-heading .jturn-badge { margin-left: auto; font-size: .92rem; }
