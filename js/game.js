@@ -3908,14 +3908,41 @@
     };
   }
 
-  // Einladungslink teilen (Handy: Teilen-Menü, sonst in die Zwischenablage)
-  async function invite() {
-    const url = shareLink();
-    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
-      try { await navigator.share({ title: "Spielstube", text: `Spiel mit! Spielstube ${roomCode}`, url }); return; } catch (e) { if (e && e.name === "AbortError") return; }
-    }
-    try { await navigator.clipboard.writeText(url); toast("Einladungslink kopiert – einfach verschicken!", "ok"); }
-    catch { prompt("Diesen Link verschicken:", url); }
+  function invite() {
+    const url = location.protocol === "file:" ? "" : shareLink();
+    const text = `Spiel mit! 🎲 Meine Spielstube hat den Code ${roomCode}.`;
+    const message = url ? text + "\n" + url : text;
+    const dlg = document.createElement("dialog");
+    dlg.className = "invite-dialog";
+    dlg.setAttribute("aria-label", "Mitspieler einladen");
+    dlg.innerHTML = `<form method="dialog">
+      <div class="invite-head"><h2>Mitspieler einladen</h2><button class="btn ghost sm" aria-label="Schließen">✕</button></div>
+      <a class="btn invite-wa" target="_blank" rel="noopener noreferrer">Über WhatsApp einladen</a>
+      <button type="button" class="btn" data-copy>${url ? "Link" : "Code"} kopieren</button>
+      ${navigator.share ? '<button type="button" class="btn ghost" data-share>Weitere Optionen …</button>' : ""}
+    </form>`;
+    dlg.querySelector("a").href = "https://wa.me/?text=" + encodeURIComponent(message);
+    dlg.querySelector("a").onclick = () => setTimeout(() => dlg.close(), 0);
+    dlg.querySelector("[data-copy]").onclick = async () => {
+      const value = url || roomCode;
+      try {
+        await navigator.clipboard.writeText(value);
+        toast(url ? "Einladungslink kopiert!" : "Code kopiert!", "ok");
+      } catch { prompt(url ? "Diesen Link verschicken:" : "Stuben-Code:", value); }
+      dlg.close();
+    };
+    const share = dlg.querySelector("[data-share]");
+    if (share) share.onclick = async () => {
+      try {
+        await navigator.share({ title: "Spielstube", text, ...(url ? { url } : {}) });
+        dlg.close();
+      } catch (e) {
+        if (e.name !== "AbortError") toast("Teilen fehlgeschlagen. Bitte die Kopierfunktion verwenden.", "bad");
+      }
+    };
+    dlg.onclose = () => dlg.remove();
+    document.body.appendChild(dlg);
+    dlg.showModal();
   }
 
   // ---------- Antwort-Dialog ----------

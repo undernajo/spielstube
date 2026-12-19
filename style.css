@@ -4752,3 +4752,10 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .call-report label { cursor: pointer; }
 .call-report textarea { box-sizing: border-box; width: 100%; padding: 10px; background: #120f30; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font: .9rem/1.4 Nunito,sans-serif; resize: vertical; }
 .call-report [role="status"]:empty { display: none; }
+
+.invite-dialog { width: min(92vw, 390px); padding: 20px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+.invite-dialog::backdrop { background: #080620b8; }
+.invite-dialog form { display: grid; gap: 12px; }
+.invite-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.invite-head h2 { font-size: 1.25rem; margin: 0; }
+.invite-dialog .invite-wa { background: #25d366; color: #092916; text-align: center; text-decoration: none; }
