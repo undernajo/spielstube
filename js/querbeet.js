@@ -2,11 +2,22 @@
 // Jede Etappe ist eine Kurzfassung eines Spiels. Gezählt wird nur die Platzierung pro Etappe – als Felder auf dem
 // Spielbrett: der Letzte rückt 0 Felder vor, jeder Platz davor eins mehr (der Sieger so viele, wie hinter ihm liegen).
 // Wettlauf ohne Etappenlimit: wer zuerst das Zielfeld erreicht, ist Stubenmeister.
-// Ziel = Länge × Felder für einen Etappensieg → ein Turnier dauert mit jeder Spielerzahl etwa gleich lang
-// (Simulation: kurz ≈ 3–4, mittel ≈ 5, lang ≈ 8 Etappen).
+// Ziel = Länge × Felder für einen Etappensieg → ein Turnier dauert mit jeder Spielerzahl etwa gleich lang.
 (function (root) {
   // Länge = wie viele Etappensiege bis ins Ziel reichen würden
-  const LENGTHS = { 3: { name: "Kurz – Ziel nach 3 Siegen (ca. 20 Min.)", short: "Kurz" }, 4: { name: "Mittel – 4 Siege (ca. 30 Min.)", short: "Mittel" }, 6: { name: "Lang – 6 Siege (ca. 55 Min.)", short: "Lang" } };
+  const LENGTHS = {
+    3: { name: "Kurz – 3 Siege", short: "Kurz" },
+    5: { name: "Mittel – 5 Siege", short: "Mittel" },
+    8: { name: "Lang – 8 Siege", short: "Lang" },
+    12: { name: "Extra lang – 12 Siege", short: "Extra lang" },
+    15: { name: "Marathon – 15 Siege", short: "Marathon" },
+    19: { name: "Ultramarathon – 19 Siege", short: "Ultramarathon" },
+  };
+  // Bereits gespeicherte Einstellungen für Mittel und Lang übernehmen.
+  function normalizeLength(value) {
+    const n = Number(value);
+    return n === 6 ? 8 : LENGTHS[n] ? n : 5;
+  }
   // Felder für einen Platz: der Letzte 0, jeder Platz davor eins mehr; allein gibt es pro Etappe 1 Feld
   const fieldsFor = (place, n) => n <= 1 ? 1 : n - place;
   const unitFor = (n) => Math.max(1, n - 1); // Felder für einen Etappensieg
@@ -26,7 +37,7 @@
     hinweis: { kind: "wissen", name: "Hinweis für Hinweis", short: "4 Begriffe", rule: "Alle 10 Sekunden kommt ein leichterer Hinweis. Wer früh richtig rät, bekommt mehr – aber nur ein Versuch!" },
     siebzehn: { kind: "karten", name: "Siebzehn und Vier", short: "bis 3 Siege", rule: "Weitere Karte ziehen oder aufhören – wer am nächsten an 21 liegt, gewinnt die Runde. Wer zuerst 3 Runden gewinnt, gewinnt die Etappe – spätestens nach 8 Runden ist Schluss." },
     bus: { kind: "karten", name: "Busfahrt", short: "3 Runden à 5 Stationen", rule: "Station für Station tippen (Figur/Zahl, höher/tiefer, zwischen/außerhalb, Farbe genau, Wert genau) – nach jeder richtigen Station weiterfahren oder aussteigen. Falsch = Topf weg." },
-    stich: { kind: "karten", name: "Stichhaltig", short: "4 Runden (1 bis 4 Karten)", rule: "Stiche ansagen und genau so viele holen – Farbe bedienen, Trumpf sticht." },
+    stich: { kind: "karten", minPlayers: 3, name: "Stichhaltig", short: "4 Runden (1 bis 4 Karten)", rule: "Stiche ansagen und genau so viele holen – Farbe bedienen, Trumpf sticht." },
     alm: { kind: "wuerfel", name: "Almsommer", short: "8 Wochen, ohne Gewitter", rule: "Gemeinsame Würfel, jeder kreuzt auf seinem Tal an – fertige Flächen bringen Punkte." },
     jagd: { kind: "taktik", min2: true, name: "Auf der Jagd", short: "12 Runden", rule: "Wild verstecken, dann im Revier des Nachbarn schießen – Treffer und erlegtes Wild bringen Punkte." },
     kurios: { kind: "wissen", min2: true, name: "Kaum zu glauben", short: "3 Fragen pro Spieler", rule: "Reihum ein Feld der Tafel wählen – von drei Aussagen stimmt nur eine. Richtig erkannt = 1 Punkt." },
@@ -130,6 +141,7 @@
   // Welche Spiele kommen in Frage? Zweier-Spiele nur bei genau zwei Spielern.
   function eligible(off, players, on) {
     return ORDER.filter((k) => !(off || []).includes(k) && (!STAGES[k].two || players === 2) && (!STAGES[k].min2 || players >= 2)
+      && (!STAGES[k].minPlayers || players >= STAGES[k].minPlayers)
       && (!LUCK.includes(k) || players < 2 || (on || []).includes(k)));
   }
 
@@ -217,11 +229,11 @@
     return {};
   }
 
-  function create(opts, players) {
-    const length = LENGTHS[opts && opts.length] ? Number(opts.length) : 4;
+  function create(opts, players, active = players) {
+    const length = normalizeLength(opts && opts.length);
     const theme = THEMES[opts && opts.theme] ? opts.theme : "mix";
     const level = LEVELS[opts && opts.level] ? opts.level : "gemischt";
-    const games = eligible(opts && opts.off, players, opts && opts.on);
+    const games = eligible(opts && opts.off, active, opts && opts.on);
     if (!games.length) return null;
     const joker = !(opts && opts.joker === false), n = Math.max(1, players || 1);
     const plan = buildPlan(games, 4, theme, level, null, null, !((opts && opts.off) || []).length); // nichts abgewählt = „Bunt gemischt“
@@ -326,5 +338,5 @@
     return Object.keys(q.pts).filter((id) => q.pts[id] === max);
   }
 
-  root.S10Querbeet = { HOWTO_SOLO, winText, skipStage, extendPlan, fieldsFor, unitFor, targetFor, LENGTHS, STAGES, HOWTO, ORDER, THEMES, LEVELS, MIXES, LUCK, mixOff, mixOn, mixOf, eligible, buildPlan, stageOpts, create, placePoints, finishStage, setJoker, titles, winners };
+  root.S10Querbeet = { HOWTO_SOLO, winText, skipStage, extendPlan, fieldsFor, unitFor, targetFor, normalizeLength, LENGTHS, STAGES, HOWTO, ORDER, THEMES, LEVELS, MIXES, LUCK, mixOff, mixOn, mixOf, eligible, buildPlan, stageOpts, create, placePoints, finishStage, setJoker, titles, winners };
 })(typeof window !== "undefined" ? window : globalThis);
