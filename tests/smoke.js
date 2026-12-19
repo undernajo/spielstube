@@ -222,6 +222,12 @@ async function playGame(browser, base, game) {
   let bad = 0;
   for (const g of GAMES) {
     const { errs } = await playGame(browser, base, g);
+    if (g === "muenz") {
+      const page = await browser.newPage();
+      try { await require("./muenz-focus.js")(page); }
+      catch (e) { errs.push("Antwortfeld: " + e.message); }
+      finally { await page.close(); }
+    }
     if (errs.length) bad++;
     console.log(`${errs.length ? "✗" : "✓"} ${g}`);
     errs.slice(0, 5).forEach((e) => console.log("    " + e.split("\n")[0].slice(0, 200)));
