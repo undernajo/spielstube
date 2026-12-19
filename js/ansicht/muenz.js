@@ -8,7 +8,7 @@
   let mzRendered = null;
   const ABCD = ["A", "B", "C", "D"];
   // was man gerade einstellt, bleibt beim Neuzeichnen erhalten (andere setzen oder antworten derweil)
-  let betKey = null, betVal = 0, distKey = null, dist = [0, 0, 0, 0], ansKey = null, ansText = "", ansFocus = false;
+  let betKey = null, betVal = 0, distKey = null, dist = [0, 0, 0, 0], ansKey = null, ansText = "";
   const coin = (n) => `${n} ${n === 1 ? "Münze" : "Münzen"}`;
   const sgn = (n) => (n > 0 ? "+" : n < 0 ? "−" : "±") + Math.abs(n);
   const num = (m, x) => m.year ? String(x) : x.toLocaleString("de-DE", { maximumFractionDigits: 3 });
@@ -21,7 +21,7 @@
     const priv = seated && G.wattenPriv && G.wattenPriv.mz && G.wattenPriv.idx === st.idx && G.wattenPriv.step === st.step ? G.wattenPriv : null;
     const nameOf = (id) => (v.players.find((p) => p.id === id) || { name: "?" }).name;
     const colorOf = (id) => PLAYER_COLORS[Math.max(0, v.players.findIndex((p) => p.id === id)) % PLAYER_COLORS.length];
-    const key = [v.code, st.move, st.step, JSON.stringify(priv), JSON.stringify(v.players.map((p) => [p.id, p.connected, p.paused]))].join("|");
+    const key = [v.code, me, st.idx, st.move, st.step, JSON.stringify(priv), JSON.stringify(v.players.map((p) => [p.id, p.connected, p.paused]))].join("|");
     if (mzRendered === key && app.querySelector(".mz-main")) return;
     mzRendered = key;
     const myCoins = st.coins[me] || 0;
@@ -30,8 +30,13 @@
     const waiting = st.need.filter((id) => !done.includes(id));
     const waitHtml = (what) => `<div class="mz-wait"><span>${waiting.length ? `Warten auf ${waiting.map((id) => `<b style="color:${colorOf(id)}">${esc(nameOf(id))}</b>`).join(", ")} …` : "Alle fertig!"}</span>
       ${G.isHost && waiting.length ? `<button type="button" id="mz-skip" class="btn ghost small">Nicht warten</button>` : ""}<small class="muted">${what}</small></div>`;
-    const catHead = (small) => st.cat ? `<div class="ku-q mz-cat"><span class="ico">${st.cat.ico}</span><div><small>${small}</small><b>${esc(st.cat.name)}</b></div></div>` : "";
+    const catHead = (small) => st.cat ? `<div class="ku-q mz-cat">${st.step === "reveal" ? `<span class="ico">${st.cat.ico}</span>` : ""}<div><small>${small}</small><b>${esc(st.cat.name)}</b></div></div>` : "";
 
+    const questionKey = st.step === "answer" && seated && !iDone
+      ? JSON.stringify([v.code, me, st.idx, st.q.t]) : null;
+    const keepInput = questionKey && questionKey === ansKey && app.querySelector("#mz-a");
+    if (questionKey !== ansKey) { ansKey = questionKey; ansText = ""; }
+    const stake = priv && priv.bet != null ? `Dein Einsatz: <b>${coin(priv.bet)}</b> · kleine Tippfehler zählen trotzdem` : "";
     let panel = "";
     if (st.step === "bet") {
       if (betKey !== v.code + ":" + st.idx) { betKey = v.code + ":" + st.idx; betVal = 10; }
@@ -49,14 +54,13 @@
           <button type="button" id="mz-betgo" class="btn primary">Einsatz abgeben</button>`;
       panel = `${catHead(`Frage ${st.idx + 1} von ${st.total} · Kategorie`)}${form}`;
     } else if (st.step === "answer") {
-      if (ansKey !== v.code + ":" + st.idx) { ansKey = v.code + ":" + st.idx; ansText = ""; ansFocus = true; }
       const form = !seated ? `<p class="muted small">Du schaust zu.</p>`
         : iDone ? `<div class="mz-locked">🔒 Deine Antwort: <b>${priv && priv.pick != null ? (priv.pick ? esc(priv.pick) : "weiß ich nicht") : "abgegeben"}</b></div>${waitHtml("Aufgelöst wird, wenn alle geantwortet haben.")}`
-        : `<form class="mz-aform"><input id="mz-a" type="text" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Deine Antwort"><button type="submit" class="btn primary">Antworten</button></form>
+        : `<form class="mz-aform"><input id="mz-a" type="text" enterkeyhint="send" maxlength="80" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Deine Antwort"><button type="submit" class="btn primary">Antworten</button></form>
           <button type="button" id="mz-pass" class="linkbtn">Weiß ich nicht</button>`;
       panel = `${catHead(`Frage ${st.idx + 1} von ${st.total}`)}
         <p class="mz-qt">${esc(st.q.t)}</p>
-        ${seated && priv && priv.bet != null ? `<p class="muted small">Dein Einsatz: <b>${coin(priv.bet)}</b> · kleine Tippfehler zählen trotzdem</p>` : ""}${form}`;
+        ${seated ? `<p id="mz-stake" class="muted small" ${stake ? "" : "hidden"}>${stake}</p>` : ""}${form}`;
     } else if (st.step === "reveal" && st.last) {
       const L = st.last;
       const rows = st.seats.map((id) => { const r = L.res[id], d = r.ok ? r.bet : -r.bet;
@@ -111,7 +115,17 @@
     const stack = `<div class="ku-stack"><div class="panel quiz-card qz-card ku-card mz-card">${panel}</div></div>`;
     const board = st.seats.slice().sort((a, b) => st.coins[b] - st.coins[a]).map((id) => `<li style="--pc:${colorOf(id)}"><i class="pdot"></i><span>${esc(nameOf(id))}${id === me ? " (du)" : ""}${status(id) ? `<small class="au-money">${status(id)}</small>` : ""}</span><b>${st.coins[id]} 🪙</b></li>`).join("");
     const meta = st.step === "final" ? "Ende" : ["master", "mreveal"].includes(st.step) ? "Masterfrage" : `Frage ${st.idx + 1}/${st.total}`;
-    if (document.activeElement && document.activeElement.id === "mz-a") ansFocus = true;
+    // Das Eingabefeld nicht ersetzen: Fokus, Auswahl und laufende Tastatureingaben bleiben erhalten.
+    if (keepInput) {
+      G.pultUpdate(pult);
+      app.querySelector(".tk-board").innerHTML = board;
+      const hint = app.querySelector("#mz-stake");
+      hint.innerHTML = stake;
+      hint.hidden = !stake;
+      app.querySelectorAll(".mz > .status, .mz > .pause-note").forEach(el => el.remove());
+      app.querySelector(".mz-main").insertAdjacentHTML("beforebegin", statusBarHtml());
+      return;
+    }
     app.innerHTML = `
       <main class="screen game ku mz">
         <header class="top topbar">
@@ -141,10 +155,13 @@
     on("#mz-betgo", () => { const b = app.querySelector("#mz-betgo"); b.disabled = true; send({ type: "mzBet", k: st.idx, amt: betVal }); });
     // Antwort eintippen (Text bleibt beim Neuzeichnen erhalten)
     const aIn = app.querySelector("#mz-a"), aForm = app.querySelector(".mz-aform");
-    if (aIn) { aIn.value = ansText; aIn.oninput = () => { ansText = aIn.value; }; aIn.onfocus = () => { ansFocus = true; }; aIn.onblur = () => { ansFocus = false; };
-      if (ansFocus) { aIn.focus(); aIn.setSelectionRange(ansText.length, ansText.length); } }
+    if (aIn) {
+      aIn.value = ansText;
+      aIn.oninput = () => { ansText = aIn.value; };
+      aIn.focus();
+    }
     if (aForm) aForm.onsubmit = (e) => { e.preventDefault(); const t = aIn.value.trim();
-      if (!t) { aIn.classList.add("shake"); setTimeout(() => aIn.classList.remove("shake"), 400); return; }
+      if (!t) { aIn.focus(); aIn.classList.add("shake"); setTimeout(() => aIn.classList.remove("shake"), 400); return; }
       aForm.querySelector("button").disabled = true; send({ type: "mzAnswer", k: st.idx, text: t }); };
     on("#mz-pass", () => send({ type: "mzAnswer", k: st.idx, pass: true }));
     app.querySelectorAll("[data-mzjudge]").forEach((b) => b.onclick = () => send({ type: "mzJudge", k: st.idx, id: b.dataset.mzjudge, ok: b.dataset.ok === "1" }));
