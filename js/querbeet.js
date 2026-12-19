@@ -6,12 +6,12 @@
 (function (root) {
   // Länge = wie viele Etappensiege bis ins Ziel reichen würden
   const LENGTHS = {
-    3: { name: "Kurz – 3 Siege (ca. 20 Min.)", short: "Kurz" },
-    5: { name: "Mittel – 5 Siege (ca. 45 Min.)", short: "Mittel" },
-    8: { name: "Lang – 8 Siege (ca. 75 Min.)", short: "Lang" },
-    12: { name: "Extra lang – 12 Siege (ca. 2 Std.)", short: "Extra lang" },
-    15: { name: "Marathon – 15 Siege (ca. 2½ Std.)", short: "Marathon" },
-    19: { name: "Ultramarathon – 19 Siege (ca. 3¼ Std.)", short: "Ultramarathon" },
+    3: { name: "Kurz – 3 Siege", short: "Kurz" },
+    5: { name: "Mittel – 5 Siege", short: "Mittel" },
+    8: { name: "Lang – 8 Siege", short: "Lang" },
+    12: { name: "Extra lang – 12 Siege", short: "Extra lang" },
+    15: { name: "Marathon – 15 Siege", short: "Marathon" },
+    19: { name: "Ultramarathon – 19 Siege", short: "Ultramarathon" },
   };
   // Bereits gespeicherte Einstellungen für Mittel und Lang übernehmen.
   function normalizeLength(value) {
