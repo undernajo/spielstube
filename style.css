@@ -4738,3 +4738,17 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   flex-wrap: wrap; gap: 6px; min-width: 0;
 }
 .jpick-heading .jturn-badge { margin-left: auto; font-size: .92rem; }
+
+/* Anrufdiagnose */
+#camdock .camhead { gap: 4px; }
+#camdock .camdiag { border: 0; background: transparent; padding: 3px 1px; color: var(--accent); font: 700 .78rem Nunito,sans-serif; cursor: pointer; margin-right: auto; }
+#camdock .camdiag:hover { text-decoration: underline; }
+.call-report { width: min(94vw, 540px); max-height: 90dvh; padding: 20px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+.call-report::backdrop { background: #080620b8; }
+.call-report form { display: grid; gap: 14px; }
+.call-report h2, .call-report p { margin: 0; }
+.call-report .report-head, .call-report .report-buttons { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.call-report fieldset { display: grid; gap: 7px; border: 1px solid var(--line); border-radius: 12px; }
+.call-report label { cursor: pointer; }
+.call-report textarea { box-sizing: border-box; width: 100%; padding: 10px; background: #120f30; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font: .9rem/1.4 Nunito,sans-serif; resize: vertical; }
+.call-report [role="status"]:empty { display: none; }
