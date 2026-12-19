@@ -57,3 +57,16 @@ const fire = (s,id,i) => J.apply(s,id,{type:"jgShoot", round:s.jagd.round, i});
   }
   check(s.jagd.step === "review" && s.jagd.round === 4 && s.jagd.winners.length === 2, "Geteilter Sieg");
 }
+
+for (const disconnect of [false, true]) {
+  const s = game(1), [a,b] = s.jagd.order;
+  const ready = id => J.apply(s,id,{type:"jgReady"},id === a);
+  check(!ready(a) && fire(s,a,0) && fire(s,b,0), "Erst nach der Jagd bereit");
+  check(!ready("viewer") && ready(a) && !ready(a), "Nur einmal pro Mitspieler");
+  check(s.jagd.step === "review" && J.publicState(s).resultReady.length === 1, "Auf die anderen warten");
+  if (disconnect) {
+    s.players.find(p => p.id === b).connected = false;
+    check(J.tick(s), "Getrennte Spieler überspringen");
+  } else check(ready(b), "Alle bereit");
+  check(s.jagd.step === "final" && !ready(b), "Gemeinsam zum Ergebnis");
+}

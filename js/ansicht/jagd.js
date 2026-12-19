@@ -275,7 +275,7 @@
       const progress = `<b>${myTurn ? "" : turnLabel + " · "}Zug ${st.round}${st.rounds ? " von " + st.rounds : ""}</b>`;
       const lastKill = review && lastShot && st.kills.find(k => k.t === lastShot.t && k.cells.includes(lastShot.i));
       const summary = review && lastShot ? `<b>Letzter Schuss · ${esc(nameOf(v, lastShot.by))} · ${String.fromCharCode(65 + lastShot.i % N)}${Math.floor(lastShot.i / N) + 1}</b><br>${lastKill ? AN[lastKill.a].name + " erlegt!" : lastShot.r === "miss" ? "Daneben" : resTxt(lastShot)}` : "Jagd beendet";
-      const task = review ? summary + (G.isHost ? "" : " · Warte auf den Gastgeber") : progress + (!seated ? "" : mineView ? `<br>Hier jagt ${esc(nameOf(v, hunter))}. Zum Schießen ins andere Revier wechseln.`
+      const task = review ? summary + ` · ${st.resultReady.length}/${st.resultTotal} bereit` : progress + (!seated ? "" : mineView ? `<br>Hier jagt ${esc(nameOf(v, hunter))}. Zum Schießen ins andere Revier wechseln.`
         : waiting ? (mine && (mine.r !== "hit" || myKill) ? "<br>" + (myKill ? AN[myKill.a].name + " erlegt!" : mine.r === "track" ? "🐾 Fuchsspur direkt daneben." : "Nichts getroffen.") : "")
         : "<br>" + (aim.scope ? (fine() ? "🔭 Klick auf die Mitte des Bereichs (3×3), den du vom Hochsitz beobachten willst."
           : aim.sc != null ? "🔭 Dieser Bereich wird beobachtet – <b>nochmal auf die Mitte tippen</b> (oder „Beobachten“) bestätigt." : "🔭 Tippe die Mitte des Bereichs (3×3) an, den du vom Hochsitz beobachten willst.")
@@ -283,7 +283,10 @@
         : fine() ? `Klick auf ein Feld in ${esc(gen(nameOf(v, t)))} Revier – damit schießt du.`
         : aim.i != null ? `Feld ${String.fromCharCode(65 + (aim.i % N))}${Math.floor(aim.i / N) + 1} anvisiert – <b>nochmal tippen</b> (oder „Schießen“) schießt.` : `Tippe auf ein Feld in ${esc(gen(nameOf(v, t)))} Revier – zweimal tippen schießt.`));
       // Knöpfe: am Handy als feste Leiste unten, am PC in der rechten Spalte (das Revier bekommt dann die volle Höhe)
-      const acts = review && G.isHost ? `<button type="button" class="btn primary" data-jact="results" style="grid-column:1/-1">Weiter zum Ergebnis</button>` : !seated || waiting || mineView ? "" : aim.scope
+      const ready = review && st.resultReady.includes(me);
+      const reviewActions = (seated ? `<button type="button" class="btn primary" data-jact="ready" ${ready ? "disabled" : ""}>${ready ? "✓ Bereit" : "Weiter"}</button>` : "")
+        + (G.isHost ? '<button type="button" class="btn ghost" data-jact="results" title="Als Gastgeber direkt zum Ergebnis">Sofort weiter</button>' : "");
+      const acts = review ? reviewActions : !seated || waiting || mineView ? "" : aim.scope
         ? `<button type="button" class="btn ghost" data-jact="scope">✕ Abbrechen</button>
           <button type="button" class="btn primary" data-jact="observe" ${aim.sc != null ? "" : "disabled"}>🔭 Beobachten</button>`
         : `<button type="button" class="btn ghost" data-jact="scope" ${canScout ? "" : "disabled"} title="Einmal pro Partie, kostet keinen Schuss: 3×3 beobachten – nur du siehst das Ergebnis">🔭 Hochsitz<small class="jhs">${myScout ? "benutzt" : "1× pro Jagd"}</small></button>
@@ -345,6 +348,7 @@
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });
     on("#toLobby", () => send({ type: "lobby" }));
+    app.querySelectorAll('[data-jact="ready"]').forEach(b => b.onclick = () => send({ type: "jgReady" }));
     app.querySelectorAll('[data-jact="results"]').forEach(b => b.onclick = () => send({ type: "jgResults" }));
     on("#jg-restart", () => send({ type: "jgRestart" }));
     // Verstecken
