@@ -151,6 +151,7 @@ const DEEP = {
 
 async function playGame(browser, base, game) {
   const errs = [];
+  let ctxThird;
   const ctxHost = await browser.createBrowserContext(), ctxGuest = await browser.createBrowserContext();
   const page = async (ctx, who) => {
     const p = await ctx.newPage();
@@ -178,6 +179,17 @@ async function playGame(browser, base, game) {
     await guest.type("#code", code);
     await guest.click("#join");
 
+    if (game === "stich") {
+      await host.waitForFunction(() => document.body.innerText.includes("Bert"), { timeout: 40000 });
+      if (await host.$("#start:enabled")) errs.push("Stichhaltig ist schon zu zweit startbar");
+      ctxThird = await browser.createBrowserContext();
+      const third = await page(ctxThird, "Dritter Spieler");
+      await third.goto(base, { waitUntil: "load" });
+      await third.evaluate(() => localStorage.setItem("s10-name", JSON.stringify("Clara")));
+      await third.reload({ waitUntil: "load" });
+      await third.type("#code", code);
+      await third.click("#join");
+    }
     let started = false;
     for (let i = 0; i < 160 && !started; i++) { // bis 40 s: der öffentliche Server reicht den Beitritt manchmal langsam weiter
       await sleep(250);
@@ -209,6 +221,7 @@ async function playGame(browser, base, game) {
   } catch (e) {
     return { started: false, errs: [...errs, "Abbruch: " + e.message] };
   } finally {
+    if (ctxThird) await ctxThird.close().catch(() => {});
     await ctxHost.close().catch(() => {}); await ctxGuest.close().catch(() => {});
   }
 }
