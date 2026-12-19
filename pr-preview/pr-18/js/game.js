@@ -1067,7 +1067,50 @@
     callers.clear(); callHint();
     for (const id of camPeers()) rtcSend(id, { t: "rejoin" });
   }
+  const diagnostics = window.S10CallDiagnostics.create();
+  setInterval(() => diagnostics.trim(Date.now()), 3000);
+  function showCallReport() {
+    const dlg = document.createElement("dialog");
+    dlg.className = "call-report";
+    dlg.setAttribute("aria-label", "Anrufdiagnose");
+    dlg.innerHTML = `<form method="dialog">
+      <div class="report-head"><h2>Anrufdiagnose</h2><button class="btn ghost sm" aria-label="Schließen">✕</button></div>
+      <p>Die letzten 60 Sekunden auf diesem Gerät. Nur technische Werte, kein Gesprächsinhalt. Du entscheidest, ob du den Text teilst.</p>
+      <fieldset><legend>Was ist passiert?</legend>
+        ${["Bild eingefroren", "Ton abgehackt", "Verbindung verloren", "Nur die Gegenseite hat Probleme"].map(label => `<label><input type="checkbox" value="${label}"> ${label}</label>`).join("")}
+      </fieldset>
+      <textarea readonly aria-label="Text für ChatGPT" rows="8"></textarea>
+      <div class="report-buttons"><button type="button" class="btn ghost sm" data-refresh>Aktualisieren</button>
+      <button type="button" class="btn primary" data-copy>Für ChatGPT kopieren</button></div>
+      <div role="status"></div>
+    </form>`;
+    const field = dlg.querySelector("textarea"), status = dlg.querySelector('[role="status"]');
+    let snapshot;
+    const update = () => {
+      const symptoms = Array.from(dlg.querySelectorAll("input:checked"), el => el.value);
+      field.value = snapshot.replace("Beobachtet: nicht angegeben", "Beobachtet: " + (symptoms.join(", ") || "nicht angegeben"));
+      status.textContent = "";
+    };
+    dlg.onchange = update;
+    const refresh = () => { snapshot = diagnostics.report([]); update(); };
+    dlg.querySelector("[data-refresh]").onclick = refresh;
+    dlg.querySelector("[data-copy]").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(field.value);
+        status.textContent = "Kopiert! Jetzt in den Chat einfügen.";
+      } catch {
+        field.focus(); field.select();
+        status.textContent = "Text markiert. Mit ⌘C oder Strg+C kopieren.";
+      }
+    };
+    dlg.onclose = () => dlg.remove();
+    document.body.appendChild(dlg);
+    refresh();
+    dlg.showModal();
+  }
   function hangUp() {
+    diagnostics.clear();
+    document.querySelector("dialog.call-report")?.close();
     callLeft = true; try { sessionStorage.setItem("s10-call-left", "1"); } catch {}
     if (camStream) camStream.getTracks().forEach((t) => t.stop());
     camStream = null; camOn = micOn = false;
@@ -1314,6 +1357,8 @@
         tile.classList.toggle("weak", result.weak);
         showSpeaker(id, tile, result.audioLevel);
       }
+      const paused = size !== "closed" && !!tile?.querySelector("video")?.paused;
+      diagnostics.record(id, pc, stats, size === "closed" ? size : health(id).quality(size), result, paused);
       sendQuality(id, myQ());
       if (result.retry && camPeers().includes(id)) rtcSend(id, { t: "rejoin", cid: pc._cid });
     } finally { sampling.delete(pc); }
@@ -1394,11 +1439,12 @@
     camDock.style.setProperty("--ncam", String(items.length));
     camDock.classList.toggle("closed", !camOpen);
     if (!camDock.querySelector(".camhead")) {
-      camDock.innerHTML = `<div class="camhead"><span class="camgrip" title="Zum Verschieben ziehen"><i class="camdots">⠿</i> Anruf</span>
+      camDock.innerHTML = `<div class="camhead"><span class="camgrip" title="Zum Verschieben ziehen"><i class="camdots">⠿</i></span><button type="button" class="camdiag" title="Anrufdiagnose öffnen">Diagnose</button>
           <span class="cambtns"><button type="button" class="cammic" data-mic></button><button type="button" class="camaud" title="Ton der Mitspieler an/aus"></button><button type="button" class="camsize" title="Größer/kleiner">⤢</button><button type="button" class="camtoggle" title="Ein-/ausklappen"></button><i class="camsep" aria-hidden="true"></i><button type="button" class="camhang" title="Auflegen – nur für dich" aria-label="Anruf beenden">${HANG_ICON}</button></span></div><div class="camtiles"></div>
         <div class="camctl"><button type="button" class="camctl-b" data-cam aria-label="Kamera an/aus">📷</button><button type="button" class="camctl-b" data-mic aria-label="Mikrofon an/aus">🎤</button><button type="button" class="camctl-b hang" aria-label="Anruf beenden">📞 Auflegen</button></div>
         <div class="camctl-r">${REACTS.map((e) => `<button type="button" class="camctl-b re" data-react="${e}" aria-label="Reaktion ${e}">${e}</button>`).join("")}</div>`;
       camDock.querySelectorAll("[data-react]").forEach((b) => b.onclick = () => react(b.dataset.react)); // Reaktionen nur im großen Anruf-Fenster (untere Leiste)
+      camDock.querySelector(".camdiag").onclick = showCallReport;
       camDock.querySelector(".camhang").onclick = hangUp;
       camDock.querySelector(".camctl .hang").onclick = hangUp;
       camDock.querySelector(".camtoggle").onclick = () => { camOpen = !camOpen; renderCamDock(); };
