@@ -229,11 +229,11 @@
     return {};
   }
 
-  function create(opts, players) {
+  function create(opts, players, active = players) {
     const length = normalizeLength(opts && opts.length);
     const theme = THEMES[opts && opts.theme] ? opts.theme : "mix";
     const level = LEVELS[opts && opts.level] ? opts.level : "gemischt";
-    const games = eligible(opts && opts.off, players, opts && opts.on);
+    const games = eligible(opts && opts.off, active, opts && opts.on);
     if (!games.length) return null;
     const joker = !(opts && opts.joker === false), n = Math.max(1, players || 1);
     const plan = buildPlan(games, 4, theme, level, null, null, !((opts && opts.off) || []).length); // nichts abgewählt = „Bunt gemischt“

@@ -179,6 +179,21 @@ async function playGame(browser, base, game) {
     await guest.type("#code", code);
     await guest.click("#join");
 
+    if (game === "querbeet") {
+      await host.waitForFunction(() => document.body.innerText.includes("Bert"), { timeout: 40000 });
+      const checkStich = async () => {
+        const blocked = await host.evaluate(() => {
+          const box = document.querySelector('[data-qbgame][value="stich"]');
+          return box && box.disabled && !box.checked;
+        });
+        if (!blocked) errs.push("Stichhaltig muss zu zweit gesperrt und ohne Haken sein");
+      };
+      await checkStich();
+      await host.click('[data-qbmix="karten"]');
+      await checkStich();
+      await host.click("#qb-all");
+      await checkStich();
+    }
     if (game === "stich") {
       await host.waitForFunction(() => document.body.innerText.includes("Bert"), { timeout: 40000 });
       if (await host.$("#start:enabled")) errs.push("Stichhaltig ist schon zu zweit startbar");
