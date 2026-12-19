@@ -3842,7 +3842,7 @@
   }
 
   function lobbyLinks() {
-    const message = `Spiel mit! 🎲 Meine Spielstube hat den Code ${roomCode}.\n${shareLink()}`;
+    const message = `Spiel mit! 🎲 Meine Stube hat den Code ${roomCode}.\n${shareLink()}`;
     return `<div class="lobby-links">
       <button type="button" class="btn" id="lobbyInvite">🔗 Raum-Link kopieren</button>
       <a class="btn invite-wa" href="https://wa.me/?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">Über WhatsApp einladen</a>
