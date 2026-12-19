@@ -328,7 +328,7 @@ window.SCHLAU10_DUELL = [
   { cat: "Südtirol", q: "Die 6 Gemeinden des Wipptals", note: "Bezirksgemeinschaft Wipptal", items: [
     ["Sterzing", ["Vipiteno"]], ["Brenner", ["Brennero"]], ["Pfitsch", ["Val di Vizze"]], ["Ratschings", ["Racines"]], ["Freienfeld", ["Campo di Trens"]],
     ["Franzensfeste", ["Fortezza"]]] },
-  { cat: "Südtirol", q: "Die 26 Gemeinden des Burggrafenamts", note: "Bezirksgemeinschaft Burggrafenamt, mit Passeier, Ulten und Deutschnonsberg", items: [
+  { cat: "Südtirol", q: "Die 26 Gemeinden der Bezirksgemeinschaft Burggrafenamt", note: "Amtliche Verwaltungszugehörigkeit, unabhängig von der geografischen Tallage.", items: [
     ["Meran", ["Merano"]], ["Algund", ["Lagundo"]], ["Partschins", ["Parcines"]], ["Plaus"], ["Naturns", ["Naturno"]], ["Tirol", ["Dorf Tirol", "Tirolo"]],
     ["Riffian", ["Rifiano"]], ["Kuens", ["Caines"]], ["Schenna", ["Scena"]], ["St. Martin in Passeier", ["Sankt Martin in Passeier", "St. Martin"]],
     ["St. Leonhard in Passeier", ["Sankt Leonhard in Passeier", "St. Leonhard"]], ["Moos in Passeier", ["Moos"]], ["Hafling", ["Avelengo"]], ["Vöran", ["Voeran", "Verano"]],
@@ -365,7 +365,7 @@ window.SCHLAU10_DUELL = [
   { cat: "Länder", q: "Die 9 Länder Europas mit einem Kreuz in der Flagge", note: "Kreuz als Teil des Flaggenmusters, nicht nur in einem Wappen", items: [
     ["Schweiz"], ["Dänemark", ["Daenemark"]], ["Norwegen"], ["Schweden"], ["Finnland"], ["Island"], ["Griechenland"],
     ["Vereinigtes Königreich", ["Großbritannien", "Grossbritannien", "UK", "England"]], ["Georgien"]] },
-  { cat: "Südtirol", q: "Die 13 Gemeinden des Vinschgaus", note: "Bezirksgemeinschaft Vinschgau", items: [
+  { cat: "Südtirol", q: "Die 13 Gemeinden der Bezirksgemeinschaft Vinschgau", note: "Amtliche Verwaltungszugehörigkeit, unabhängig von der geografischen Tallage.", items: [
     ["Graun im Vinschgau", ["Graun", "Curon"]], ["Mals", ["Malles"]], ["Glurns", ["Glorenza"]], ["Taufers im Münstertal", ["Taufers", "Tubre"]],
     ["Prad am Stilfserjoch", ["Prad", "Prato allo Stelvio"]], ["Stilfs", ["Stelvio"]], ["Schluderns", ["Sluderno"]], ["Laas", ["Lasa"]],
     ["Schlanders", ["Silandro"]], ["Martell", ["Martello"]], ["Latsch", ["Laces"]], ["Kastelbell-Tschars", ["Kastelbell", "Castelbello"]], ["Schnals", ["Senales"]]] },
