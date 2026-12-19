@@ -37,6 +37,7 @@
   const resTxt = { ja: "✓ Ja", nein: "✗ Nein", unklar: "🤷 Unklar", egal: "🤷 Weiß nicht" };
 
   function renderWer() {
+    const ai = window.S10AI.controls();
     const v = G.view, st = v.wer;
     if (!st) return;
     const me = G.myId, seated = st.seats.includes(me), myTurn = st.turn === me;
@@ -128,6 +129,7 @@
       body = bubble + (canAnswer
         ? `<div class="wer-ask">Stimmt das für <b>${p ? esc(p.n) : "…"}</b>?</div>
           ${answerHtml(p, mine)}
+          ${!loud && st.need.includes(me) && p && st.q.text ? ai.button("wer", { Person: p.n, ...(p.fik && p.aus ? { Werk: p.aus } : {}), Frage: st.q.text }) : ""}
           ${mine ? `<p class="muted small">Du kannst deine Antwort noch ändern, bis alle geantwortet haben.</p>` : ""}`
         : myTurn ? `<p class="muted small">Die anderen antworten …</p>` : "") + tally()
         + ((myTurn || G.isHost) && Object.keys(st.q.answers).length && st.need.some((id) => !st.q.answers[id]) ? `<div class="wer-row"><button type="button" id="wer-resolve" class="btn ghost sm">Nicht warten – jetzt auswerten</button></div>` : "")
@@ -180,6 +182,7 @@
         </section>
       </main>`;
 
+    ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });

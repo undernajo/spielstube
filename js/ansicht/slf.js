@@ -97,6 +97,7 @@
   }
 
   function renderSlf() {
+    const ai = window.S10AI.controls();
     const v = G.view, st = v.slf;
     if (!st) return;
     slfLoadLocal(v);
@@ -149,7 +150,7 @@
         return `<div class="slf-card ${cell.valid ? "" : "bad"} ${mine ? "mine" : ""}" style="--pc:${colorOf(pid)}">
             <div class="slf-card-top"><span class="pdot"></span><span class="slf-name">${esc(nameOf(pid))}${mine ? " (du)" : ""}</span><b class="slf-pts">${cell.points ? "+" + cell.points : "0"}</b></div>
             <div class="slf-card-ans">${cell.text ? esc(cell.text) : "—"}</div>
-            <div class="slf-card-foot"><span class="slf-tag">${tag}</span>${btn}</div>
+            <div class="slf-card-foot"><span class="slf-tag">${tag}</span>${cell.text && canVote ? ai.button("slf", { Buchstabe: st.letter, Kategorie: cat, Antwort: cell.text }) : ""}${btn}</div>
           </div>`;
       }).join("");
       main = `
@@ -177,6 +178,7 @@
         <section class="players" ${st.step === "writing" ? "hidden" : ""}>${slfChips(v, st)}</section>
         <section class="slf-main">${main}</section>
       </main>`;
+    ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });
