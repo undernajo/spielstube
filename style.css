@@ -1057,10 +1057,10 @@ textarea { resize: vertical; font: inherit; }
 #camslot:empty { display: none; }
 #camdock.docked .camtile { aspect-ratio: 16 / 10; }
 .lobby-col .row2 [data-cam], .lobby-col .row2 [data-mic] { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
-/* Lobby: Code antippbar, ein Einladen-Knopf */
+/* Lobby: Code und Einladungslink */
 .code-copy { display: block; width: 100%; background: none; border: 0; font-family: inherit; cursor: pointer; padding: 2px 0; border-radius: 12px; }
 .code-copy:hover { background: rgba(255, 200, 61, .08); }
-#lobbyInvite { width: 100%; }
+
 /* Stuben-Code als eigenes „Schild“ */
 .code-copy { position: relative; margin: 2px 0 4px; padding: 12px 8px 10px; border-radius: 16px;
   background: radial-gradient(circle at 50% 0%, rgba(255, 200, 61, .16), transparent 70%), #15123a;
@@ -4670,10 +4670,6 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   .au-list li small { grid-column: 2; text-align: left; }
 }
 
-/* Einladen per Benachrichtigung */
-.push-note { margin: 4px 0 0; }
-#pushInvite, #pushToggle:not(.sm) { width: 100%; margin-top: 8px; }
-.gc-bar #pushToggle { margin-top: 8px; }
 
 /* ---------- Wer wagt, gewinnt ---------- */
 .mz .ku-opt .l { background: #f2c94c; color: #3a2a05; }
@@ -4752,3 +4748,8 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .call-report label { cursor: pointer; }
 .call-report textarea { box-sizing: border-box; width: 100%; padding: 10px; background: #120f30; color: var(--ink); border: 1px solid var(--line); border-radius: 10px; font: .9rem/1.4 Nunito,sans-serif; resize: vertical; }
 .call-report [role="status"]:empty { display: none; }
+
+.lobby-links { display: grid; gap: 8px; min-width: 0; }
+.lobby-links .btn { width: 100%; box-sizing: border-box; text-align: center; white-space: normal; }
+.lobby-links .invite-wa { background: #25d366; color: #092916; text-decoration: none; }
+.gc-bar .lobby-links .btn { padding: 7px 10px; font-size: .9rem; }
