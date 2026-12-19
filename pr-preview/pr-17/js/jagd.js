@@ -1,5 +1,5 @@
 // Auf der Jagd – Spiellogik (läuft beim Gastgeber). Jeder versteckt sein Wild im eigenen Revier,
-// dann schießen alle gleichzeitig: jede Runde ein Schuss ins Revier des Nachbarn (im Kreis: jeder jagt bei genau einem).
+// dann schießen alle gleichzeitig: jede Runde ein erster Schuss ins Revier des Nachbarn (im Kreis: jeder jagt bei genau einem).
 //
 // Regeln:
 //  1. Revier 9 × 9, Gelände für alle gleich. Wild: Fuchs 1 Feld (überall), Hirschpaar 2 (Wald), Gamsrudel 3 (Fels),
@@ -141,10 +141,17 @@
       st.news.push({ round: st.round, t, a: a.id, by: [pid], pts: a.kill + HIT });
     }
   }
-  // Runde abschließen, wenn alle geschossen haben: Ende prüfen, sonst nächste Runde
+  // Nach einem Teiltreffer zählen alle bereits getroffenen Felder desselben Tiers.
+  function followUp(st, t, i) {
+    const id = ownerOf(st.hide[t], i);
+    if (!id || killed(st, t, id)) return null;
+    const hits = st.hide[t][id].filter(c => st.shots[t][c]);
+    return [...new Set(hits.flatMap(nb4).filter(c => !st.shots[t][c]))];
+  }
+  // Runde abschließen, wenn alle Züge beendet sind.
   function endRound(s) {
     const st = s.jagd;
-    st.last = st.cur; st.cur = []; st.pick = {};
+    st.follow = {}; st.last = st.cur; st.cur = []; st.pick = {};
     st.cleared = st.seats.filter((pid) => !hasWild(st, st.target[pid])); // wer das Revier seines Nachbarn leergejagt hat
     if (st.cleared.length) return finish(s, "leer");
     if (st.round >= st.rounds) return finish(s, "runden");
@@ -182,12 +189,19 @@
         if (st.step !== "play" || !seated || st.pick[pid] || a.round !== st.round) return false;
         const t = st.target[pid], i = Number(a.i);
         if (!validTarget(st, pid, t, i) || st.shots[t][i]) return false;
-        st.pick[pid] = { t, i };
+        const follow = st.follow || (st.follow = {});
+        if (follow[pid] && !follow[pid].includes(i)) return false;
         shoot(s, pid, t, i);
+        const next = followUp(st, t, i);
+        if (next && next.length) follow[pid] = next;
+        else {
+          delete follow[pid];
+          st.pick[pid] = { t, i };
+        }
         tick(s); return true;
       }
       case "jgScout": { // Hochsitz: kostet keinen Schuss, Ergebnis nur für den Spieler selbst
-        if (st.step !== "play" || !seated || st.scout[pid] || st.pick[pid]) return false;
+        if (st.step !== "play" || !seated || st.scout[pid] || st.pick[pid] || (st.follow && st.follow[pid])) return false;
         const t = st.target[pid], c = Number(a.i);
         if (!validTarget(st, pid, t, c)) return false;
         const cells = area3(c).filter((i) => !st.shots[t][i]);
@@ -208,7 +222,7 @@
     const st = s.jagd;
     if (!st) return null;
     return {
-      step: st.step, round: st.round, rounds: LENGTHS[st.opts.length].open && st.rounds === CELLS ? null : st.rounds, seats: st.seats, target: st.target, cleared: st.cleared || [], ready: Object.keys(st.ready), picked: Object.keys(st.pick),
+      step: st.step, round: st.round, rounds: LENGTHS[st.opts.length].open && st.rounds === CELLS ? null : st.rounds, seats: st.seats, target: st.target, cleared: st.cleared || [], ready: Object.keys(st.ready), picked: Object.keys(st.pick), follow: st.follow || {},
       shots: st.shots, kills: st.kills, pts: st.pts, last: st.last, cur: st.cur || [], news: st.news.slice(-8), scoutUsed: Object.keys(st.scout),
       left: Object.fromEntries(st.seats.map((t) => [t, ANIMALS.filter((a) => !killed(st, t, a.id)).map((a) => a.id)])),
       endReason: st.endReason, winners: st.winners, lengthName: st.free ? `${st.rounds} Runden` : LENGTHS[st.opts.length].name, map: st.map, mapName: mapOf(st.map).name,
