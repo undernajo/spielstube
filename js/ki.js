@@ -1,14 +1,17 @@
-// Externe KI-Hilfe. Nur die Anbieterwahl wird gespeichert, Spieltexte bleiben aus der URL.
+// Direkte Anfragelinks nur nach Auswahl. Die Zwischenablage bleibt als Rückfall verfügbar.
 (function (root) {
   const providers = [
-    ["ChatGPT", "https://chatgpt.com/"],
+    ["ChatGPT", "https://chatgpt.com/", "prompt"],
     ["Gemini", "https://gemini.google.com/app"],
-    ["Claude", "https://claude.ai/new"],
-    ["Perplexity", "https://www.perplexity.ai/"]
+    ["Gemini (AI Studio)", "https://aistudio.google.com/prompts/new_chat", "prompt"],
+    ["Claude", "https://claude.ai/new", "q"],
+    ["Perplexity", "https://www.perplexity.ai/search/new", "q"]
   ];
-  const key = "s10-ai-provider";
-  let selected;
-  try { selected = providers.find(p => p[0] === localStorage.getItem(key)); } catch {}
+  const key = "s10-ai-links-v2";
+  let selected, direct = true;
+  try { const saved = JSON.parse(localStorage.getItem(key));
+    selected = providers.find(p => p[0] === saved?.name);
+    direct = saved?.direct !== false; } catch {}
   const rules = {
     slf: "Stadt, Land, Fluss. Prüfe, ob die Antwort zur Kategorie passt und mit dem geforderten Buchstaben beginnt. Berücksichtige regionale Bezeichnungen. Antworte mit Gültig, Ungültig oder Grenzfall und einer kurzen Begründung.",
     frage: "Weißt du’s? Prüfe die eingegebene Antwort anhand der konkreten Frage. Die vorgeschlagene Lösung kann selbst falsch oder unvollständig sein. Berücksichtige Synonyme und weitere richtige Lösungen. Antworte mit Gültig, Ungültig oder Grenzfall und begründe es kurz.",
@@ -24,7 +27,7 @@
     const link = document.createElement("a");
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.href = provider[1];
+    link.href = provider[1] + (direct && provider[2] ? "?" + provider[2] + "=" + encodeURIComponent(text) : "");
     link.click();
     copied.catch(() => window.prompt("Automatisches Kopieren nicht möglich. Bitte diesen Text kopieren und bei " + provider[0] + " einfügen.", text));
   }
@@ -33,13 +36,16 @@
     dlg.className = "ai-dialog";
     dlg.setAttribute("aria-label", "KI auswählen");
     dlg.innerHTML = `<form method="dialog"><div class="ai-heading"><strong>KI auswählen</strong><button class="btn ghost sm" aria-label="Schließen">✕</button></div>
-      <p>Wir kopieren die Anfrage und öffnen die KI in einem neuen Tab. Dort einfügen und absenden. Deine Anbieterwahl bleibt auf diesem Gerät gespeichert.</p>
+      <label><input type="checkbox" ${direct ? "checked" : ""}> Frage direkt im Link übergeben</label>
+      <p>Der Anbieter erhält den Text beim Öffnen und kann ihn sofort verarbeiten. Auch geheime Namen können im Browserverlauf stehen.</p>
+      <p>Wir kopieren die Frage zusätzlich. Bleibt das Feld leer, mit ⌘V oder Strg+V einfügen. Die normale Gemini-App nutzt nur die Zwischenablage.</p>
       <details><summary>Anfrage ansehen</summary><pre></pre></details>
-      ${providers.map(([name],i) => `<button type="button" class="btn" data-provider="${i}">${name}${selected?.[0] === name ? " ✓" : ""}</button>`).join("")}</form>`;
+      ${providers.map(([name],i) => `<button type="button" class="btn" data-provider="${i}">${name}${!providers[i][2] ? " · selbst einfügen" : ""}${selected?.[0] === name ? " ✓" : ""}</button>`).join("")}</form>`;
     dlg.querySelector("pre").textContent = text;
     dlg.querySelectorAll("[data-provider]").forEach(b => b.onclick = () => {
       selected = providers[Number(b.dataset.provider)];
-      try { localStorage.setItem(key, selected[0]); } catch {}
+      direct = dlg.querySelector("input").checked;
+      try { localStorage.setItem(key, JSON.stringify({name:selected[0], direct})); } catch {}
       dlg.close();
       launch(selected, text);
     });
@@ -51,7 +57,7 @@
     const prompts = [];
     function button(game, data) {
       const i = prompts.push(promptFor(game, data)) - 1;
-      return `<span class="ai-actions"><button type="button" class="ai-ask" data-ai="${i}" title="Anfrage kopieren und KI öffnen">KI fragen</button><button type="button" class="ai-select" data-ai="${i}" title="KI wechseln oder Anfrage ansehen" aria-label="KI wechseln oder Anfrage ansehen">▾</button></span>`;
+      return `<span class="ai-actions"><button type="button" class="ai-ask" data-ai="${i}" title="Anfrage vorbereiten und KI öffnen">KI fragen</button><button type="button" class="ai-select" data-ai="${i}" title="KI wechseln oder Anfrage ansehen" aria-label="KI wechseln oder Anfrage ansehen">▾</button></span>`;
     }
     function bind(app) {
       app.querySelectorAll("[data-ai]").forEach(b => b.onclick = () => {
