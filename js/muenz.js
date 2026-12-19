@@ -45,22 +45,34 @@
   }
   const qOf = (key) => { const q = data().find((x) => x.t === key) || (root.SCHLAU10_MUENZ_ARCHIV || []).find((x) => x.t === key) || data()[0]; return { cat: { ico: q.i || "❓", name: q.k }, q }; };
 
-  // Masterfrage aus einer Schätzfrage: vier Zahlen im gleichen Abstand, die richtige an zufälliger Stelle
-  function niceStep(x, minStep) {
-    const e = Math.pow(10, Math.floor(Math.log10(x))), f = x / e;
-    const n = (f < 1.5 ? 1 : f < 2.25 ? 2 : f < 3.5 ? 2.5 : f < 7.5 ? 5 : 10) * e;
-    return Math.max(minStep, Math.round(n * 1000) / 1000);
+  // Drei unterschiedliche Abstände aus dem eigenen Antwortpool der Frage.
+  function masterPatterns(row) {
+    const [, value, , , alternatives] = row;
+    const allowed = new Set([value, ...alternatives]);
+    const higher = alternatives.filter(x => x > value).sort((a, b) => a - b);
+    const patterns = [];
+    // Ein Muster ist nur fair, wenn es mit jeder der vier Lösungspositionen funktioniert.
+    for (const [i, a] of higher.entries()) {
+      for (let j = i + 1; j < higher.length; j++) {
+        const b = higher[j];
+        for (const c of higher.slice(j + 1)) {
+          if (new Set([a - value, b - a, c - b]).size !== 3) continue;
+          const values = [value, a, b, c];
+          const options = values.map(anchor => values.map(x => x - anchor + value));
+          if (options.every(list => list.every(x => allowed.has(x)))) patterns.push(options);
+        }
+      }
+    }
+    return patterns;
   }
+
   function masterFrom(row) {
-    const [t, v, unit] = row;
-    const year = unit === "" && Number.isInteger(v) && v > 1000 && v < 2100;
-    const dec = Number.isInteger(v) ? 0 : String(v).split(".")[1].length;
-    const step = year ? pick(v >= 1900 ? [3, 4, 5, 6] : v >= 1600 ? [5, 10, 15] : [20, 25, 50])
-      : niceStep(Math.abs(v) * (0.12 + Math.random() * 0.1), Math.pow(10, -dec));
-    let p = Math.floor(Math.random() * 4);
-    if (v > 0) p = Math.min(p, Math.ceil(v / step) - 1); // keine Null und nichts Negatives
-    const opts = [0, 1, 2, 3].map((i) => Math.round((v + (i - p) * step) * 1000) / 1000);
-    return { t, unit, year, opts, right: p };
+    const [t, , unit] = row;
+    const pattern = pick(masterPatterns(row));
+    if (!pattern) throw new Error("Keine passenden Masterantworten für: " + t);
+    // Unabhängig vom Muster ziehen, damit auch die Abstände keine Position bevorzugen.
+    const right = Math.floor(Math.random() * 4);
+    return { t, unit, year: unit === "", opts: pattern[right], right };
   }
 
   function start(s, opts) {
@@ -225,5 +237,5 @@
   }
   const usedKeys = (st) => st.qs.slice(0, st.step === "bet" ? st.idx : st.idx + 1);
 
-  root.S10Muenz = { start, apply, tick, publicState, privateState, usedKeys, SIZES, START, BET_MIN, BASE_MAX, betRange, masterFrom, pool };
+  root.S10Muenz = { start, apply, tick, publicState, privateState, usedKeys, SIZES, START, BET_MIN, BASE_MAX, betRange, masterPatterns, masterFrom, pool };
 })(typeof window !== "undefined" ? window : globalThis);
