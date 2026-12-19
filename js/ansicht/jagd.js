@@ -48,12 +48,12 @@
   }
   const SND = {
     schuss: (d = 0) => snd((c, t0) => { const t = t0 + d;
-      noise(c, t, 0.12, { type: "highpass", freq: 900, peak: 0.9, rev: 0.5 });
-      noise(c, t, 0.35, { type: "lowpass", freq: 1800, sweepTo: 200, peak: 0.8, rev: 0.35 });
-      tone(c, t, 0.28, { f0: 110, f1: 38, peak: 0.9, rev: 0.25 }); }),
+      noise(c, t, 0.12, { type: "highpass", freq: 900, peak: 0.6, rev: 0.5 });
+      noise(c, t, 0.35, { type: "lowpass", freq: 1800, sweepTo: 200, peak: 0.53, rev: 0.35 });
+      tone(c, t, 0.28, { f0: 110, f1: 38, peak: 0.6, rev: 0.25 }); }),
     fern: (d = 0) => snd((c, t0) => { const t = t0 + d;
-      noise(c, t, 0.4, { type: "lowpass", freq: 700, sweepTo: 150, a: 0.01, peak: 0.35, rev: 0.5 });
-      tone(c, t, 0.35, { f0: 80, f1: 35, a: 0.01, peak: 0.35, rev: 0.3 }); }),
+      noise(c, t, 0.4, { type: "lowpass", freq: 700, sweepTo: 150, a: 0.01, peak: 0.23, rev: 0.5 });
+      tone(c, t, 0.35, { f0: 80, f1: 35, a: 0.01, peak: 0.23, rev: 0.3 }); }),
     treffer: (d = 0) => snd((c, t0) => { const t = t0 + d;
       tone(c, t, 0.16, { type: "triangle", f0: 520, f1: 260, peak: 0.45 }); tone(c, t + 0.01, 0.22, { f0: 180, f1: 110, peak: 0.4 });
       noise(c, t, 0.04, { type: "bandpass", freq: 2500, q: 2, peak: 0.3 }); }),
