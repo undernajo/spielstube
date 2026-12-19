@@ -135,7 +135,7 @@
         resolve(s); return true;
       case "wbReroll": { // neue Person für einen anderen, solange er noch nicht gefragt hat
         const t = a.target;
-        if (!canReroll(st, pid, t)) return false;
+        if (a.revision !== (st.rr[t] || 0) || !canReroll(st, pid, t)) return false;
         const all = pool(st.opts.theme, st.opts.level).filter((i) => !st.used.includes(i));
         if (!all.length) return false;
         const av = new Set(st.avoid), fresh = all.filter((i) => !av.has(data()[i].n)), list = fresh.length ? fresh : all;
@@ -220,7 +220,7 @@
       solved: JSON.parse(JSON.stringify(st.solved)), qn: { ...st.qn }, log: JSON.parse(JSON.stringify(st.log)), revealed,
       hints: st.opts.hint === "bereich" ? Object.fromEntries(st.seats.map((id) => [id, data()[st.who[id]].b])) : null,
       ranking: fin ? ranking(st) : null, rr: { ...st.rr },
-      rerollable: st.seats.filter((t) => !st.solved[t] && !st.qn[t] && !(t === st.turn && st.step !== "ask") && st.step !== "final"),
+      rerollable: st.used.length >= pool(st.opts.theme, st.opts.level).length ? [] : st.seats.filter((t) => !st.solved[t] && !st.qn[t] && !(t === st.turn && st.step !== "ask") && st.step !== "final"),
     };
   }
   const names = (st) => st.seats.map((id) => data()[st.who[id]].n);

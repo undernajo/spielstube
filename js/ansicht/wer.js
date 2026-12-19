@@ -18,10 +18,11 @@
     const age = p.tot - p.geb;
     return { chip: `✝ gestorben ${um}${yr(p.tot)}`, line: `geboren ${um}${yr(p.geb)}, gestorben ${um}${yr(p.tot)} mit ${p.ca ? "etwa " : "ca. "}${age} Jahren${now - p.tot <= 3 ? " (erst vor Kurzem)" : ""}` };
   }
-  function stbHtml(p, owner, color) {
+  function stbHtml(p, owner, color, change = "") {
     const life = lifeTxt(p);
     return `<div class="wer-stb" style="--pc:${color}">
       <div class="wer-stb-h"><small>${owner}</small><b>${esc(p.n)}</b></div>
+      ${change}
       <div class="wer-chips"><span>${esc(p.b)}</span><span>${p.g === "w" ? "♀ Frau" : "♂ Mann"}</span>${life.chip ? `<span>${life.chip}</span>` : ""}</div>
       <dl class="wer-dl"><dt>Herkunft</dt><dd>${esc(p.land)}${p.k ? ` <span class="wer-k">· ${esc(p.k)}</span>` : ""}</dd>
         ${p.sp ? `<dt>Sprache</dt><dd>${esc(p.sp)}</dd>` : ""}
@@ -48,7 +49,7 @@
     if (!canSee(werFocus) || (werFocus === me && st.step !== "final")) werFocus = null;
     const focus = werFocus || (st.turn && st.turn !== me && canSee(st.turn) ? st.turn : st.seats.find((id) => id !== me && canSee(id) && !st.solved[id]) || st.seats.find((id) => id !== me && canSee(id)));
     if (werDraft.key !== v.code + ":" + st.turn) { werDraft = { q: "", g: "", n: werDraft.n || "", key: v.code + ":" + st.turn }; werGuess = false; }
-    const key = [v.code, st.move, st.step, JSON.stringify(st.q && st.q.answers), focus, werGuess, Object.keys(priv).length, st.need.join(), JSON.stringify(st.log), JSON.stringify(st.rr)].join("|");
+    const key = [v.code, st.move, st.step, JSON.stringify(st.q && st.q.answers), focus, werGuess, JSON.stringify(Object.values(priv).map(p => p && p.n)), st.need.join(), JSON.stringify(st.log), JSON.stringify(st.rr)].join("|");
     if (werRendered === key && app.querySelector(".wer-main")) return;
     werRendered = key;
 
@@ -73,7 +74,7 @@
       else if (L.kind === "guess" && L.ok) last = `<div class="wer-last r-ja win"><span class="wer-lq">🎉 ${by} ${L.by === me ? "hast" : "hat"} es erraten!</span><b>${esc((st.revealed[L.by] || {}).n || L.text)}</b><small>${next}</small></div>`;
       else if (L.kind === "guess") last = `<div class="wer-last r-nein"><span class="wer-lq">${by} ${L.by === me ? "hast" : "hat"} ${L.text ? `auf „${esc(L.text)}“ getippt` : "laut geraten"}</span><b>✗ Falsch</b><small>${next}</small></div>`;
       else if (L.kind === "giveup") last = `<div class="wer-last"><span class="wer-lq">${by} ${L.by === me ? "gibst" : "gibt"} auf – es war</span><b>${esc((st.revealed[L.by] || {}).n || "?")}</b><small>${next}</small></div>`;
-      else if (L.kind === "reroll") last = `<div class="wer-last"><span class="wer-lq">🎲 ${by} ${L.by === me ? "hast" : "hat"} für ${L.for === me ? "dich" : esc(nameOf(L.for))} eine neue Person gelost</span>${L.for === me ? "<small>Du hast eine andere Person bekommen – du weißt aber nicht, welche.</small>" : ""}</div>`;
+      else if (L.kind === "reroll" && L.for !== me) last = `<div class="wer-last"><span class="wer-lq">🎲 ${by} ${L.by === me ? "hast" : "hat"} für ${esc(nameOf(L.for))} eine neue Person gelost</span></div>`;
       else if (L.kind === "skip") last = `<div class="wer-last"><span class="wer-lq">${by} ist nicht mehr da</span><small>${next}</small></div>`;
     }
     const bubble = st.q ? `<div class="fq-bubble2 wer-bubble" style="--pc:${colorOf(st.turn)}"><div class="who"><i>${esc(nameOf(st.turn).charAt(0).toUpperCase())}</i>${myTurn ? "Deine Frage" : esc(nameOf(st.turn)) + " fragt"}</div>
@@ -152,9 +153,9 @@
 
     const fp = focus ? person(focus) : null;
     const reroll = (id) => seated && id !== me && st.rerollable.includes(id)
-      ? `<button type="button" class="btn ghost sm wer-reroll" data-werreroll="${esc(id)}">🎲 Kennt ${esc(nameOf(id))} vermutlich nicht? Neue Person losen</button>` : "";
+      ? `<button type="button" class="btn primary sm" style="white-space:normal;overflow-wrap:anywhere" data-werreroll="${esc(id)}">🔄 Kennt ${esc(nameOf(id))} vermutlich nicht? Neu losen</button>` : "";
     const side = st.step === "final" ? (fp ? stbHtml(fp, `${esc(nameOf(focus))} war`, colorOf(focus)) : "")
-      : fp ? stbHtml(fp, `Steckbrief · Person von ${esc(nameOf(focus))}${focus === st.turn ? " (ist dran)" : ""}`, colorOf(focus)) + reroll(focus) + (focus !== me ? notes(focus, `Fragen von ${esc(nameOf(focus))}`) : "")
+      : fp ? stbHtml(fp, `Steckbrief · Person von ${esc(nameOf(focus))}${focus === st.turn ? " (ist dran)" : ""}`, colorOf(focus), reroll(focus)) + (focus !== me ? notes(focus, `Fragen von ${esc(nameOf(focus))}`) : "")
       : `<div class="wer-stb empty"><p class="muted small">Tippe oben auf einen Mitspieler, um den Steckbrief seiner Person zu sehen.</p></div>`;
     const head = `<div class="qz-head"><span class="qz-ico">${st.step === "final" ? "🏆" : st.step === "answer" ? "💬" : st.step === "judge" ? "⚖️" : "❓"}</span><div><small>Wer bin ich? · ${esc(st.themeName)}</small>
         <b>${st.step === "final" ? (st.ranking.filter(x => x.at === 1).length > 1 ? "Geteilter erster Platz" : "Endstand") : st.catchUp ? (st.turn === me ? "Nachzug – du kannst gleichziehen!" : esc(nameOf(st.turn)) + " kann gleichziehen") : st.turn === me ? "Du bist dran" : esc(nameOf(st.turn)) + " ist dran"}</b></div></div>`;
@@ -186,8 +187,10 @@
     on("#wer-restart", () => send({ type: "wbRestart" }));
     on("#wer-end", async () => { if (await askConfirm("Spiel beenden?", "Alle Personen werden aufgedeckt.", "Aufdecken")) send({ type: "wbEnd" }); });
     on("#wer-resolve", () => send({ type: "wbResolve", move: st.move }));
-    app.querySelectorAll("[data-werreroll]").forEach((b) => b.onclick = async () => { const id = b.dataset.werreroll;
-      if (await askConfirm("Neue Person losen?", `${nameOf(id)} bekommt eine andere Person. Das geht nur, solange ${nameOf(id)} noch keine Frage gestellt hat.`, "Neu losen")) send({ type: "wbReroll", target: id }); });
+    app.querySelectorAll("[data-werreroll]").forEach((b) => b.onclick = () => {
+      const target = b.dataset.werreroll;
+      send({ type: "wbReroll", target, revision: st.rr[target] || 0 });
+    });
     on("#wer-loudguess", () => send({ type: "wbGuess", loud: true, move: st.move }));
     on("#wer-guess", () => { werGuess = true; werRendered = null; renderWer(); });
     on("#wer-back", () => { werGuess = false; werRendered = null; renderWer(); });
