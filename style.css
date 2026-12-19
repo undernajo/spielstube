@@ -419,6 +419,27 @@ textarea { resize: vertical; font: inherit; }
 .screen.geo { max-width: 1100px; }
 .geo-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--radius); padding: 12px 16px; }
+/* Runde und Region teilen sich die Zeile, solange Platz ist. */
+.map-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; min-width: 0; }
+.map-region {
+  min-width: 0;
+  font: 600 clamp(1.1rem, 1.8vw, 1.35rem)/1.2 Fredoka, sans-serif;
+  color: #82e3d3; white-space: normal; overflow-wrap: anywhere;
+  hyphens: auto; text-wrap: balance;
+}
+.gh-t .map-heading small { white-space: normal; overflow-wrap: anywhere; }
+.qz-umriss .quiz-q.map-heading {
+  justify-content: center; align-items: center; text-align: center;
+  font-size: clamp(1.1rem, 4.5vw, 1.5rem); line-height: 1.2;
+}
+.qz-umriss .map-region { display: flex; align-items: center; gap: 8px; font-size: inherit; }
+.qz-umriss .map-region::after {
+  content: ""; width: 18px; height: 1px; background: currentColor; opacity: .6;
+}
+@media (max-width: 480px) {
+  .qz-umriss .quiz-q.map-heading { column-gap: 6px; }
+  .qz-umriss .map-region::after { display: none; }
+}
 .geo-target { flex: 1 1 200px; min-width: 0; }
 .geo-name { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 700; line-height: 1.15; }
 .geo-wrap { border-radius: var(--radius); overflow: hidden; border: 2px solid var(--line); }

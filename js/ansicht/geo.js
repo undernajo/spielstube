@@ -77,7 +77,7 @@
   const geoPills = (v, st) => v.players.map((p) => ({ id: p.id, name: p.name, pts: (st.total[p.id] || 0).toLocaleString("de-DE"), done: st.submitted.includes(p.id) }));
   function geoHead(v, st, btn = "") {
     const oben = st.mode === "oben";
-    return G.gameHeadHtml({ ico: oben ? "🛰️" : "📍", small: `${oben ? "Von oben" : "Wo liegt das?"} · Runde ${st.round} / ${st.rounds} · ${esc(st.regionName)}`,
+    return G.gameHeadHtml({ ico: oben ? "🛰️" : "📍", small: `${oben ? "Von oben" : "Wo liegt das?"} · Runde ${st.round} / ${st.rounds}`, region: st.regionName,
       big: oben ? "Was ist das?" : esc(st.place.name), sub: oben ? `Gesucht: ${esc(st.place.kind)} · <span id="oben-factor">Punkte ×1</span>` : esc(st.place.kind),
       players: geoPills(v, st), final: st.final,
       ring: st.endsIn != null ? G.ringHtml("geo-timer", st.endsIn, st.timerMs || 30000) : "", btn });
@@ -110,9 +110,9 @@
           <div class="geo-wrap oben-pic oben-target"><div id="geo-map" class="geo-map"></div><span class="oben-tag"><b>2</b> Hier auf der Karte antippen</span></div></div>` : `<div class="geo-wrap"><div id="geo-map" class="geo-map"></div></div>`}`;
       if (!oben) main = G.pultWrap(main, geoPult(v, st));
     } else if (st.step === "reveal") {
-      main = G.gameHeadHtml({ ico: oben ? "🛰️" : "📍", small: `Auflösung · Runde ${st.round} / ${st.rounds} · ${esc(st.regionName)}`, big: esc(st.place.name), sub: oben ? "" : esc(st.place.kind), final: st.final }).replace('class="gh"', 'class="gh gh-rev"') + `
+      main = G.gameHeadHtml({ ico: oben ? "🛰️" : "📍", small: `Auflösung · Runde ${st.round} / ${st.rounds}`, region: st.regionName, big: esc(st.place.name), sub: oben ? "" : esc(st.place.kind), final: st.final }).replace('class="gh"', 'class="gh gh-rev"') + `
         <div class="geo-bar">
-          <div class="geo-target"><span class="game-label">Auflösung · Runde ${st.round}/${st.rounds}</span><div class="geo-name">${esc(st.place.name)}</div></div>
+          <div class="geo-target"><div class="map-heading"><span class="game-label">Auflösung · Runde ${st.round}/${st.rounds}</span>${G.regionLineHtml(st.regionName)}</div><div class="geo-name">${esc(st.place.name)}</div></div>
           <div class="geo-results">${geoResults(v, st)}</div>
           <div class="geo-actions">${G.nextBtnsHtml({ attr: 'id="geo-ready"', hostAttr: 'id="geo-next"', label: st.round >= st.rounds ? "Zum Endstand" : "Nächster Ort", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}</div>
         </div>
