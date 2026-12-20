@@ -4753,3 +4753,9 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .lobby-links .btn { width: 100%; box-sizing: border-box; text-align: center; white-space: normal; }
 .lobby-links .invite-wa { background: #25d366; color: #092916; text-decoration: none; }
 .gc-bar .lobby-links .btn { padding: 7px 10px; font-size: .9rem; }
+
+.slf-pairs { min-width: 0; text-align: center; }
+.slf-pair-list summary { cursor: pointer; color: var(--accent); font-weight: 800; }
+.slf-pair { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px 0; overflow-wrap: anywhere; }
+.slf-pair-list .slf-pair { justify-content: space-between; border-top: 1px solid var(--line); text-align: left; }
+.slf-pair-list .slf-pair span { flex: 1 1 230px; }

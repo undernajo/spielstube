@@ -200,7 +200,8 @@
   // Berechnet für jede Kategorie und jeden Spieler: Text, gültig?, Buchstabe passt?, Stimmen, doppelt?, Punkte.
   // Gültig ist eine Antwort mit passendem Anfangsbuchstaben – außer die Mehrheit der Mitspieler stimmt dagegen.
   // Umgekehrt kann die Mehrheit eine Antwort mit „falschem“ Buchstaben doch gelten lassen.
-  function scoreTable(s) {
+  const pairKey = (cat, a, b) => JSON.stringify([cat, ...[a, b].sort()]);
+  function scoreTable(s, currentPairs) {
     const st = s.slf, rv = st.review, ids = Object.keys(rv.answers);
     const table = {};
     st.cats.forEach((cat) => {
@@ -214,8 +215,15 @@
         row[pid] = { text, auto, voters, need: Math.floor(elig / 2) + 1, valid: flipped ? !auto : auto, overridden: flipped, dup: false, points: 0 };
       });
       const valid = ids.filter((pid) => row[pid].valid);
+      valid.forEach((a, i) => {
+        for (const b of valid.slice(i + 1)) {
+          const auto = sameAnswer(row[a].text, row[b].text);
+          const same = rv.pairs?.[pairKey(cat, a, b)] ?? auto;
+          if (same) row[a].dup = row[b].dup = true;
+          if (currentPairs && cat === st.cats[rv.ci]) currentPairs.push({ a, b, same, auto });
+        }
+      });
       valid.forEach((pid) => {
-        row[pid].dup = valid.some((o) => o !== pid && sameAnswer(row[pid].text, row[o].text));
         row[pid].points = valid.length === 1 && ids.length > 1 ? 20 : row[pid].dup ? 5 : 10;
       });
       table[cat] = row;
@@ -298,6 +306,19 @@
         st.drafts[pid] = cleanAnswers(st, a.answers);
         st.submitted[pid] = true;
         return tick(s, now);
+      case "slfPair": {
+        if (!isHost || st.step !== "review" || a.round !== st.round || a.ci !== st.review.ci) return false;
+        const pairs = [];
+        scoreTable(s, pairs);
+        const pair = pairs.find(p => p.a === a.left && p.b === a.right);
+        if (!pair || typeof a.same !== "boolean" || pair.same === a.same) return false;
+        const key = pairKey(st.cats[a.ci], pair.a, pair.b);
+        const changes = st.review.pairs || (st.review.pairs = {});
+        if (pair.auto === a.same) delete changes[key];
+        else changes[key] = a.same;
+        st.ready = {};
+        return true;
+      }
       case "slfVote": {
         // Daumen bei einer fremden Antwort der gerade aufgedeckten Kategorie (nochmal tippen = zurücknehmen)
         const rv = st.review;
@@ -337,9 +358,9 @@
     };
     if (st.step === "review" && st.review) {
       // nur die schon aufgedeckten Kategorien verschicken
-      const ci = st.review.ci, full = scoreTable(s), table = {};
+      const ci = st.review.ci, pairs = [], full = scoreTable(s, pairs), table = {};
       st.cats.slice(0, ci + 1).forEach((c) => { table[c] = full[c]; });
-      Object.assign(out, { ready: { ...st.ready }, ci, table, roundPoints: roundPoints(s, ci + 1), answered: Object.keys(st.review.answers) });
+      Object.assign(out, { ready: { ...st.ready }, ci, table, pairs, roundPoints: roundPoints(s, ci + 1), answered: Object.keys(st.review.answers) });
     }
     if (st.step === "final") {
       const max = Math.max(...Object.values(st.total));
