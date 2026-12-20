@@ -93,6 +93,40 @@
     return st.seats.every((id, i) => st.seats.every((o) => o === id || sc(o) < sc(id) || best(id, i) < sc(o)));
   }
 
+  // Einheitliche Kurzantwort-Prüfung: keine herausgepickten Zahlen aus einer
+  // mehrdeutigen Antwort. Nur explizit erlaubte Einheiten werden umgerechnet.
+  function matches(q, text) {
+    const logic = L();
+    if (!logic || !String(text || "").trim()) return false;
+    const raw = String(text).trim().toLowerCase().normalize("NFKC").replace(/[−–]/g, "-").replace(/\s+/g, " ");
+    const exact = x => String(x).trim().toLowerCase().normalize("NFKC").replace(/[−–]/g, "-").replace(/\s+/g, "");
+    const answers = [q.a, ...(q.alt || [])];
+    if (q.exact) return answers.some(x => exact(x) === exact(text));
+    if (/^\d+$/.test(String(q.a).trim())) {
+      const want = Number(q.a);
+      if ((q.alt || []).some(x => String(x).trim().toLowerCase().normalize("NFKC").replace(/[−–]/g, "-").replace(/\s+/g, " ") === raw)) return true;
+      const valid = /^(?:-?(?:\d+|\d{1,3}(?:[ .'’]\d{3})+)(?:[,.]\d+)?|[a-zäöüß]+)$/i;
+      const check = (part, factor) => {
+        part = part.trim().replace(/’/g, "'");
+        return valid.test(part) && logic.parseNumCandidates(part).some(v => Math.abs(v * factor - want) < 1e-8);
+      };
+      if (check(raw, 1)) return true;
+      const units = q.u || {};
+      for (const [unit, factor] of Object.entries(units)) {
+        if (raw.endsWith(unit) && check(raw.slice(0, -unit.length), factor)) return true;
+      }
+      if (Object.hasOwn(units, "n. chr.") && raw.startsWith("im jahr ") && check(raw.slice(8), 1)) return true;
+      return false;
+    }
+    // Erlaubte Einzelsymbole wie ! oder ♯ verschwinden sonst bei der Textnormalisierung.
+    if (answers.some(x => exact(x) === exact(text))) return true;
+    if (q.strict) {
+      const given = logic.norm(text);
+      return !!given && answers.some(x => logic.norm(x) === given);
+    }
+    return logic.textMatches(q.a, text, q.alt || [], false);
+  }
+
   function apply(s, pid, a, isHost, now) {
     const st = s.wand;
     if (!st) return false;
@@ -109,14 +143,7 @@
         if (!text) return false;
         st.cur.given = text;
         if (q.c) { resolve(s, text === q.a); return true; }
-        // kleine Abweichungen zählen (wie bei der Siegesserie); Zahlen: auch „drei“, „8 Minuten“, „1.991“
-        let ok = L().textMatches(q.a, text, q.alt || [], false);
-        if (!ok && /^\d+$/.test(String(q.a).trim())) {
-          const want = [q.a, ...(q.alt || [])].flatMap((x) => L().parseNumCandidates(x));
-          const m = /-?\d[\d.,]*/.exec(text), got = [...L().parseNumCandidates(text), ...(m ? L().parseNumCandidates(m[0]) : [])];
-          ok = got.some((v) => want.includes(v));
-        }
-        if (ok) { resolve(s, true); return true; }
+        if (matches(q, text)) { resolve(s, true); return true; }
         // nicht erkannt: der Antwortende sieht die Lösung und tippt „Weiter“ oder legt Einspruch ein
         st.step = "check"; return true;
       }
@@ -156,5 +183,5 @@
     };
   }
 
-  root.S10Wand = { start, apply, publicState, PTS, cats: () => data().map((c) => ({ key: c.key, ico: c.ico, name: c.name, st: !!c.st })), keyOf };
+  root.S10Wand = { start, apply, publicState, PTS, cats: () => data().map((c) => ({ key: c.key, ico: c.ico, name: c.name, st: !!c.st })), keyOf, matches };
 })(typeof window !== "undefined" ? window : globalThis);
