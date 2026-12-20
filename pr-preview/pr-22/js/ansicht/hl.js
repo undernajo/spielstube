@@ -58,10 +58,10 @@
             <div class="hl-card ${st.step === "reveal" ? "shown" + (okMe === true ? " good" : okMe === false ? " badres" : "") : "unknown"}"><span class="hl-emo">${emo}</span><div class="hl-name">${esc(st.cur.name)}</div>
               <div class="hl-val" ${st.step === "reveal" ? `data-count="${esc(st.cur.value)}"` : ""}>${st.step === "reveal" ? esc(st.cur.value) : "?"}</div></div>
           </div>
-          <p class="muted small hl-status">${st.step === "guess"
+          <div class="hl-review-row"><p class="muted small hl-status">${st.step === "guess"
             ? (mine ? `Du hast „${mine === "up" ? up : down}“ gewählt – warte auf die anderen … (du kannst noch umentscheiden)` : "")
             : okMe === true ? `✓ Richtig – <b>+${hlGot(st, G.myId)}</b>${st.scoring === "serie" && st.streak[G.myId] >= 2 ? ` (🔥 ${st.streak[G.myId]} richtig hintereinander)` : ""}. Gleich geht es weiter …` : okMe === false ? "✗ Leider falsch. Gleich geht es weiter …" : "Gleich geht es weiter …"}</p>
-          ${st.step === "reveal" ? ai.check("hl", { Kategorie: c.name, Frage: c.q, Hinweis: c.note, Werte: [st.prev, st.cur] }) : st.lastCheck ? ai.check("hl", st.lastCheck, true) : st.chain.length ? ai.check("hl", { Kategorie: c.name, Frage: c.q, Hinweis: c.note, Werte: [st.chain.length > 1 ? st.chain[st.chain.length - 2] : st.start, st.chain[st.chain.length - 1]].map(({name,value}) => ({name,value})) }, true) : ""}
+          ${st.step === "reveal" ? ai.check("hl", { Kategorie: c.name, Frage: c.q, Hinweis: c.note, Werte: [st.prev, st.cur] }) : st.lastCheck ? ai.check("hl", st.lastCheck, true) : st.chain.length ? ai.check("hl", { Kategorie: c.name, Frage: c.q, Hinweis: c.note, Werte: [st.chain.length > 1 ? st.chain[st.chain.length - 2] : st.start, st.chain[st.chain.length - 1]].map(({name,value}) => ({name,value})) }, true) : ""}</div>
           ${st.chain.length ? `<div class="hl-chain"><span class="hl-link">${esc(st.start.name)} <b>${esc(st.start.value)}</b></span>${st.chain.map((c) =>
             `<span class="hl-arrow">${c.right === "up" ? "▲" : c.right === "down" ? "▼" : "="}</span><span class="hl-link">${esc(c.name)} <b>${esc(c.value)}</b></span>`).join("")}</div>` : ""}
         </div>`;
@@ -69,7 +69,7 @@
     } else {
       const ranking = v.players.slice().sort((a, b) => (st.total[b.id] || 0) - (st.total[a.id] || 0));
       const medal = ["🥇", "🥈", "🥉"];
-      main = G.podiumHtml({ items: ranking.map((p) => ({ id: p.id, name: p.name, pts: st.total[p.id] || 0, txt: `${st.total[p.id] || 0} von ${st.max}` })), winners: st.winners, restartId: "hl-restart", info: `Kategorien: ${st.cats.map(esc).join(" · ")}` }) + (st.lastCheck ? ai.check("hl", st.lastCheck, true) : "");
+      main = G.podiumHtml({ items: ranking.map((p) => ({ id: p.id, name: p.name, pts: st.total[p.id] || 0, txt: `${st.total[p.id] || 0} von ${st.max}` })), winners: st.winners, restartId: "hl-restart", info: `Kategorien: ${st.cats.map(esc).join(" · ")}`, extraActions: st.lastCheck ? ai.check("hl", st.lastCheck, true) : "" });
     }
     app.innerHTML = `
       <main class="screen game slf geo hl">

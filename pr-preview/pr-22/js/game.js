@@ -2329,6 +2329,7 @@
   function renderGame() {
     const ai = window.S10AI.controls();
     const v = view, card = v.card;
+    const review = ["roundEnd", "gameOver"].includes(v.phase) ? ai.check("zehn", { Frage: card.q, Typ: ({ tf: "Zutreffende Aussagen finden", num: "Zahl", rank: "Rang", decade: "Jahrzehnt", estimate: "Schätzung", choice: "Freitext" })[card.type] || card.type, Hinweis: card.hint, AufgedeckteAntworten: card.items.filter(it => it.r && !it.r.pending && it.r.a != null).map(it => ({ Begriff: it.t, Lösung: fmt(card, it.r.a), Spielerantwort: it.r.given == null ? undefined : fmt(card, it.r.given) })) }) : "";
     const cur = v.players[v.turn];
     const me = v.players.find((p) => p.id === myId);
     const pend = v.phase === "playing" ? v.pending : null;
@@ -2420,12 +2421,12 @@
         : best ? `${esc(nameOf(best.id))} hat ${best.gained} ${best.gained === 1 ? "Punkt" : "Punkte"} gesichert.` : "Niemand hat in dieser Runde gepunktet.";
       banner = `<div class="du-score zk-score ${qbMore ? "qb-more" : ""} ${r.how === "wrong" ? "lose" : g > 0 ? "" : "zero"}" style="--pc:${g > 0 ? colorOf(myId) : "#8a7fb8"}"><span class="du-plq">${plq}</span>
         <h3>${h}</h3><p>${p}</p>
-        <div class="du-score-nb">${nextBtnsHtml({ attr: 'id="next"', hostAttr: 'id="next-now"', label: "Nächste Runde", ready: !!(v.ready && v.ready[myId]), waiting: waitingNames(v, v.ready) })}<span class="du-stand">${v.qb ? `Gesamt ${me.score} · Karte ${v.round} / ${(v.qb.cur && v.qb.cur.cards) || 1}` : `Gesamt ${me.score} / ${v.target}`}</span></div></div>`;
+        <div class="du-score-nb">${nextBtnsHtml({ attr: 'id="next"', hostAttr: 'id="next-now"', label: "Nächste Runde", ready: !!(v.ready && v.ready[myId]), waiting: waitingNames(v, v.ready) })}${review}<span class="du-stand">${v.qb ? `Gesamt ${me.score} · Karte ${v.round} / ${(v.qb.cur && v.qb.cur.cards) || 1}` : `Gesamt ${me.score} / ${v.target}`}</span></div></div>`;
     } else if (v.phase === "roundEnd") {
       banner = `<div class="banner end row"><div class="banner-text"><b>Runde ${v.round} vorbei.</b> Alle Antworten sind aufgedeckt.</div>
-        <div class="banner-actions">${nextBtnsHtml({ attr: 'id="next"', hostAttr: 'id="next-now"', label: "Nächste Runde", ready: !!(v.ready && v.ready[myId]), waiting: waitingNames(v, v.ready) })}</div></div>`;
+        <div class="banner-actions">${nextBtnsHtml({ attr: 'id="next"', hostAttr: 'id="next-now"', label: "Nächste Runde", ready: !!(v.ready && v.ready[myId]), waiting: waitingNames(v, v.ready) })}${review}</div></div>`;
     } else {
-      banner = v.qb ? `<div class="banner win"><b>${v.players.filter((p) => v.winners.includes(p.id)).map((p) => esc(p.name)).join(" & ")} ${v.winners.length > 1 ? "gewinnen" : "gewinnt"} die Etappe!</b></div>` : "";
+      banner = v.qb ? `<div class="banner win"><b>${v.players.filter((p) => v.winners.includes(p.id)).map((p) => esc(p.name)).join(" & ")} ${v.winners.length > 1 ? "gewinnen" : "gewinnt"} die Etappe!</b><div class="banner-actions">${review}</div></div>` : "";
     }
 
     app.innerHTML = `
@@ -2440,7 +2441,7 @@
           <section class="players">${chips}</section>
           <section class="action">${banner}${undoHtml(v, nameOf)}</section>
           <section class="board">
-            ${v.phase === "gameOver" && !v.qb ? podiumHtml({ items: v.players.filter((p) => !p.waiting || p.score).map((p) => ({ id: p.id, name: p.name, pts: p.score, txt: `${p.score} Punkte` })), winners: v.winners, restartId: "restart", info: `Siegesserie · bis ${v.target} Punkte · ${v.round} ${v.round === 1 ? "Runde" : "Runden"}` }) : ""}
+            ${v.phase === "gameOver" && !v.qb ? podiumHtml({ items: v.players.filter((p) => !p.waiting || p.score).map((p) => ({ id: p.id, name: p.name, pts: p.score, txt: `${p.score} Punkte` })), winners: v.winners, restartId: "restart", extraActions: review, info: `Siegesserie · bis ${v.target} Punkte · ${v.round} ${v.round === 1 ? "Runde" : "Runden"}` }) : ""}
             <div ${v.phase === "gameOver" && !v.qb ? "hidden" : ""} class="ring ${myTurn && v.phase === "playing" ? "myturn" : ""} ${card.emoji ? "emo" : ""} ${card.emoji && card.items.every((it) => graphemes(it.t) === 1) ? "emo-solo" : ""}">
               <div class="zk-bulbs">${ZK_BULBS}</div>
               <div class="center">
@@ -2453,7 +2454,6 @@
               ${slots}
             </div>
           </section>
-          ${["roundEnd", "gameOver"].includes(v.phase) ? `<div class="card-tools">${ai.check("zehn", { Frage: card.q, Typ: ({ tf: "Zutreffende Aussagen finden", num: "Zahl", rank: "Rang", decade: "Jahrzehnt", estimate: "Schätzung", choice: "Freitext" })[card.type] || card.type, Hinweis: card.hint, AufgedeckteAntworten: card.items.filter(it => it.r && !it.r.pending && it.r.a != null).map(it => ({ Begriff: it.t, Lösung: fmt(card, it.r.a), Spielerantwort: it.r.given == null ? undefined : fmt(card, it.r.given) })) })}</div>` : ""}
           ${zehnLogHtml(v)}
         </div>
       </main>`;
@@ -2890,7 +2890,7 @@
   // items: [{ id, name, pts (Zahl zum Sortieren), txt (Anzeige, z. B. „31 Punkte“), sub }]; winners: Sieger-IDs (Gleichstand möglich)
   // Die Animation läuft nur beim ersten Zeigen dieses Endstands (nicht nach Neuladen/Neuzeichnen).
   const podiumSeen = new Set();
-  function podiumHtml({ items, winners, restartId, restartLabel = "Nochmal spielen", info = "", title = "", key = "" }) {
+  function podiumHtml({ items, winners, restartId, restartLabel = "Nochmal spielen", info = "", title = "", key = "", extraActions = "" }) {
     const pl = view && view.players ? view.players : [];
     const col = (id) => PLAYER_COLORS[Math.max(0, pl.findIndex((p) => p.id === id)) % PLAYER_COLORS.length];
     const r = items.slice().sort((a, b) => (winners.includes(b.id) - winners.includes(a.id)) || b.pts - a.pts);
@@ -2907,7 +2907,7 @@
     const rest = r.length > 3 ? `<div class="pod-rest">${r.slice(3).map((x, i) => `<div style="--pc:${col(x.id)};--d:${1.6 + i * .12}s"><span class="n">${x.place}.</span><span class="pdot"></span><span class="nm">${esc(x.name)}${x.id === myId ? " <em>(du)</em>" : ""}${x.sub ? ` <span class="muted small">· ${x.sub}</span>` : ""}</span><b>${x.txt}</b></div>`).join("")}</div>` : "";
     return `<div class="podium-wrap ${anim ? "anim" : ""}"><div class="pod-head">🏆 <em>${head}</em></div>
       <div class="podium">${pos.map(step).join("")}</div>${rest}
-      <div class="banner-actions pod-acts">${restartId ? `<button id="${restartId}" class="btn primary">${restartLabel}</button>` : ""}${isHost ? `<button id="toLobby" class="btn ghost">Zur Lobby</button>` : ""}</div>
+      <div class="banner-actions pod-acts">${restartId ? `<button id="${restartId}" class="btn primary">${restartLabel}</button>` : ""}${isHost ? `<button id="toLobby" class="btn ghost">Zur Lobby</button>` : ""}${extraActions}</div>
       ${info ? `<p class="pod-info">${info}</p>` : ""}</div>`;
   }
   function nextBtnsHtml({ attr, hostAttr, label, ready, waiting = [], cls = "" }) {
@@ -2927,12 +2927,12 @@
   // Lösung groß, darunter die Antwort in Spielerfarbe; für den Antwortenden „Weiter“ (falsch) und „⚖️ Einspruch“
   // (die anderen entscheiden) – Knöpfe mit data-chk="ok" / "appeal"
   // zero: „0“ am Zeilenende (Fragewand: Punkte des Feldes; bei der Siegesserie weggelassen)
-  function checkHtml({ given, solution, mine, who, color, appeal = true, zero = true }) {
+  function checkHtml({ given, solution, mine, who, color, appeal = true, zero = true, extraActions = "" }) {
     return `<div class="chk">
       <div class="chk-sol">✗ Gesucht war: ${esc(solution)}</div>
       <div class="chk-line" style="--pc:${color}"><span class="pdot"></span><b>${esc(who)}</b><span class="g">„${esc(given)}“</span>${zero ? `<b class="no">0</b>` : ""}</div>
-      ${mine ? `<div class="chk-btns"><button class="btn primary" data-chk="ok">Weiter</button>${appeal ? `<button class="btn ghost" data-chk="appeal">⚖️ Einspruch – das stimmt doch</button>` : ""}</div>`
-        : `<div class="chk-wait">${esc(who)} schaut sich die Lösung an …</div>`}</div>`;
+      ${mine ? `<div class="chk-btns"><button class="btn primary" data-chk="ok">Weiter</button>${appeal ? `<button class="btn ghost" data-chk="appeal">⚖️ Einspruch – das stimmt doch</button>` : ""}${extraActions}</div>`
+        : `<div class="chk-wait">${esc(who)} schaut sich die Lösung an …${extraActions}</div>`}</div>`;
   }
   // beim Zwischenaktualisieren (ohne neu zu zeichnen) nur den Weiter-Knopf und den Getrennt-Hinweis austauschen
   function nextBtnSwap(sel, opts, fn) {
