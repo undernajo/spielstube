@@ -144,10 +144,11 @@
       && (!LUCK.includes(k) || players < 2 || (on || []).includes(k)));
   }
 
-  // Bunt gemischt: die bisherige Gewichtung beibehalten, aber über die gesamte geplante
+  // Bunt gemischt: die bisher beabsichtigte Mischung beibehalten, aber über die gesamte geplante
   // Reihenfolge ausgleichen. So geht kein Restspiel aus dem Beutel verloren.
   const GROUP_OF = (g) => ({ wissen: "wissen", karte: "karte", wort: "wort" })[STAGES[g].kind] || "spiel";
-  const GROUP_W = { wissen: 2.5, spiel: 1.2, wort: 1, karte: 1 };
+  // Zielverteilung wie bisher beabsichtigt: ca. 34 % Wissen, 27 % Spielen, je 19,5 % Wort und Landkarten.
+  const GROUP_W = { wissen: 1.75, spiel: 1.4, wort: 1, karte: 1 };
   const countOf = (out, pred) => out.reduce((n, g) => n + (pred(g) ? 1 : 0), 0);
   function leastUsed(games, out) {
     const counts = games.map(g => countOf(out, x => x === g));
