@@ -31,6 +31,7 @@
       const list = data()[mode], th = opts.theme || "mix";
       return list.map((x, i) => i).filter((i) => {
         if (mode === "schaetzen" && list[i][4] === "overlap") return false;
+        if (mode === "hinweis" && list[i].overlap) return false;
         const st = mode === "schaetzen" ? list[i][3] : list[i].st;
         return th === "suedtirol" ? !!st : th === "allgemein" ? !st : true;
       }).map((i) => mode + ":" + (mode === "schaetzen" ? list[i][0] : list[i].a));
@@ -105,6 +106,14 @@
   function isRight(item, text) {
     const t = String(text || "").trim();
     if (!t) return false;
+    // Bei Hinweis für Hinweis darf die Tippfehlertoleranz keinen anderen
+    // gültigen Rätselbegriff als richtig bewerten (z. B. Wien statt Wiesn).
+    if (item.h) {
+      const norm = L().norm, aliases = root.SCHLAU10_ALIASES || {};
+      const exact = (q, g) => [q.a, ...(q.alt || []), ...(aliases[q.a] || [])].some((v) => norm(v) === g);
+      const g = norm(t);
+      if (!exact(item, g) && data().hinweis.some((q) => !q.overlap && q.a !== item.a && exact(q, g))) return false;
+    }
     return L().textMatches(item.a, t, item.alt || [], false);
   }
 

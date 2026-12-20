@@ -16,8 +16,10 @@
     const size = SIZES[String(opts.size)] ? String(opts.size) : "12";
     // per: Stubenturnier – jeder bekommt so viele Fragen (Tafel 6 bis 16 Felder)
     const per = Number(opts.per) > 0 ? Number(opts.per) : 0;
-    const n = Math.min(per ? Math.max(6, Math.min(16, per * seats.length)) : SIZES[size].n, data().length), cols = n <= 9 ? 3 : 4;
-    const avoid = new Set(opts.avoid || []), all = data().map((_, i) => i);
+    const all = data().flatMap((q, i) => q.overlap ? [] : [i]);
+    const n = Math.min(per ? Math.max(6, Math.min(16, per * seats.length)) : SIZES[size].n, all.length), cols = n <= 9 ? 3 : 4;
+    if (!n) return false;
+    const avoid = new Set(opts.avoid || []);
     const picks = [...shuffle(all.filter((i) => !avoid.has(key(i)))), ...shuffle(all.filter((i) => avoid.has(key(i))))].slice(0, n);
     s.game = "kurios"; s.phase = "kurios";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
