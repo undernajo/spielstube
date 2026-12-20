@@ -1,0 +1,15 @@
+{
+  "name": "spielstube-tests",
+  "private": true,
+  "description": "Automatischer Durchlauf aller Spiele im Browser (nur zum Testen, die Seite selbst braucht keinen Build)",
+  "scripts": {
+    "test": "node check.js && node questions-pools.js && node querbeet-plan.js && node input-ui.js && node smoke.js",
+    "check": "node check.js && node questions-pools.js && node querbeet-plan.js && node input-ui.js",
+    "audit:questions": "node questions-overlap.js"
+  },
+  "devDependencies": {
+    "eslint-scope": "8.4.0",
+    "espree": "10.4.0",
+    "puppeteer-core": "23.11.1"
+  }
+}
