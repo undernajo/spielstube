@@ -7,6 +7,16 @@
 .ai-dialog form { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 .ai-heading { display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; }
 .ai-dialog p { margin: 0; }
+.ai-comment { display: grid; gap: 5px; font-size: .9rem; font-weight: 700; min-width: 0; }
+.ai-comment textarea {
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 76px;
+  resize: vertical; padding: 9px 11px; border-radius: 10px;
+  border: 1px solid var(--line); background: rgba(0,0,0,.15);
+  color: var(--ink); font: inherit; font-weight: 400;
+}
+.ai-comment textarea::placeholder { color: var(--muted); }
+.ai-comment textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ai-dialog { overflow-y: auto; }
 .ai-dialog summary { cursor: pointer; color: var(--accent); }
 .ai-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 .fq-bubble2 .ai-actions { margin-top: 8px; }
