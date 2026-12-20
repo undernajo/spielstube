@@ -24,26 +24,51 @@
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const active = (s, id) => { const p = s.players.find((x) => x.id === id); return !!(p && p.connected && !p.paused); };
 
-  // Alle Fragen nach Kategorie; Schlüssel ist der Fragetext (bleibt gleich, auch wenn Fragen dazukommen)
+  // Bei umformulierten Fragen bleibt der bisherige Schlüssel erhalten (Verlauf und laufende Partien).
+  const keyOf = (q) => q.key || q.t;
+  // Alle Fragen nach Kategorie
   function pool() {
     const out = {};
-    data().forEach((q) => { if (q.t && q.a) (out[q.k] = out[q.k] || []).push(q.t); });
+    data().forEach((q) => { if (q.t && q.a) (out[q.k] = out[q.k] || []).push(keyOf(q)); });
     return out;
   }
-  // Eingetippte Antwort prüfen: kleine Tippfehler, Umlaute, Groß/Klein und Schreibvarianten zählen;
-  // Zahlen auch als Wort oder mit Einheit („drei“, „8 Minuten“, „1.991“) – wie bei der Fragewand
-  function matches(q, text) {
-    const L = root.S10Logic;
-    if (!L || !text) return false;
-    if (L.textMatches(q.a, text, q.alt || [], false)) return true;
-    if (/^\d+$/.test(String(q.a).trim())) {
-      const want = [q.a, ...(q.alt || [])].flatMap((x) => L.parseNumCandidates(x));
-      const m = /-?\d[\d.,]*/.exec(text), got = [...L.parseNumCandidates(text), ...(m ? L.parseNumCandidates(m[0]) : [])];
-      return got.some((v) => want.includes(v));
+  // Zahlen als einzelne Zahl oder Zahlwort (mit sinnvoller Einheit), niemals als Teil
+  // einer beliebigen Zeichenkette. Das normale Text-Matching entfernt Satzzeichen,
+  // sodass z.B. "2,44" sonst fälschlich wie "244" aussehen würde.
+  function numberMatches(q, text, L) {
+    const raw = String(text).trim().toLowerCase().replace(/\s+/g, " ");
+    const want = Number(q.a);
+    if ((q.alt || []).some(x => String(x).trim().toLowerCase() === raw)) return true;
+    const validNumber = /^(?:-?(?:\d+|\d{1,3}(?:[ .'’]\d{3})+)(?:[,.]\d+)?|[a-zäöüß]+)$/i;
+    const check = (part, factor) => {
+      part = part.trim().replace(/’/g, "'");
+      return validNumber.test(part) && L.parseNumCandidates(part)
+        .some(v => Math.abs(v * factor - want) < 1e-8);
+    };
+    if (check(raw, 1)) return true;
+    const units = q.u || {};
+    for (const [unit, factor] of Object.entries(units)) {
+      if (raw.endsWith(unit) && check(raw.slice(0, -unit.length), factor)) return true;
+      if ((unit === "€" || unit === "$") && raw.startsWith(unit) && check(raw.slice(1), factor)) return true;
     }
     return false;
   }
-  const qOf = (key) => { const q = data().find((x) => x.t === key) || (root.SCHLAU10_MUENZ_ARCHIV || []).find((x) => x.t === key) || data()[0]; return { cat: { ico: q.i || "❓", name: q.k }, q }; };
+  // Kleine Tippfehler bei Text, Umlaute und zugelassene Schreibvarianten zählen.
+  function matches(q, text) {
+    const L = root.S10Logic;
+    if (!L || !text || !String(text).trim()) return false;
+    if (/^\d+$/.test(String(q.a).trim())) return numberMatches(q, text, L);
+    // Einzelne ausdrücklich erlaubte Symbole (z.B. ♭) überstehen die Textnormalisierung nicht.
+    if ([q.a, ...(q.alt || [])].some(x => String(x).trim() === String(text).trim())) return true;
+    // Bei sehr ähnlichen, aber sachlich verschiedenen Begriffen (Ostermontag/Ostersonntag)
+    // nur ausdrücklich erlaubte Schreibvarianten automatisch erkennen.
+    if (q.strict) {
+      const given = L.norm(text);
+      return !!given && [q.a, ...(q.alt || [])].some(x => L.norm(x) === given);
+    }
+    return L.textMatches(q.a, text, q.alt || [], false);
+  }
+  const qOf = (key) => { const q = data().find((x) => keyOf(x) === key || x.t === key) || (root.SCHLAU10_MUENZ_ARCHIV || []).find((x) => keyOf(x) === key) || data()[0]; return { cat: { ico: q.i || "❓", name: q.k }, q }; };
 
   // Drei unterschiedliche Abstände aus dem eigenen Antwortpool der Frage.
   function masterPatterns(row) {
@@ -99,11 +124,11 @@
       if (!all.length) break;
       // Priorität: Thema, ungespielt, passende Stufe, neue Kategorie.
       const cost = (q) => (theme === "suedtirol" && !q.st ? 32 : 0)
-        + (avoid.has(q.t) ? 16 : 0) + 2 * Math.abs(q.d - level) + Number(used.has(q.k));
+        + ((avoid.has(keyOf(q)) || avoid.has(q.t)) ? 16 : 0) + 2 * Math.abs(q.d - level) + Number(used.has(q.k));
       let best = 0;
       for (let i = 1; i < all.length; i++) if (cost(all[i]) < cost(all[best])) best = i;
       const [q] = all.splice(best, 1);
-      qs.push(q.t);
+      qs.push(keyOf(q));
       used.add(q.k);
     }
     shuffle(qs);
@@ -237,5 +262,5 @@
   }
   const usedKeys = (st) => st.qs.slice(0, st.step === "bet" ? st.idx : st.idx + 1);
 
-  root.S10Muenz = { start, apply, tick, publicState, privateState, usedKeys, SIZES, START, BET_MIN, BASE_MAX, betRange, masterPatterns, masterFrom, pool };
+  root.S10Muenz = { start, apply, tick, publicState, privateState, usedKeys, SIZES, START, BET_MIN, BASE_MAX, betRange, masterPatterns, masterFrom, pool, keyOf, matches };
 })(typeof window !== "undefined" ? window : globalThis);
