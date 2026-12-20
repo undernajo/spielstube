@@ -124,6 +124,8 @@
     });
     st.result = { right, ok: res, pts };
     st.chain.push({ k: st.pos, right });
+    const cat = data()[st.cats[st.ci]];
+    st.lastCheck = { Kategorie: cat.name, Frage: cat.q, Hinweis: cat.note || "", Werte: [st.pos - 1, st.pos].map(k => ({ name: cat.items[st.items[k]][0], value: fmt(cat, val(st,k)) })) };
     st.step = "reveal"; st.revealAt = now;
   }
 
@@ -171,6 +173,7 @@
     if (!st) return null;
     const out = { step: st.step, final: isFinalCat(st), total: { ...st.total }, catCount: st.cats.length, catNo: Math.min(st.ci + 1, st.cats.length),
       perCat: PER_CAT, lengthName: LENGTHS[st.opts.length].name, scoring: st.opts.scoring || "serie", streak: { ...(st.streak || {}) } };
+    if (st.lastCheck) out.lastCheck = st.lastCheck;
     if (st.step !== "final") {
       const cat = data()[st.cats[st.ci]], item = (k) => cat.items[st.items[k]];
       out.cat = { name: cat.name, q: cat.q, year: !!cat.year, approx: !!cat.approx, note: cat.note || "" };

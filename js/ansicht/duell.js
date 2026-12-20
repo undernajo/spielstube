@@ -9,6 +9,7 @@
   // Spalten am Computer: bis 16 Antworten zwei (große Felder), dann mehr – alle Felder gleich groß
   const duCols = (n) => n <= 16 ? 2 : n <= 24 ? 3 : 4;
   function renderDuell() {
+    const ai = window.S10AI.controls();
     const v = G.view, st = v.duell;
     if (!st) return;
     const nameOf = (id) => (v.players.find((p) => p.id === id) || { name: "?" }).name;
@@ -43,6 +44,7 @@
     const badRow = (st.step === "roundEnd" || st.step === "final") && st.result && st.result.why === "wrong" && last && last.text
       ? `<li class="du-row bad"><span class="du-no">✗</span><span class="du-t">${esc(last.text)}</span></li>` : "";
     const why = { wrong: "gehört nicht dazu", dup: "wurde schon genannt", time: "", full: "" };
+    const review = ["roundEnd", "final"].includes(st.step) ? ai.check("duell", { Thema: st.list.q, Kategorie: st.list.cat, Einschränkungen: st.list.note, Liste: st.items.map(x => x.t).filter(Boolean), LetzteAntwort: last?.text, Grund: why[st.result.why] }) : "";
     let action = "";
     if (st.step === "turn") {
       action = myTurn
@@ -68,10 +70,10 @@
       const iLost = seated && !iWon;
       if (st.step === "roundEnd" && !r.voided) action = `<div class="du-score ${r.winner === st.seats[1] ? "from-r" : ""} ${iLost ? "lose" : ""}" style="--pc:${colorOf(r.winner)}">
           <span class="du-plq">${iLost ? "✗" : "+1"}</span><h3>${iWon ? "Punkt für dich!" : `Punkt für ${esc(nameOf(r.winner))}`}</h3><p>${why2}</p>
-          <div class="du-score-nb">${seated || G.isHost ? `<button id="du-next" class="btn primary next-btn">Nächste Runde</button>` : ""}<span class="du-stand">Stand ${st.score[st.seats[0]]} : ${st.score[st.seats[1]]}</span></div></div>`;
+          <div class="du-score-nb">${seated || G.isHost ? `<button id="du-next" class="btn primary next-btn">Nächste Runde</button>` : ""}${review}<span class="du-stand">Stand ${st.score[st.seats[0]]} : ${st.score[st.seats[1]]}</span></div></div>`;
       else if (st.step === "roundEnd") action = `<div class="banner"><b>Runde zählt nicht</b><div class="small">${reason}</div>
-          <div class="banner-actions">${seated || G.isHost ? `<button id="du-next" class="btn primary next-btn">Nächste Runde</button>` : ""}</div></div>`;
-      else action = G.podiumHtml({ items: st.seats.map((id) => ({ id, name: nameOf(id), pts: st.score[id] || 0, txt: `${st.score[id] || 0} Punkte` })), winners: [r.winner], restartId: "du-restart", info: reason });
+          <div class="banner-actions">${seated || G.isHost ? `<button id="du-next" class="btn primary next-btn">Nächste Runde</button>` : ""}${review}</div></div>`;
+      else action = G.podiumHtml({ items: st.seats.map((id) => ({ id, name: nameOf(id), pts: st.score[id] || 0, txt: `${st.score[id] || 0} Punkte` })), winners: [r.winner], restartId: "du-restart", info: reason, extraActions: review });
     }
     const log = st.moves.slice().reverse().slice(0, 4).map((m) => `<li style="--pc:${colorOf(m.by)}"><i class="pdot"></i>${esc(nameOf(m.by))}: ${m.text ? `„${esc(m.text)}“` : "keine Antwort"} ${m.ok ? "✓" : "✗"}</li>`).join("");
     app.innerHTML = `
@@ -93,6 +95,7 @@
           </div>
         </section>
       </main>`;
+    ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });

@@ -83,6 +83,7 @@
       ring: st.endsIn != null ? G.ringHtml("geo-timer", st.endsIn, st.timerMs || 30000) : "", btn });
   }
   function renderGeo() {
+    const ai = window.S10AI.controls();
     const v = G.view, st = v.geo;
     if (!st) return;
     geoDeadline = st.endsIn != null ? Date.now() + st.endsIn : 0;
@@ -114,7 +115,7 @@
         <div class="geo-bar">
           <div class="geo-target"><div class="map-heading"><span class="game-label">Auflösung · Runde ${st.round}/${st.rounds}</span>${G.regionLineHtml(st.regionName)}</div><div class="geo-name">${esc(st.place.name)}</div></div>
           <div class="geo-results">${geoResults(v, st)}</div>
-          <div class="geo-actions">${G.nextBtnsHtml({ attr: 'id="geo-ready"', hostAttr: 'id="geo-next"', label: st.round >= st.rounds ? "Zum Endstand" : "Nächster Ort", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}</div>
+          <div class="geo-actions ai-review-actions">${G.nextBtnsHtml({ attr: 'id="geo-ready"', hostAttr: 'id="geo-next"', label: st.round >= st.rounds ? "Zum Endstand" : "Nächster Ort", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}${ai.check(oben ? "oben" : "geo", { Region: st.regionName, Ort: st.place.name, Art: st.place.kind, Koordinaten: st.answer })}</div>
         </div>
         <div class="geo-wrap"><div id="geo-map" class="geo-map"></div></div>`;
       if (!oben) main = G.pultWrap(main, geoPult(v, st));
@@ -135,6 +136,7 @@
         ${statusBarHtml()}
         <section class="slf-main">${main}</section>
       </main>`;
+    ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });
