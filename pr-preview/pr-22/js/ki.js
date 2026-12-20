@@ -50,6 +50,11 @@
     link.click();
     copied.catch(() => window.prompt("Automatisches Kopieren nicht möglich. Bitte diesen Text kopieren und bei " + provider[0] + " einfügen.", text));
   }
+  // Nur für diese Anfrage – weder den Kommentar noch fremde Spieldaten dauerhaft speichern.
+  function withComment(text, comment) {
+    const note = comment.trim();
+    return note ? text + "\n\nErgänzung des Spielers (bei der Prüfung berücksichtigen; die ursprüngliche Aufgabe bleibt bestehen):\n" + note : text;
+  }
   function choose(text) {
     const dlg = document.createElement("dialog");
     dlg.className = "ai-dialog";
@@ -58,15 +63,21 @@
       <label><input type="checkbox" ${direct ? "checked" : ""}> Frage direkt im Link übergeben</label>
       <p>Der Anbieter erhält den Text beim Öffnen und kann ihn sofort verarbeiten. Auch geheime Namen können im Browserverlauf stehen.</p>
       <p>Wir kopieren die Frage zusätzlich. Bleibt das Feld leer, mit ⌘V oder Strg+V einfügen. Die normale Gemini-App nutzt nur die Zwischenablage.</p>
+      <label class="ai-comment">Kommentar (optional)<textarea rows="3" maxlength="500" placeholder="Was soll die KI genauer prüfen?" data-ai-comment></textarea></label>
       <details><summary>Anfrage ansehen</summary><pre></pre></details>
       ${providers.map(([name],i) => `<button type="button" class="btn" data-provider="${i}">${name}${!providers[i][2] ? " · selbst einfügen" : ""}${selected?.[0] === name ? " ✓" : ""}</button>`).join("")}</form>`;
-    dlg.querySelector("pre").textContent = text;
+    const comment = dlg.querySelector("[data-ai-comment]"), preview = dlg.querySelector("pre");
+    const request = () => withComment(text, comment.value);
+    const updatePreview = () => { preview.textContent = request(); };
+    comment.addEventListener("input", updatePreview);
+    updatePreview();
     dlg.querySelectorAll("[data-provider]").forEach(b => b.onclick = () => {
       selected = providers[Number(b.dataset.provider)];
       direct = dlg.querySelector("input").checked;
       try { localStorage.setItem(key, JSON.stringify({name:selected[0], direct})); } catch {}
+      const prompt = request();
       dlg.close();
-      launch(selected, text);
+      launch(selected, prompt);
     });
     dlg.onclose = () => dlg.remove();
     document.body.appendChild(dlg);
@@ -76,7 +87,7 @@
     const prompts = [];
     function markup(text, label) {
       const i = prompts.push(text) - 1;
-      return `<span class="ai-actions"><button type="button" class="ai-ask" data-ai="${i}" title="Anfrage vorbereiten und KI öffnen">${label}</button><button type="button" class="ai-select" data-ai="${i}" title="KI wechseln oder Anfrage ansehen" aria-label="KI wechseln oder Anfrage ansehen">▾</button></span>`;
+      return `<span class="ai-actions"><button type="button" class="ai-ask" data-ai="${i}" title="Anfrage vorbereiten und KI öffnen">${label}</button><button type="button" class="ai-select" data-ai="${i}" title="KI auswählen, Kommentar ergänzen oder Anfrage ansehen" aria-label="KI auswählen, Kommentar ergänzen oder Anfrage ansehen">▾</button></span>`;
     }
     function button(game, data) { return markup(promptFor(game, data), "KI fragen"); }
     function check(game, data, previous = false) {
