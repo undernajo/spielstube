@@ -21,7 +21,7 @@ ctx.SCHLAU10_WAND.forEach(c => Object.entries(c.q).forEach(([pt, rows]) => rows.
 ctx.SCHLAU10_MUENZ.forEach((q, i) => add("Wer wagt, gewinnt", i, q.t, q.a, q.alt));
 ctx.SCHLAU10_MUENZ_MASTER.forEach(([q, a, unit], i) => add("Masterfrage", i, join(q, unit), a));
 ctx.SCHLAU10_QUIZ.schaetzen.forEach(([q, a, unit, st, flag], i) => { if (flag !== "overlap") add("Schätzen", i, join(q, unit), a); });
-ctx.SCHLAU10_QUIZ.hinweis.forEach((q, i) => q.h.forEach((h, j) => add("Hinweis für Hinweis", i+"/"+j, h, q.a, q.alt)));
+ctx.SCHLAU10_QUIZ.hinweis.forEach((q, i) => { if (!q.overlap) q.h.forEach((h, j) => add("Hinweis für Hinweis", i+"/"+j, h, q.a, q.alt)); });
 Object.entries(ctx.SCHLAU10_HL).forEach(([key, c]) => c.items.forEach(([q, a], i) => add("Höher oder tiefer", key+"/"+i, join(c.name, c.q, q), a)));
 ctx.SCHLAU10_DUELL.forEach((c, i) => c.items.forEach(([a, alt], j) => add("Listen-Duell", i+"/"+j, join(c.q, c.note), a, alt)));
 ctx.SCHLAU10_WER.forEach((p, i) => {
