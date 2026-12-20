@@ -62,6 +62,7 @@
       if (fwOpenAt.key !== ok) fwOpenAt = { key: ok, t: fresh && !reduce() ? now : 0 };
       const age = fwOpenAt.t ? now - fwOpenAt.t : 9999;
       const tile = [c.k, c.r], ox = ((tile[0] + .5) / st.cats.length * 100).toFixed(0) + "%", oy = ((tile[1] + 1.5) / (st.pts.length + 1) * 100).toFixed(0) + "%";
+      const review = st.step !== "answer" && c.a != null ? ai.check("wand", { Kategorie: cat.name, Frage: c.t, Lösung: c.a, Spielerantwort: c.given }) : "";
       let body = "";
       if (st.step === "answer") {
         if (mine) body = c.c ? `<div class="fw-opts">${c.c.map((o) => `<button class="btn ghost" data-fwopt="${esc(o)}">${esc(o)}</button>`).join("")}</div>`
@@ -70,16 +71,16 @@
         if (mine) body = `<div class="fw-who"><b>Du</b> antwortest</div>${body}<button class="fw-pass" id="fw-pass">Weiß ich nicht</button>`;
       } else if (st.step === "check") {
         // nicht erkannt: Lösung zeigen – der Antwortende tippt „Weiter“ oder legt Einspruch ein
-        body = G.checkHtml({ given: c.given, solution: c.a, mine, who: nameOf(c.by), color: colorOf(c.by), appeal: c.judges.length > 0 });
+        body = G.checkHtml({ given: c.given, solution: c.a, mine, who: nameOf(c.by), color: colorOf(c.by), appeal: c.judges.length > 0, extraActions: review });
       } else {
         const iJudge = c.judges.includes(me);
         body = `<div class="fw-judge">${c.appeal ? `<div class="fw-appeal">⚖️ ${mine ? "Dein Einspruch" : `Einspruch von ${esc(nameOf(c.by))}`} – zählt die Antwort doch?</div>` : ""}<div class="fw-line" style="--pc:${colorOf(c.by)}"><span class="pdot"></span><b>${esc(nameOf(c.by))}</b><span class="g">„${esc(c.given)}“</span></div>
           <div class="fw-right">Gesucht war: <b>${esc(c.a)}</b></div>
-          ${iJudge ? `<div class="fw-jbtns"><button class="btn primary" data-fwjudge="1">✓ zählt</button><button class="btn ghost" data-fwjudge="0">✗ zählt nicht</button></div>`
-            : `<div class="fw-who">${mine ? "Die anderen entscheiden, ob deine Antwort zählt …" : "Die anderen entscheiden …"}</div>`}</div>`;
+          ${iJudge ? `<div class="fw-jbtns"><button class="btn primary" data-fwjudge="1">✓ zählt</button><button class="btn ghost" data-fwjudge="0">✗ zählt nicht</button>${review}</div>`
+            : `<div class="fw-who">${mine ? "Die anderen entscheiden, ob deine Antwort zählt …" : "Die anderen entscheiden …"}${review}</div>`}</div>`;
       }
       card = `<div class="fw-card ${age < 450 ? "opening" : ""}" style="--ox:${ox};--oy:${oy};animation-delay:${-Math.min(age, 450)}ms">
-        ${head(c.t, cat, c.pts, c.c ? "4 Antworten zur Auswahl" : "eintippen")}${body}${st.step !== "answer" && c.a != null ? ai.check("wand", { Kategorie: cat.name, Frage: c.t, Lösung: c.a, Spielerantwort: c.given }) : ""}</div>`;
+        ${head(c.t, cat, c.pts, c.c ? "4 Antworten zur Auswahl" : "eintippen")}${body}</div>`;
     } else if (showRes) {
       const l = st.last, cat = st.cats[l.k];
       // Wertungskarte: große Plakette (+Punkte bzw. ✗), Frage, richtige Antwort, Stand; verschwindet von selbst (Balken)
@@ -91,7 +92,7 @@
         <span class="du-plq ${String(l.pts).length > 1 ? "n2" : ""}">${l.ok ? "+" + l.pts : "✗"}</span>
         <h3>${l.ok ? (mineR ? `Richtig – ${l.pts} Punkte für dich!` : `${l.pts} Punkte für ${who}`) : mineR ? "Leider falsch" : `${esc(nameOf(l.by))} lag falsch`}</h3>
         <p>„${esc(l.t)}“${l.ok ? judged : ` – ${said}${judged}. Die ${l.pts} Punkte bekommt niemand.`}<br><span class="fw-sans">${esc(l.a)}</span></p>
-        ${ai.check("wand", { Kategorie: cat.name, Frage: l.t, Lösung: l.a, Spielerantwort: l.given })}<div class="du-score-nb"><span class="du-stand">${stand}</span></div><span class="fw-sbar"><i></i></span></div>`;
+        <div class="du-score-nb">${ai.check("wand", { Kategorie: cat.name, Frage: l.t, Lösung: l.a, Spielerantwort: l.given })}<span class="du-stand">${stand}</span></div><span class="fw-sbar"><i></i></span></div>`;
     } else if (st.step === "final") {
       const rank = st.seats.slice().sort((a, b) => (st.score[b] || 0) - (st.score[a] || 0));
       const w = st.winners || [];

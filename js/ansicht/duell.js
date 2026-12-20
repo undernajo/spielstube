@@ -44,6 +44,7 @@
     const badRow = (st.step === "roundEnd" || st.step === "final") && st.result && st.result.why === "wrong" && last && last.text
       ? `<li class="du-row bad"><span class="du-no">✗</span><span class="du-t">${esc(last.text)}</span></li>` : "";
     const why = { wrong: "gehört nicht dazu", dup: "wurde schon genannt", time: "", full: "" };
+    const review = ["roundEnd", "final"].includes(st.step) ? ai.check("duell", { Thema: st.list.q, Kategorie: st.list.cat, Einschränkungen: st.list.note, Liste: st.items.map(x => x.t).filter(Boolean), LetzteAntwort: last?.text, Grund: why[st.result.why] }) : "";
     let action = "";
     if (st.step === "turn") {
       action = myTurn
@@ -69,10 +70,10 @@
       const iLost = seated && !iWon;
       if (st.step === "roundEnd" && !r.voided) action = `<div class="du-score ${r.winner === st.seats[1] ? "from-r" : ""} ${iLost ? "lose" : ""}" style="--pc:${colorOf(r.winner)}">
           <span class="du-plq">${iLost ? "✗" : "+1"}</span><h3>${iWon ? "Punkt für dich!" : `Punkt für ${esc(nameOf(r.winner))}`}</h3><p>${why2}</p>
-          <div class="du-score-nb">${seated || G.isHost ? `<button id="du-next" class="btn primary next-btn">Nächste Runde</button>` : ""}<span class="du-stand">Stand ${st.score[st.seats[0]]} : ${st.score[st.seats[1]]}</span></div></div>`;
+          <div class="du-score-nb">${seated || G.isHost ? `<button id="du-next" class="btn primary next-btn">Nächste Runde</button>` : ""}${review}<span class="du-stand">Stand ${st.score[st.seats[0]]} : ${st.score[st.seats[1]]}</span></div></div>`;
       else if (st.step === "roundEnd") action = `<div class="banner"><b>Runde zählt nicht</b><div class="small">${reason}</div>
-          <div class="banner-actions">${seated || G.isHost ? `<button id="du-next" class="btn primary next-btn">Nächste Runde</button>` : ""}</div></div>`;
-      else action = G.podiumHtml({ items: st.seats.map((id) => ({ id, name: nameOf(id), pts: st.score[id] || 0, txt: `${st.score[id] || 0} Punkte` })), winners: [r.winner], restartId: "du-restart", info: reason });
+          <div class="banner-actions">${seated || G.isHost ? `<button id="du-next" class="btn primary next-btn">Nächste Runde</button>` : ""}${review}</div></div>`;
+      else action = G.podiumHtml({ items: st.seats.map((id) => ({ id, name: nameOf(id), pts: st.score[id] || 0, txt: `${st.score[id] || 0} Punkte` })), winners: [r.winner], restartId: "du-restart", info: reason, extraActions: review });
     }
     const log = st.moves.slice().reverse().slice(0, 4).map((m) => `<li style="--pc:${colorOf(m.by)}"><i class="pdot"></i>${esc(nameOf(m.by))}: ${m.text ? `„${esc(m.text)}“` : "keine Antwort"} ${m.ok ? "✓" : "✗"}</li>`).join("");
     app.innerHTML = `
@@ -87,7 +88,7 @@
           <div class="du-sa">${side(st.seats[0])}</div><div class="du-sb">${side(st.seats[1])}</div>
           <div class="du-mid">
           <div class="du-title">${st.list.cat ? `<div class="du-cat">${esc(st.list.cat)}</div>` : ""}<h2>${esc(st.list.q)}</h2><div class="du-count">${st.items.filter((x) => x.by).length} von ${st.items.length} gefunden${st.list.ranked ? " · Antworten erscheinen auf ihrem Platz" : ""}</div>${st.list.note ? `<div class="muted small">${esc(st.list.note)}</div>` : ""}</div>
-          <div class="du-action">${action}${["roundEnd","final"].includes(st.step) ? ai.check("duell", { Thema: st.list.q, Kategorie: st.list.cat, Einschränkungen: st.list.note, Liste: st.items.map(x => x.t).filter(Boolean), LetzteAntwort: last?.text, Grund: why[st.result.why] }) : ""}</div>
+          <div class="du-action">${action}</div>
           <ol class="du-list ${duCols(st.items.length) > 2 ? "many" : ""} ${st.list.ranked ? "ranked" : ""}" style="--cols:${duCols(st.items.length)};--rows:${Math.ceil((st.items.length + (badRow ? 1 : 0)) / duCols(st.items.length))};--mcols:${st.items.length > 10 ? 2 : 1};--mrows:${Math.ceil((st.items.length + (badRow ? 1 : 0)) / (st.items.length > 10 ? 2 : 1))}">${rows}${badRow}</ol>
           ${log ? `<ul class="du-log">${log}</ul>` : ""}
           ${!seated ? `<p class="muted small du-watch">Du schaust zu – es spielen ${esc(nameOf(st.seats[0]))} und ${esc(nameOf(st.seats[1]))}.</p>` : ""}

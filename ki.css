@@ -18,9 +18,35 @@
 }
 .wer-card > .ai-actions .ai-ask { border-radius: 9px 0 0 9px; }
 
-/* Inhaltsprüfung: kompakt, auch in schmalen Auflösungskarten. */
-.ai-check { display: flex; justify-content: center; align-items: center; margin: 6px 0; min-width: 0; }
-.ai-check .ai-actions { max-width: 100%; }
+/* Inhaltsprüfung bleibt eine Nebenaktion, eingebettet in die bestehenden Knopfreihen. */
+.ai-check { display: inline-flex; align-items: center; justify-content: center; flex: 0 1 auto; min-width: 0; max-width: 100%; vertical-align: middle; }
+.ai-check .ai-actions { max-width: 100%; background: rgba(144, 132, 204, .10); border: 1px solid var(--line); color: var(--muted); }
+.ai-check .ai-actions button { min-height: 36px; }
 .ai-check .ai-ask { white-space: normal; min-width: 0; }
 .ai-check .ai-select { flex: none; }
-.au-list .ai-check { grid-column: 1 / -1; }
+.ai-check .ai-actions button:hover, .ai-check .ai-actions button:focus-visible { color: var(--ink); background: rgba(144, 132, 204, .20); }
+/* Helle Wertungskarten (Listen-Duell, Fragewand, Siegesserie). */
+.du-score .ai-check .ai-actions { background: rgba(35, 29, 77, .05); color: #4a4170; border-color: rgba(35, 29, 77, .25); }
+.du-score .ai-check .ai-select { border-left-color: rgba(35, 29, 77, .20); }
+.du-score .ai-check .ai-actions button:hover, .du-score .ai-check .ai-actions button:focus-visible { color: #231d4d; background: rgba(35, 29, 77, .12); }
+.du-score-nb > .ai-check { align-self: center; }
+.fw-score .du-score-nb { justify-content: space-between; }
+.ai-review-actions { align-items: center; }
+.ai-review-actions:empty { display: none; }
+.geo-actions.ai-review-actions, .wer-row.ai-review-actions { justify-content: center; }
+.hl-review-row, .chk-wait:has(.ai-check), .fw-who:has(.ai-check) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 12px; }
+.hl-review-row:not(:has(.ai-check)):has(.hl-status:empty) { display: none; }
+.wer-reveal .ai-check { justify-self: start; margin-top: 6px; }
+.au-list-meta { min-width: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 10px; }
+.au-list-meta small { overflow-wrap: anywhere; }
+.au-list li:has(.ai-check) { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.3fr); }
+@media (max-width: 640px) {
+  .au-list li:has(.ai-check) { grid-template-columns: auto minmax(0, 1fr); }
+  .au-list-meta { grid-column: 2; justify-content: flex-start; }
+  .au-list-meta small { text-align: left; }
+}
+@media (max-width: 560px) {
+  .du-score-nb { justify-content: center; }
+  .fw-score .du-score-nb { justify-content: center; }
+  .du-score-nb > .du-stand { flex: 1 1 100%; text-align: center; }
+}

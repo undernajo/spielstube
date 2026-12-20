@@ -115,7 +115,7 @@
         <div class="geo-bar">
           <div class="geo-target"><div class="map-heading"><span class="game-label">Auflösung · Runde ${st.round}/${st.rounds}</span>${G.regionLineHtml(st.regionName)}</div><div class="geo-name">${esc(st.place.name)}</div></div>
           <div class="geo-results">${geoResults(v, st)}</div>
-          <div class="geo-actions">${ai.check(oben ? "oben" : "geo", { Region: st.regionName, Ort: st.place.name, Art: st.place.kind, Koordinaten: st.answer })}${G.nextBtnsHtml({ attr: 'id="geo-ready"', hostAttr: 'id="geo-next"', label: st.round >= st.rounds ? "Zum Endstand" : "Nächster Ort", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}</div>
+          <div class="geo-actions ai-review-actions">${G.nextBtnsHtml({ attr: 'id="geo-ready"', hostAttr: 'id="geo-next"', label: st.round >= st.rounds ? "Zum Endstand" : "Nächster Ort", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}${ai.check(oben ? "oben" : "geo", { Region: st.regionName, Ort: st.place.name, Art: st.place.kind, Koordinaten: st.answer })}</div>
         </div>
         <div class="geo-wrap"><div id="geo-map" class="geo-map"></div></div>`;
       if (!oben) main = G.pultWrap(main, geoPult(v, st));
