@@ -12,6 +12,8 @@ window.SCHLAU10_WAND = [
       { t: "Zu welchem Staat gehört Südtirol?", a: "Italien", c: ["Österreich","Schweiz","Italien","Deutschland"] },
       { t: "Zu welchem Gebirge gehören der Langkofel und der Rosengarten?", a: "Dolomiten", c: ["Dolomiten","Ötztaler Alpen","Karwendel","Ortlergruppe"] },
       { overlap: true, t: "Wie heißt der Pass, über den Autobahn und Bahn von Südtirol nach Nordtirol führen?", a: "Brenner", alt: ["Brennerpass"] },
+      { t: "Welche Farbe hat der berühmte Laaser Marmor?", a: "Weiß", c: ["Grau","Schwarz","Weiß","Rot"] },
+      { t: "Welche Seilbahn-Bauart hat die Mendelbahn auf ihren Schienen?", a: "Standseilbahn" },
     ],
     20: [
       { overlap: true, t: "Welcher Berg ist mit 3905 Metern der höchste Südtirols?", a: "Ortler" },
@@ -22,6 +24,10 @@ window.SCHLAU10_WAND = [
       { t: "Welche Sprache ist neben Deutsch und Italienisch in Gröden und im Gadertal Amtssprache?", a: "Ladinisch" },
       { t: "In welchem Tal liegen St. Ulrich, St. Christina und Wolkenstein?", a: "Gröden", alt: ["Grödnertal","Grödental","Val Gardena"] },
       { overlap: true, t: "Wer führte 1809 den Tiroler Aufstand gegen Bayern und Franzosen an?", a: "Andreas Hofer", alt: ["Hofer"] },
+      { t: "Welches Dorf im Eisacktal ist für seinen auffallend schiefen Kirchturm bekannt?", a: "Barbian", alt: ["Barbiano"] },
+      { t: "Welche Obstsorte wird getrocknet als „Kloatze“ bezeichnet?", a: "Birne", alt: ["Dörrbirne","getrocknete Birne"] },
+      { t: "Welche Burg bei Schluderns ist vor allem wegen ihrer historischen Rüstkammer bekannt?", a: "Churburg", alt: ["Schloss Churburg"] },
+      { t: "Zu welcher Gesteinsgruppe gehört der typische Bozner Porphyr?", a: "Vulkangesteine", alt: ["Vulkangestein","Magmatische Gesteine","Magmatit"] },
     ],
     30: [
       { overlap: true, t: "In welchem Jahr wurde Ötzi gefunden?", a: "1991" },
@@ -33,6 +39,11 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Welcher Pass verbindet Gröden mit dem Gadertal?", a: "Grödner Joch", alt: ["Grödnerjoch","Passo Gardena"] },
       { t: "Wie heißt der Hauptort des Vinschgaus, Sitz der Bezirksgemeinschaft?", a: "Schlanders", alt: ["Silandro"] },
       { overlap: true, t: "Wie heißt der für seine Farben berühmte Bergsee am Fuß des Latemar?", a: "Karersee", alt: ["Karer See","Lago di Carezza"] },
+      { t: "Wie heißt die Schlucht bei Aldein, in deren Gestein sich Spuren urzeitlicher Tiere finden?", a: "Bletterbachschlucht", alt: ["Bletterbach","Geoparc Bletterbach"] },
+      { t: "Wie heißt die Burgruine auf einem Felsen oberhalb von Salurn?", a: "Haderburg", alt: ["Schloss Salurn"] },
+      { t: "Welches Tal ist besonders für die Herstellung von duftendem Latschenkiefernöl bekannt?", a: "Sarntal", alt: ["Sarentino"] },
+      { t: "Von welchem Vogel stammen traditionell die Federkiele für die Südtiroler Federkielstickerei?", a: "Pfau", alt: ["Pfauenfedern","Pfauenfeder"] },
+      { t: "Wie heißt der Wanderweg, der im Eisacktal nach der Edelkastanie benannt ist?", a: "Keschtnweg", alt: ["Kastanienweg","Eisacktaler Keschtnweg"] },
     ],
     50: [
       { overlap: true, t: "In welchem Jahr trat das Zweite Autonomiestatut für Südtirol in Kraft?", a: "1972" },
@@ -44,6 +55,10 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt die typische Südtiroler Rotweinsorte, aus der der Kalterersee-Wein gekeltert wird?", a: "Vernatsch", alt: ["Schiava","Trollinger"] },
       { overlap: true, t: "Welcher Kapuzinerpater kämpfte 1809 an der Seite von Andreas Hofer?", a: "Joachim Haspinger", alt: ["Haspinger","Pater Haspinger"] },
       { t: "Mit wem bestieg Reinhold Messner 1978 den Mount Everest ohne Flaschensauerstoff?", a: "Peter Habeler", alt: ["Habeler"] },
+      { t: "Nach welchem Bildschnitzer ist der berühmte gotische Flügelaltar von Niederlana benannt?", a: "Hans Schnatterpeck", alt: ["Schnatterpeck"] },
+      { t: "Welches Renaissance-Schloss diente bis 1803 als Sommersitz der Brixner Fürstbischöfe?", a: "Schloss Velthurns", alt: ["Velthurns","Castel Velturno"] },
+      { t: "Welcher Südtiroler Ort ist für die Wandmalereien des karolingischen Kirchleins St. Benedikt bekannt?", a: "Mals", alt: ["Malles"] },
+      { t: "Wie heißt das Schloss bei Völs, das mit dem Landeshauptmann Leonhard von Völs verbunden ist?", a: "Prösels", alt: ["Schloss Prösels","Presule"] },
     ],
   } },
   { key: "essen", ico: "🍝", name: "Essen & Trinken", q: {
@@ -55,6 +70,9 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Aus welchem Land stammt Sushi?", a: "Japan", c: ["China","Japan","Korea","Thailand"] },
       { t: "Woraus wird Butter hergestellt?", a: "Rahm", alt: ["Sahne","Milch"], c: ["Rahm","Öl","Eiern","Mehl"] },
       { overlap: true, t: "Wie heißen die Brotknödel mit Speckwürfeln, ein Südtiroler Klassiker?", a: "Speckknödel" },
+      { t: "Wie nennt man den Vorgang, bei dem Schokolade durch kontrolliertes Erwärmen und Abkühlen ihren typischen Glanz erhält?", a: "Temperieren", c: ["Temperieren","Blanchieren","Karamellisieren","Fermentieren"] },
+      { t: "Wie nennt man gestampfte, gekochte Kartoffeln mit Milch und Butter?", a: "Kartoffelpüree", c: ["Kartoffelgratin","Kartoffelsalat","Kartoffelknödel","Kartoffelpüree"] },
+      { t: "In welcher Flüssigkeit werden Essiggurken typischerweise eingelegt?", a: "Essig", alt: ["Essigsud","Essigwasser"] },
     ],
     20: [
       { overlap: true, t: "Welche Nuss ist die Hauptzutat von Marzipan?", a: "Mandel", alt: ["Mandeln"] },
@@ -65,6 +83,10 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wie heißt der Südtiroler Herbstbrauch mit neuem Wein, Kastanien und Hausmannskost?", a: "Törggelen", alt: ["Toerggelen"] },
       { t: "Aus welchem Getreide wird Polenta gekocht?", a: "Mais", alt: ["Maisgrieß"] },
       { overlap: true, t: "Wie heißt das dünne, knusprige Südtiroler Fladenbrot aus Roggenmehl?", a: "Schüttelbrot" },
+      { t: "Wie nennt man die dünne äußere, farbige Schale von Zitronen, die man zum Aromatisieren abreibt?", a: "Zeste", alt: ["Zitronenzeste","Zitronenschale"] },
+      { t: "Wie nennt man die klare Flüssigkeit, die bei der Käseherstellung vom Käsebruch getrennt wird?", a: "Molke" },
+      { t: "Welcher italienische Reis eignet sich besonders für Risotto: Arborio oder Basmati?", a: "Arborio" },
+      { t: "Welche Sauce aus Eigelb und Öl wird oft zu Pommes serviert?", a: "Mayonnaise", alt: ["Mayo"] },
     ],
     30: [
       { overlap: true, t: "Welche Hülsenfrucht ist die Hauptzutat von Hummus?", a: "Kichererbsen", alt: ["Kichererbse"] },
@@ -76,6 +98,9 @@ window.SCHLAU10_WAND = [
       { t: "Aus der Wurzel welcher Pflanze wird Tapioka gewonnen?", a: "Maniok", alt: ["Cassava","Kassava","Yuca"] },
       { t: "Wie heißt die italienische Nachspeise aus „gekochter Sahne“?", a: "Panna cotta", alt: ["Pannacotta"] },
       { t: "Wie heißt der spanische Schinken von schwarzen, mit Eicheln gemästeten Schweinen?", a: "Jamón Ibérico", alt: ["Jamon Iberico","Ibérico","Iberico","Pata Negra"] },
+      { t: "Welche Hülsenfrucht wird traditionell für das ägyptische Gericht Ta'meya verwendet?", a: "Ackerbohne", alt: ["Dicke Bohne","Favabohne","Saubohne"] },
+      { t: "Wie heißt der dünne Teig, der in vielen Schichten für Baklava verwendet wird?", a: "Filoteig", alt: ["Filo","Yufka","Phylloteig"] },
+      { t: "Wie nennt man das Garen von Lebensmitteln in einem verschlossenen Beutel bei kontrollierter Wassertemperatur?", a: "Sous-vide", alt: ["Vakuumgaren"] },
     ],
     50: [
       { t: "Aus welchem Teil der Pflanze wird Zimt gewonnen?", a: "Rinde", alt: ["Baumrinde"] },
@@ -87,6 +112,8 @@ window.SCHLAU10_WAND = [
       { t: "In welcher Region Italiens wird der Parmigiano Reggiano hergestellt?", a: "Emilia-Romagna", alt: ["Emilia Romagna","Emilia"] },
       { t: "Welches Gewürz gilt nach Safran und Vanille als das drittteuerste der Welt?", a: "Kardamom", alt: ["Kardamon"] },
       { t: "Wie heißt der Südtiroler Kuchen aus Buchweizenmehl, gefüllt mit Preiselbeermarmelade?", a: "Buchweizentorte", alt: ["Schwarzplententorte","Buchweizenkuchen"] },
+      { t: "Wie heißt die französische Mischung aus Sellerie, Karotte und Zwiebel, die als Geschmacksgrundlage dient?", a: "Mirepoix" },
+      { t: "Welcher aus Schafsmilch hergestellte Hartkäse ist typisch für die römische Küche, etwa für Cacio e pepe?", a: "Pecorino Romano", alt: ["Pecorino"] },
     ],
   } },
   { key: "berge", ico: "⛷️", name: "Berge & Winter", q: {
@@ -97,6 +124,7 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wie heißt das Fahrzeug, das nachts die Pisten präpariert?", a: "Pistenraupe", alt: ["Pistenbully","Pistengerät"], c: ["Pistenraupe","Schneefräse","Traktor","Bagger"] },
       { t: "Wie viele Stöcke benutzt man normalerweise beim Skifahren?", a: "2", alt: ["zwei"], c: ["1","2","3","4"] },
       { t: "Woraus wird ein Iglu gebaut?", a: "Schnee", alt: ["Schneeblöcke"], c: ["Eis","Holz","Schnee","Fell"] },
+      { t: "Wie nennt man die Linie auf einer Karte, die Punkte gleicher Höhe verbindet?", a: "Höhenlinie", c: ["Längengrad","Höhenlinie","Maßstabsleiste","Höhenmarke"] },
     ],
     20: [
       { t: "Wie heißt der höchste Berg der Alpen?", a: "Mont Blanc", alt: ["Monte Bianco"] },
@@ -107,6 +135,8 @@ window.SCHLAU10_WAND = [
       { t: "Wie nennt man die Höhe, oberhalb der keine Bäume mehr wachsen?", a: "Baumgrenze", alt: ["Waldgrenze"] },
       { overlap: true, t: "Wie heißt der warme, trockene Fallwind in den Alpen?", a: "Föhn", alt: ["Foehn"] },
       { overlap: true, t: "Welcher Südtiroler bestieg als Erster alle 14 Achttausender?", a: "Reinhold Messner", alt: ["Messner"] },
+      { t: "Welches Material verwenden Bergsteiger bei einem Klettersteig als fest installierte Sicherung entlang der Route?", a: "Stahlseil", alt: ["Drahtseil","Seil"] },
+      { t: "Wie nennt man eine tiefe Spalte im Eis eines Gletschers?", a: "Gletscherspalte", alt: ["Eisspalte"] },
     ],
     30: [
       { t: "Wie heißt der zweithöchste Berg der Erde?", a: "K2" },
@@ -118,6 +148,7 @@ window.SCHLAU10_WAND = [
       { t: "Welches Gebirge gilt als Grenze zwischen Europa und Asien?", a: "Ural" },
       { t: "Wie heißt der größte Gletscher Österreichs, am Fuß des Großglockners?", a: "Pasterze" },
       { t: "Welche Sportart wird bei der Nordischen Kombination mit dem Skispringen kombiniert?", a: "Langlauf", alt: ["Skilanglauf"] },
+      { t: "Was kleben Skitourengeher unter die Ski, damit sie beim Aufstieg nicht zurückrutschen?", a: "Steigfell", alt: ["Fell","Skifell","Tourenfell"] },
     ],
     50: [
       { t: "Wie viele Achttausender gibt es auf der Erde?", a: "14", alt: ["vierzehn"] },
@@ -139,6 +170,8 @@ window.SCHLAU10_WAND = [
       { t: "Welches ist das flächenmäßig größte Land der Erde?", a: "Russland", c: ["China","USA","Kanada","Russland"] },
       { t: "Auf welchem Kontinent liegt Ägypten?", a: "Afrika", c: ["Asien","Afrika","Europa","Australien"] },
       { overlap: true, t: "Welcher Fluss fließt durch Wien?", a: "Donau", c: ["Rhein","Donau","Elbe","Inn"] },
+      { t: "Welche Landessprache wird in den Niederlanden überwiegend gesprochen?", a: "Niederländisch", c: ["Dänisch","Schwedisch","Niederländisch","Französisch"] },
+      { t: "Welche europäische Metropole entstand durch die Vereinigung von Buda, Óbuda und Pest?", a: "Budapest", c: ["Budapest","Belgrad","Wien","Bratislava"] },
     ],
     20: [
       { t: "Wie heißt die Hauptstadt Australiens?", a: "Canberra", c: ["Sydney","Melbourne","Canberra","Perth"] },
@@ -159,6 +192,7 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt die Hauptstadt von Marokko?", a: "Rabat" },
       { overlap: true, t: "Welcher Fluss fließt durch Prag?", a: "Moldau", alt: ["Vltava"] },
       { t: "Wie heißt die Hauptstadt Brasiliens?", a: "Brasília", alt: ["Brasilia"] },
+      { t: "Wie heißt die Meerenge zwischen Sizilien und dem italienischen Festland?", a: "Straße von Messina", alt: ["Messinastraße"] },
     ],
     50: [
       { t: "Durch wie viele Länder fließt die Donau?", a: "10", alt: ["zehn"] },
@@ -170,6 +204,9 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt die Hauptstadt von Bhutan?", a: "Thimphu", alt: ["Thimpu"] },
       { overlap: true, t: "Welcher Staat liegt vollständig innerhalb von Südafrika?", a: "Lesotho" },
       { t: "Welches Land hat die längste Küstenlinie der Welt?", a: "Kanada" },
+      { t: "Welche afrikanische Inselgruppe liegt vor der Nordwestküste Madagaskars und gab einem souveränen Inselstaat seinen Namen?", a: "Komoren", alt: ["Komoreninseln"] },
+      { t: "Wie heißt die Inselgruppe vor der Küste Ecuadors, die für ihre endemischen Tierarten bekannt ist?", a: "Galapagosinseln", alt: ["Galápagos","Galapagos"] },
+      { t: "Welches Land hat als Hauptstadt Bandar Seri Begawan?", a: "Brunei" },
     ],
   } },
   { key: "geschichte", ico: "📜", name: "Geschichte", q: {
@@ -180,6 +217,8 @@ window.SCHLAU10_WAND = [
       { t: "Wer war der erste Präsident der USA?", a: "George Washington", alt: ["Washington"], c: ["Abraham Lincoln","George Washington","Thomas Jefferson","John Adams"] },
       { t: "Welches Schiff sank 1912 nach dem Zusammenstoß mit einem Eisberg?", a: "Titanic", c: ["Titanic","Lusitania","Bismarck","Britannic"] },
       { t: "Welchen Kontinent erreichte Kolumbus 1492?", a: "Amerika", c: ["Amerika","Australien","Afrika","Asien"] },
+      { t: "Welche antike Stadt wurde in der Sage durch ein hölzernes Pferd erobert?", a: "Troja", c: ["Sparta","Korinth","Athen","Troja"] },
+      { t: "Wie nennt man das Bauwerk, das die Römer zur Überleitung von Wasser über Täler errichteten?", a: "Aquädukt", c: ["Amphitheater","Aquädukt","Basilika","Triumphbogen"] },
     ],
     20: [
       { t: "In welchem Jahr endete der Zweite Weltkrieg?", a: "1945" },
@@ -189,6 +228,9 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wer erfand in Europa den Buchdruck mit beweglichen Lettern?", a: "Johannes Gutenberg", alt: ["Gutenberg"] },
       { t: "Wer war der erste Bundeskanzler der Bundesrepublik Deutschland?", a: "Konrad Adenauer", alt: ["Adenauer"] },
       { overlap: true, t: "Unter welchem Spitznamen ist Kaiserin Elisabeth von Österreich bekannt?", a: "Sisi", alt: ["Sissi"] },
+      { t: "Welche politische Umwälzung begann 1789 mit der Einberufung der französischen Generalstände?", a: "Französische Revolution", alt: ["Revolution"] },
+      { t: "Welche Dynastie errichtete das berühmte Mausoleum Taj Mahal?", a: "Moguln", alt: ["Mogul-Dynastie","Mogulreich"] },
+      { t: "Welche europäische Stadt war 1517 der Wirkungsort Martin Luthers und seiner 95 Thesen?", a: "Wittenberg" },
     ],
     30: [
       { t: "Welche Königin von Frankreich wurde 1793 hingerichtet?", a: "Marie Antoinette" },
@@ -200,6 +242,7 @@ window.SCHLAU10_WAND = [
       { t: "Wie hieß der erste römische Kaiser?", a: "Augustus", alt: ["Octavian","Oktavian"] },
       { t: "Welcher Kaiser ließ den Bau des Kolosseums beginnen?", a: "Vespasian" },
       { t: "Wer war von 1970 bis 1983 Bundeskanzler Österreichs?", a: "Bruno Kreisky", alt: ["Kreisky"] },
+      { t: "Welcher Engländer ließ 1086 das Domesday Book erstellen?", a: "Wilhelm der Eroberer", alt: ["Wilhelm I.","William the Conqueror"] },
     ],
     50: [
       { t: "In welchem Jahr fand die Schlacht bei Waterloo statt?", a: "1815" },
@@ -211,6 +254,7 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt die Schlacht von 1683, mit der die zweite Belagerung Wiens durch die Osmanen endete?", a: "Schlacht am Kahlenberg", alt: ["Kahlenberg","Schlacht bei Wien"] },
       { t: "In welchem Jahr endete das Weströmische Reich?", a: "476" },
       { t: "Welcher Tiroler Landesfürst wurde „Friedl mit der leeren Tasche“ genannt?", a: "Friedrich IV.", alt: ["Friedrich IV","Friedrich der Vierte","Herzog Friedrich IV."] },
+      { t: "Welcher Friedensschluss beendete 1648 den Dreißigjährigen Krieg?", a: "Westfälischer Frieden", alt: ["Westfälischer Friede"] },
     ],
   } },
   { key: "natur", ico: "🦊", name: "Natur & Tiere", q: {
@@ -222,6 +266,9 @@ window.SCHLAU10_WAND = [
       { t: "Welcher Vogel kann nicht fliegen, aber hervorragend tauchen?", a: "Pinguin", c: ["Albatros","Pinguin","Möwe","Storch"] },
       { t: "Was stellen Bienen aus Blütennektar her?", a: "Honig", c: ["Honig","Seide","Sirup","Zucker"] },
       { t: "Wie nennt man ein junges Pferd?", a: "Fohlen", alt: ["Füllen"] },
+      { t: "Wie nennt man das harte Gehäuse, das viele Landschnecken auf dem Rücken tragen?", a: "Schneckenhaus", c: ["Panzerplatte","Kokon","Schneckenhaus","Hautschuppe"] },
+      { t: "Welches Tier baut aus Wachs Waben, um Nachwuchs und Vorräte unterzubringen?", a: "Biene", c: ["Biene","Hummel","Ameise","Spinne"] },
+      { t: "Wie wird die Säugetierfamilie genannt, zu der Wölfe, Füchse und Schakale gehören?", a: "Hunde", c: ["Katzen","Marder","Bären","Hunde"] },
     ],
     20: [
       { t: "Welches Säugetier kann als einziges aktiv fliegen?", a: "Fledermaus", alt: ["Fledermäuse"] },
@@ -231,6 +278,9 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Welcher heimische Nadelbaum verliert im Herbst seine Nadeln?", a: "Lärche", alt: ["Laerche"] },
       { overlap: true, t: "Welche Alpenblume mit weißen, filzigen Blüten gilt als Symbol der Berge?", a: "Edelweiß", alt: ["Edelweiss"] },
       { t: "Welches ist das größte Tier, das je gelebt hat?", a: "Blauwal" },
+      { t: "Wie nennt man Pflanzen, die ihren Lebenszyklus innerhalb eines Wachstumsjahres abschließen?", a: "Einjährige Pflanzen", alt: ["Einjährige"] },
+      { t: "Wie nennt man die Blätter von Farnen in ihrer typischen gefiederten Form?", a: "Wedel", alt: ["Farnwedel"] },
+      { t: "Wie heißt der Winterzustand vieler wechselwarmer Tiere, in dem sie sich kaum bewegen können?", a: "Winterstarre", alt: ["Kältestarre"] },
     ],
     30: [
       { overlap: true, t: "Wie viele Herzen hat ein Oktopus?", a: "3", alt: ["drei"] },
@@ -242,6 +292,9 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wie nennt man die Umwandlung einer Raupe in einen Schmetterling?", a: "Metamorphose", alt: ["Verwandlung"] },
       { t: "Wie nennt man Tiere, die sowohl Pflanzen als auch Fleisch fressen?", a: "Allesfresser", alt: ["Omnivoren","Omnivore"] },
       { t: "Welches ist das größte Raubtier an Land?", a: "Eisbär", alt: ["Eisbaer"] },
+      { t: "Wie nennt man eine Lebensgemeinschaft zwischen Arten, bei der beide Partner profitieren?", a: "Symbiose", alt: ["Mutualismus"] },
+      { t: "Welche Pilz-Pflanzen-Partnerschaft verbessert oft die Aufnahme von Wasser und Mineralstoffen an den Wurzeln?", a: "Mykorrhiza" },
+      { t: "Wie nennt man Tiere, bei denen ein Individuum sowohl männliche als auch weibliche Fortpflanzungsorgane besitzt?", a: "Zwitter", alt: ["Hermaphrodit"] },
     ],
     50: [
       { t: "Welches Landsäugetier ist mit rund 22 Monaten am längsten trächtig?", a: "Elefant", alt: ["Afrikanischer Elefant"] },
@@ -253,6 +306,8 @@ window.SCHLAU10_WAND = [
       { t: "Wie viele Herzkammern hat ein Krokodil?", a: "4", alt: ["vier"] },
       { t: "Zu welcher Gattung gehören Wolf und Haushund (lateinischer Name)?", a: "Canis" },
       { t: "Welches Raubtier ist auf der Erde am weitesten verbreitet?", a: "Rotfuchs", alt: ["Fuchs"] },
+      { t: "Welcher besondere Lebensvorgang erlaubt es Axolotln, ihre äußeren Kiemen auch im Erwachsenenalter zu behalten?", a: "Neotenie", alt: ["Pädomorphose"] },
+      { t: "Wie nennt man die Schutzstrategie, bei der ein harmloses Tier das Aussehen einer wehrhaften Art nachahmt?", a: "Bates'sche Mimikry", alt: ["Mimikry","Batessche Mimikry"] },
     ],
   } },
   { key: "wissenschaft", ico: "🔬", name: "Wissenschaft", q: {
@@ -264,6 +319,9 @@ window.SCHLAU10_WAND = [
       { t: "Welches Gas brauchen wir zum Atmen?", a: "Sauerstoff", c: ["Stickstoff","Sauerstoff","Helium","Kohlendioxid"] },
       { t: "Wie viele Planeten hat unser Sonnensystem?", a: "8", alt: ["acht"], c: ["7","8","9","10"] },
       { overlap: true, t: "Bei wie viel Grad Celsius kocht Wasser auf Meereshöhe?", a: "100", alt: ["hundert"] },
+      { t: "Welche Energieform erzeugt eine Solarzelle direkt aus Licht?", a: "Elektrische Energie", c: ["Wärmeenergie","Elektrische Energie","Schallenergie","Bewegungsenergie"] },
+      { t: "Welches Metall wird wegen seiner guten Leitfähigkeit häufig für Stromkabel verwendet?", a: "Kupfer", c: ["Blei","Zinn","Kupfer","Eisen"] },
+      { t: "Wie nennt man den Vorgang, bei dem eine Flüssigkeit in den gasförmigen Zustand übergeht, ohne zu sieden?", a: "Verdunstung", alt: ["Verdampfung"] },
     ],
     20: [
       { t: "Wer entwickelte die Relativitätstheorie?", a: "Albert Einstein", alt: ["Einstein"] },
@@ -273,6 +331,9 @@ window.SCHLAU10_WAND = [
       { t: "Wer beschrieb die Schwerkraft – angeblich nach einem fallenden Apfel?", a: "Isaac Newton", alt: ["Newton"] },
       { overlap: true, t: "In welcher Einheit wird die elektrische Spannung gemessen?", a: "Volt" },
       { overlap: true, t: "Wie heißt die Galaxie, in der wir leben?", a: "Milchstraße", alt: ["Milchstrasse"] },
+      { t: "Wie heißt das Messgerät, mit dem man elektrische Stromstärke misst?", a: "Amperemeter", alt: ["Strommessgerät"] },
+      { t: "Wie nennt man Atome desselben Elements, die sich in ihrer Neutronenzahl unterscheiden?", a: "Isotope", alt: ["Isotop"] },
+      { t: "Welcher Stoff entsteht an einer Eisenoberfläche durch Reaktion mit Sauerstoff und Wasser?", a: "Rost", alt: ["Eisenrost","Eisenoxid"] },
     ],
     30: [
       { t: "Welches chemische Element hat das Zeichen Au?", a: "Gold" },
@@ -284,6 +345,9 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "In welcher Einheit wird die Frequenz gemessen?", a: "Hertz", alt: ["Hz"] },
       { t: "Welcher Planet hat die meisten bekannten Monde?", a: "Saturn" },
       { t: "Was misst man mit der Richterskala?", a: "Erdbeben", alt: ["Stärke von Erdbeben","Erdbebenstärke","die Stärke von Erdbeben"] },
+      { t: "Wie heißt die Ablenkung von Lichtstrahlen beim Übergang zwischen Luft und Glas?", a: "Brechung", alt: ["Lichtbrechung","Refraktion"] },
+      { t: "Welche Größe bezeichnet das Verhältnis von Masse zu Volumen?", a: "Dichte" },
+      { t: "Welche chemische Bindung entsteht durch gemeinsam genutzte Elektronenpaare?", a: "Kovalente Bindung", alt: ["Atombindung","Elektronenpaarbindung"] },
     ],
     50: [
       { t: "Wer stellte 1869 das Periodensystem der Elemente auf?", a: "Dmitri Mendelejew", alt: ["Mendelejew","Mendeleev","Mendelejeff"] },
@@ -295,6 +359,8 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Nach welchem Physiker ist die Unschärferelation benannt?", a: "Werner Heisenberg", alt: ["Heisenberg"] },
       { t: "Welches chemische Zeichen hat Natrium?", a: "Na" },
       { overlap: true, t: "Wie heißt der Stern, der der Sonne am nächsten ist?", a: "Proxima Centauri", alt: ["Proxima"] },
+      { t: "Welche physikalische Konstante verbindet die Frequenz eines Photons mit seiner Energie?", a: "Planck-Konstante", alt: ["Plancksches Wirkungsquantum","Plancksche Konstante","h"] },
+      { t: "Wie heißt die SI-Einheit der elektrischen Kapazität?", a: "Farad", alt: ["F"] },
     ],
   } },
   { key: "sprache", ico: "🗣️", name: "Sprache & Wörter", q: {
@@ -306,6 +372,8 @@ window.SCHLAU10_WAND = [
       { t: "Was heißt das italienische Wort „grazie“?", a: "danke", c: ["bitte","danke","hallo","tschüss"] },
       { t: "Wie lautet die Mehrzahl von „Kaktus“?", a: "Kakteen", alt: ["Kaktusse"], c: ["Kakteen","Kaktis","Kaktussen","Kaktüsse"] },
       { t: "Was heißt „Bahnhof“ auf Italienisch?", a: "stazione" },
+      { t: "Welches Satzzeichen steht am Ende eines Ausrufes?", a: "Ausrufezeichen", c: ["Ausrufezeichen","Fragezeichen","Komma","Doppelpunkt"] },
+      { t: "Wie nennt man die Mehrzahl eines Substantivs?", a: "Plural", c: ["Genitiv","Singular","Infinitiv","Plural"] },
     ],
     20: [
       { t: "Wie nennt man ein Wort, das vorwärts wie rückwärts gleich lautet, etwa „Otto“?", a: "Palindrom" },
@@ -325,6 +393,7 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt das Satzzeichen „;“?", a: "Semikolon", alt: ["Strichpunkt"] },
       { t: "Wie viele Landessprachen hat die Schweiz?", a: "4", alt: ["vier"] },
       { t: "Aus welcher Sprache stammt das Wort „Tsunami“?", a: "Japanisch" },
+      { t: "Wie nennt man die absichtliche Verkleinerungsform eines Wortes, etwa „Häuschen“?", a: "Diminutiv", alt: ["Verkleinerungsform"] },
     ],
     50: [
       { t: "Was bedeutet „veni, vidi, vici“?", a: "Ich kam, ich sah, ich siegte", alt: ["kam sah siegte"] },
@@ -347,6 +416,9 @@ window.SCHLAU10_WAND = [
       { t: "Womit spielt man Eishockey?", a: "Puck", c: ["Ball","Puck","Federball","Kugel"] },
       { t: "In welcher Sportart gibt es ein „Hole-in-One“?", a: "Golf", c: ["Golf","Tennis","Cricket","Polo"] },
       { t: "Wie viele Minuten dauert ein Fußballspiel regulär?", a: "90", alt: ["neunzig"] },
+      { t: "Bei welcher Sportart versucht man, einen Federball über ein Netz zu schlagen?", a: "Badminton", c: ["Squash","Badminton","Tennis","Tischtennis"] },
+      { t: "Wie heißt die Vertiefung neben der Bowlingbahn, in die eine fehlgeleitete Kugel rollen kann?", a: "Rinne", c: ["Strike","Pin","Rinne","Spare"] },
+      { t: "Wie heißt ein Tor, das ein Spieler versehentlich für die gegnerische Mannschaft erzielt?", a: "Eigentor", c: ["Eigentor","Abseitstor","Freistoß","Elfmetertor"] },
     ],
     20: [
       { overlap: true, t: "Wie viele Spieler einer Volleyballmannschaft stehen auf dem Feld?", a: "6", alt: ["sechs"] },
@@ -357,6 +429,8 @@ window.SCHLAU10_WAND = [
       { t: "In welcher Stadt fanden die Olympischen Sommerspiele 2024 statt?", a: "Paris" },
       { t: "Wie heißt die höchste Spielklasse im italienischen Fußball?", a: "Serie A" },
       { t: "Welcher Deutsche wurde siebenmal Formel-1-Weltmeister?", a: "Michael Schumacher", alt: ["Schumacher"] },
+      { t: "In welcher Leichtathletikdisziplin überquert man eine Latte mithilfe einer elastischen Stange?", a: "Stabhochsprung" },
+      { t: "Wie nennt man die Linie beim Handball, an der der Torraum beginnt, nach ihrer Entfernung zum Tor?", a: "Sechs-Meter-Linie", alt: ["6-Meter-Linie","6 Meter","Torraumlinie"] },
     ],
     30: [
       { t: "In welcher Disziplin ist der „Fosbury-Flop“ üblich?", a: "Hochsprung" },
@@ -368,6 +442,10 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wie viele Punkte bringt ein Touchdown im American Football?", a: "6", alt: ["sechs"] },
       { t: "Wie heißt das Grand-Slam-Turnier in Paris?", a: "French Open", alt: ["Roland Garros","Roland-Garros"] },
       { overlap: true, t: "Wie viele Spieler einer Eishockeymannschaft stehen gleichzeitig auf dem Eis (mit Torwart)?", a: "6", alt: ["sechs"] },
+      { t: "Wie heißt beim Volleyball der spezialisierte Abwehrspieler mit dem andersfarbigen Trikot?", a: "Libero" },
+      { t: "Wie heißt die Disziplin im Bahnradsport, bei der eine Gruppe hinter einem Schrittmacher fährt, bevor das Rennen freigegeben wird?", a: "Keirin" },
+      { t: "Welches Gerät der Rhythmischen Sportgymnastik wird in einer paarweisen Ausführung geschwungen und kann geworfen werden?", a: "Keulen", alt: ["Keule"] },
+      { t: "Wie heißt im Basketball der Regelverstoß, bei dem der Ballführer ohne korrektes Dribbling zu viele Schritte macht?", a: "Schrittfehler", alt: ["Traveling","Travelling"] },
     ],
     50: [
       { t: "Wer hat die meisten olympischen Goldmedaillen gewonnen?", a: "Michael Phelps", alt: ["Phelps"] },
@@ -379,6 +457,8 @@ window.SCHLAU10_WAND = [
       { t: "In welchem Jahr fanden die ersten Olympischen Spiele der Neuzeit statt?", a: "1896" },
       { t: "Welcher Südtiroler wurde 1972 in Sapporo Olympiasieger im Riesentorlauf?", a: "Gustav Thöni", alt: ["Thöni","Thoeni"] },
       { t: "Welches Radrennen wird wegen seines Kopfsteinpflasters „Hölle des Nordens“ genannt?", a: "Paris–Roubaix", alt: ["Paris-Roubaix","Paris Roubaix"] },
+      { t: "Welche Fechtwaffe erlaubt im Gegensatz zum Florett Treffer am gesamten Körper und hat eine größere Glocke?", a: "Degen" },
+      { t: "Wie heißt die Judowurftechnik, deren Name „große Außensichel“ bedeutet?", a: "O-soto-gari", alt: ["Osotogari","O Soto Gari"] },
     ],
   } },
   { key: "film", ico: "🎬", name: "Film & Serien", q: {
@@ -390,6 +470,8 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt der Pixar-Film über einen kleinen Clownfisch?", a: "Findet Nemo", alt: ["Nemo"], c: ["Findet Nemo","Cars","Oben","Ratatouille"] },
       { t: "Welche Farbe haben die Minions?", a: "Gelb", c: ["Grün","Blau","Gelb","Orange"] },
       { t: "Wie heißt die Zauberschule in „Harry Potter“?", a: "Hogwarts" },
+      { t: "Welches Tier ist der Freund Pascal von Rapunzel in Disneys „Rapunzel – Neu verföhnt“?", a: "Chamäleon", c: ["Gecko","Papagei","Frosch","Chamäleon"] },
+      { t: "Zu welcher Tierart gehört König Julien im Film „Madagascar“ genau?", a: "Katta", c: ["Koala","Katta","Waschbär","Erdmännchen"] },
     ],
     20: [
       { t: "Wer spielte Jack in „Titanic“?", a: "Leonardo DiCaprio", alt: ["DiCaprio"] },
@@ -399,6 +481,9 @@ window.SCHLAU10_WAND = [
       { t: "Wer ist der Vater von Luke Skywalker?", a: "Darth Vader", alt: ["Anakin Skywalker","Anakin","Vader"] },
       { overlap: true, t: "In welcher Serie wird der Chemielehrer Walter White zum Drogenkoch?", a: "Breaking Bad" },
       { t: "Wer spielte den Terminator?", a: "Arnold Schwarzenegger", alt: ["Schwarzenegger"] },
+      { t: "Wie heißt das tollpatschige Huhn, das Vaiana auf ihrer Reise begleitet?", a: "Hei Hei", alt: ["Heihei"] },
+      { t: "Welches Instrument spielt der Jazzmusiker Joe Gardner im Pixar-Film „Soul“?", a: "Klavier", alt: ["Piano"] },
+      { t: "Wie heißt die Schülerin, die in „Die Tribute von Panem“ aus Distrikt 12 antritt?", a: "Katniss Everdeen", alt: ["Katniss"] },
     ],
     30: [
       { t: "Wie heißt das Café, in dem sich die Clique in „Friends“ trifft?", a: "Central Perk" },
@@ -409,6 +494,10 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wie heißt der Erfinder der Zeitmaschine in „Zurück in die Zukunft“?", a: "Doc Brown", alt: ["Emmett Brown","Doc","Emmett"] },
       { t: "In welcher Londoner Straße wohnt Sherlock Holmes?", a: "Baker Street", alt: ["221B Baker Street","Bakerstreet"] },
       { overlap: true, t: "Wie heißt der Butler von Batman?", a: "Alfred", alt: ["Alfred Pennyworth"] },
+      { t: "Welchen Namen trägt das Restaurant, in dem Rémy zunächst in „Ratatouille“ kocht?", a: "Gusteau's", alt: ["Gusteaus","Chez Gusteau"] },
+      { t: "In welchem Land spielt der größte Teil des Films „Cinema Paradiso“?", a: "Italien" },
+      { t: "Welche Fähigkeit erlangt die Hauptfigur in „Was Frauen wollen“ durch einen Unfall?", a: "Gedankenlesen", alt: ["Gedanken von Frauen lesen"] },
+      { t: "Welches Musikinstrument steht im Mittelpunkt des Films „Whiplash“?", a: "Schlagzeug", alt: ["Drums"] },
     ],
     50: [
       { t: "Wie heißt der Hund von Tim in „Tim und Struppi“ im französischen Original?", a: "Milou" },
@@ -420,6 +509,8 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "In welchem Jahr kam der erste „Star Wars“-Film ins Kino?", a: "1977" },
       { t: "Welcher italienische Regisseur drehte „La Dolce Vita“?", a: "Federico Fellini", alt: ["Fellini"] },
       { t: "Welcher Film von und mit Roberto Benigni gewann 1999 den Oscar als bester fremdsprachiger Film?", a: "Das Leben ist schön", alt: ["La vita è bella","La vita e bella"] },
+      { t: "Welcher Regisseur drehte den Schwarzweißfilm „Das siebente Siegel“?", a: "Ingmar Bergman", alt: ["Bergman"] },
+      { t: "Wie heißt der Computer an Bord des Raumschiffs Discovery in „2001: Odyssee im Weltraum“?", a: "HAL 9000", alt: ["HAL"] },
     ],
   } },
   { key: "musik", ico: "🎵", name: "Musik", q: {
@@ -431,6 +522,8 @@ window.SCHLAU10_WAND = [
       { t: "Wie nennt man eine Gruppe aus vier Musikern?", a: "Quartett", c: ["Duo","Trio","Quartett","Quintett"] },
       { t: "Wer wird „King of Pop“ genannt?", a: "Michael Jackson", c: ["Elvis Presley","Michael Jackson","Prince","Freddie Mercury"] },
       { t: "Wie heißt die bekannte Volksmusikgruppe aus Kastelruth?", a: "Kastelruther Spatzen", alt: ["Spatzen"] },
+      { t: "Wie nennt man das Zeichen, das eine Note um einen Halbton erhöht?", a: "Kreuz", c: ["Be","Auflösungszeichen","Kreuz","Pause"] },
+      { t: "Welches Musikinstrument hat normalerweise eine runde Membran mit kleinen Schellen am Rand?", a: "Tamburin", c: ["Tamburin","Triangel","Maracas","Xylophon"] },
     ],
     20: [
       { overlap: true, t: "Wer komponierte die Oper „Die Zauberflöte“?", a: "Mozart", alt: ["Wolfgang Amadeus Mozart","W. A. Mozart"] },
@@ -440,6 +533,9 @@ window.SCHLAU10_WAND = [
       { t: "Welches Instrument kommt im Streichquartett zweimal vor?", a: "Geige", alt: ["Violine"] },
       { t: "Aus welcher Stadt stammen die Beatles?", a: "Liverpool" },
       { t: "Wer komponierte „Für Elise“?", a: "Beethoven", alt: ["Ludwig van Beethoven"] },
+      { t: "Wie heißt ein Musikstück, das ausschließlich ohne Gesang vorgetragen wird?", a: "Instrumentalstück", alt: ["Instrumentalmusik","Instrumental"] },
+      { t: "Wie nennt man die Lautstärkeangabe „p“ in Noten?", a: "Piano", alt: ["Leise"] },
+      { t: "Welcher Begriff bezeichnet die Geschwindigkeit eines Musikstücks?", a: "Tempo" },
     ],
     30: [
       { t: "Unter welchem Namen tritt Stefani Germanotta auf?", a: "Lady Gaga" },
@@ -449,6 +545,9 @@ window.SCHLAU10_WAND = [
       { t: "Welche Band veröffentlichte das Album „The Dark Side of the Moon“?", a: "Pink Floyd" },
       { overlap: true, t: "Welches ist das tiefste Streichinstrument im Orchester?", a: "Kontrabass" },
       { t: "Aus welchem Land stammt der Tango?", a: "Argentinien", alt: ["Uruguay"] },
+      { t: "Wie heißt die tiefste gewöhnliche männliche Singstimmlage?", a: "Bass" },
+      { t: "Wie heißt der Musikstil, der mit einer markant verschobenen Offbeat-Betonung in Jamaika entstand und dem Reggae vorausging?", a: "Ska" },
+      { t: "Wie nennt man die Anweisung, einen Ton sehr kurz abzusetzen, statt ihn auszuhalten?", a: "Staccato" },
     ],
     50: [
       { overlap: true, t: "Wie viele Tasten hat ein normales Klavier?", a: "88" },
@@ -460,6 +559,9 @@ window.SCHLAU10_WAND = [
       { t: "Wer komponierte die Melodie von „Stille Nacht“?", a: "Franz Xaver Gruber", alt: ["Gruber","Franz Gruber"] },
       { overlap: true, t: "Wer komponierte die Oper „Carmen“?", a: "Georges Bizet", alt: ["Bizet"] },
       { t: "In welcher Stadt an der ligurischen Küste findet Italiens berühmtestes Schlagerfestival statt?", a: "Sanremo", alt: ["San Remo"] },
+      { t: "Wie heißt die Tonart mit genau drei Kreuzen und Grundton A?", a: "A-Dur", alt: ["A Dur"] },
+      { t: "Wie heißt eine musikalische Form, bei der eine wiederkehrende Hauptmelodie durch verschiedene Zwischenteile unterbrochen wird?", a: "Rondo" },
+      { t: "Wie nennt man in der Musik die Gleichsetzung zweier Noten wie Cis und Des, die auf dem modern gestimmten Klavier dieselbe Taste bezeichnen?", a: "Enharmonische Verwechslung", alt: ["Enharmonik","enharmonisch"] },
     ],
   } },
   { key: "wirtschaft", ico: "💶", name: "Wirtschaft", q: {
@@ -471,6 +573,7 @@ window.SCHLAU10_WAND = [
       { t: "In welchem Land bezahlt man mit dem Pfund Sterling?", a: "Großbritannien", alt: ["Vereinigtes Königreich","UK","England"], c: ["Irland","Großbritannien","Australien","Kanada"] },
       { t: "Welche Steuer steckt im Preis fast jeder Ware, die man kauft?", a: "Mehrwertsteuer", alt: ["MwSt","Umsatzsteuer"], c: ["Mehrwertsteuer","Einkommensteuer","Grundsteuer","Hundesteuer"] },
       { t: "Wie heißt der Handelsplatz für Aktien?", a: "Börse" },
+      { t: "Wie nennt man Geld, das man für geleistete Arbeit regelmäßig erhält?", a: "Lohn", c: ["Zoll","Miete","Dividende","Lohn"] },
     ],
     20: [
       { t: "Wie heißt die Währung Japans?", a: "Yen" },
@@ -479,6 +582,8 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt die Währung der Schweiz?", a: "Franken", alt: ["Schweizer Franken"] },
       { t: "Wie nennt man den Preis, den man für geliehenes Geld zahlt?", a: "Zins", alt: ["Zinsen"] },
       { t: "Wie heißt die erste Kryptowährung, die 2009 startete?", a: "Bitcoin" },
+      { t: "Wie nennt man es, wenn die geplanten Ausgaben eines Staatshaushalts die Einnahmen übersteigen?", a: "Haushaltsdefizit", alt: ["Defizit","Budgetdefizit"] },
+      { t: "Wie heißt ein Gut, das gemeinsam genutzt wird, ohne dass jemand von seiner Nutzung ausgeschlossen werden kann und ohne Rivalität?", a: "Öffentliches Gut", alt: ["Kollektivgut"] },
     ],
     30: [
       { t: "Wofür steht die Abkürzung BIP?", a: "Bruttoinlandsprodukt" },
@@ -488,6 +593,9 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt der wichtigste deutsche Aktienindex?", a: "DAX" },
       { overlap: true, t: "Nach welchem Tier ist ein lange fallender Aktienmarkt benannt?", a: "Bär", alt: ["Baer","Bärenmarkt"] },
       { t: "Wie nennt man ein Wirtschaftssystem, in dem der Staat Produktion und Preise zentral festlegt?", a: "Planwirtschaft", alt: ["Zentralverwaltungswirtschaft"] },
+      { t: "Wie nennt man eine Abgabe, die beim Import von Waren an der Grenze anfallen kann?", a: "Zoll", alt: ["Einfuhrzoll"] },
+      { t: "Welcher Begriff bezeichnet eine Wirtschaftsstruktur mit wenigen großen Anbietern?", a: "Oligopol" },
+      { t: "Wie heißt ein Preisnachlass bei besonders schneller Bezahlung einer Rechnung?", a: "Skonto" },
     ],
     50: [
       { t: "Welcher Ökonom schrieb 1776 „Der Wohlstand der Nationen“?", a: "Adam Smith", alt: ["Smith"] },
@@ -499,6 +607,9 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wie heißt der wichtigste Aktienindex der Börse in Tokio?", a: "Nikkei", alt: ["Nikkei 225"] },
       { t: "In welchem Jahr ging die US-Bank Lehman Brothers pleite?", a: "2008" },
       { t: "Wie heißt die Zentralbank der USA?", a: "Federal Reserve", alt: ["Fed","Federal Reserve System"] },
+      { t: "Wie nennt man in der Ökonomie den Nutzenzuwachs durch den Konsum einer weiteren Einheit eines Gutes?", a: "Grenznutzen", alt: ["Marginalnutzen"] },
+      { t: "Wie heißt es in der Ökonomie, wenn Entscheidungen eines Marktteilnehmers Kosten für unbeteiligte Dritte verursachen?", a: "Negative Externalität", alt: ["Negativer externer Effekt","negative externe Effekte","externe Kosten"] },
+      { t: "Wie nennt man das Zusammenführen aufeinanderfolgender Produktionsstufen innerhalb eines Unternehmens?", a: "Vertikale Integration", alt: ["Vertikalintegration"] },
     ],
   } },
   { key: "koerper", ico: "🫀", name: "Mensch & Körper", q: {
@@ -509,6 +620,8 @@ window.SCHLAU10_WAND = [
       { t: "Mit welchem Organ atmen wir?", a: "Lunge", c: ["Herz","Lunge","Magen","Leber"] },
       { t: "Wo sitzt das Trommelfell?", a: "Ohr", alt: ["im Ohr"], c: ["Auge","Ohr","Nase","Hals"] },
       { overlap: true, t: "Welches Vitamin bildet der Körper mithilfe von Sonnenlicht?", a: "Vitamin D", alt: ["D"], c: ["Vitamin A","Vitamin C","Vitamin D","Vitamin K"] },
+      { t: "Wie heißt die Öffnung in der Mitte der Iris, durch die Licht ins Auge gelangt?", a: "Pupille", c: ["Netzhaut","Pupille","Hornhaut","Sehnerv"] },
+      { t: "Welches Gelenk verbindet Oberarm und Unterarm?", a: "Ellenbogengelenk", c: ["Kniegelenk","Handgelenk","Ellenbogengelenk","Schultergelenk"] },
     ],
     20: [
       { t: "Welches ist das größte Organ des Menschen?", a: "Haut" },
@@ -518,6 +631,9 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Welches Organ reinigt das Blut und bildet den Harn?", a: "Niere", alt: ["Nieren"] },
       { t: "Wie heißt der farbige Teil des Auges?", a: "Iris", alt: ["Regenbogenhaut"] },
       { t: "Wie wird die Erbsubstanz mit drei Buchstaben abgekürzt?", a: "DNA", alt: ["DNS"] },
+      { t: "Wie heißen die Faserstränge, die Muskeln mit Knochen verbinden?", a: "Sehnen", alt: ["Sehne"] },
+      { t: "Welche Zähne befinden sich direkt neben den Schneidezähnen?", a: "Eckzähne", alt: ["Eckzahn"] },
+      { t: "Welche Struktur aus Knorpel verschließt beim Schlucken den Eingang zur Luftröhre?", a: "Kehldeckel", alt: ["Epiglottis"] },
     ],
     30: [
       { t: "Wie heißt der rote Blutfarbstoff?", a: "Hämoglobin", alt: ["Haemoglobin"] },
@@ -527,6 +643,7 @@ window.SCHLAU10_WAND = [
       { t: "In welchem Organ wird die Gallenflüssigkeit gespeichert?", a: "Gallenblase" },
       { t: "Wie heißt die große Schlagader, die direkt aus dem Herzen kommt?", a: "Aorta", alt: ["Hauptschlagader"] },
       { t: "Wie heißt die Fachrichtung der Medizin für Hautkrankheiten?", a: "Dermatologie" },
+      { t: "Wie heißen die winzigen luftgefüllten Bläschen in der Lunge, in denen der Gasaustausch stattfindet?", a: "Alveolen", alt: ["Lungenbläschen"] },
     ],
     50: [
       { t: "Wie heißt der größte Muskel des Menschen?", a: "Gesäßmuskel", alt: ["großer Gesäßmuskel","Gluteus maximus"] },
@@ -538,6 +655,8 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt der längste Nerv des Menschen?", a: "Ischiasnerv", alt: ["Ischias","Nervus ischiadicus"] },
       { t: "Wie heißt der Farbstoff, der die Haut in der Sonne bräunt?", a: "Melanin" },
       { overlap: true, t: "Wie viele Rippenpaare hat ein Mensch normalerweise?", a: "12", alt: ["zwölf","zwoelf"] },
+      { t: "Wie heißt die Klappe zwischen linkem Vorhof und linker Herzkammer?", a: "Mitralklappe", alt: ["Bikuspidalklappe"] },
+      { t: "Welcher Teil des Gehirns verbindet die beiden Großhirnhälften?", a: "Balken", alt: ["Corpus callosum","Hirnbalken"] },
     ],
   } },
   { key: "kunst", ico: "🎨", name: "Kunst & Bücher", q: {
@@ -548,6 +667,8 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wer schrieb „Pippi Langstrumpf“?", a: "Astrid Lindgren", alt: ["Lindgren"], c: ["Astrid Lindgren","Michael Ende","Erich Kästner","Otfried Preußler"] },
       { t: "Welcher Maler schnitt sich der Überlieferung nach ein Stück seines Ohrs ab?", a: "Vincent van Gogh", alt: ["van Gogh"], c: ["Pablo Picasso","Claude Monet","Vincent van Gogh","Salvador Dalí"] },
       { t: "Wie heißen die Brüder, die viele deutsche Märchen gesammelt haben?", a: "Brüder Grimm", alt: ["Grimm","Gebrüder Grimm"], c: ["Brüder Grimm","Brüder Lumière","Brüder Wright","Brüder Marx"] },
+      { t: "Wie nennt man eine Zeichnung, bei der nur die äußeren Umrisse eines Gegenstands zu sehen sind?", a: "Umrisszeichnung", c: ["Umrisszeichnung","Stillleben","Karikatur","Mosaik"] },
+      { t: "Wie heißt bei einem gedruckten Buch die schmale Seite, auf der im Regal normalerweise Titel und Autor zu lesen sind?", a: "Buchrücken", c: ["Vorsatz","Schnitt","Schutzumschlag","Buchrücken"] },
     ],
     20: [
       { t: "Wer schrieb „Faust“?", a: "Goethe", alt: ["Johann Wolfgang von Goethe","Johann Wolfgang Goethe"] },
@@ -557,6 +678,9 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wer schrieb „Romeo und Julia“?", a: "William Shakespeare", alt: ["Shakespeare"] },
       { overlap: true, t: "Welcher Maler ist für seine zerfließenden Uhren bekannt?", a: "Salvador Dalí", alt: ["Dalí","Dali","Salvador Dali"] },
       { t: "Wie heißt der weiße Wal in Herman Melvilles Roman?", a: "Moby Dick", alt: ["Moby-Dick"] },
+      { t: "Welches literarische Genre erzählt oft eine kurze Geschichte mit Tieren und einer moralischen Lehre?", a: "Fabel" },
+      { t: "Wie heißt ein künstlerisches Verfahren, bei dem Ausschnitte aus Papier oder anderen Materialien aufgeklebt werden?", a: "Collage" },
+      { t: "Wie heißt die Maltechnik, bei der dick aufgetragene Farbe sichtbar aus der Oberfläche herausragt?", a: "Impasto", alt: ["Pastose Malerei","pastoser Farbauftrag"] },
     ],
     30: [
       { overlap: true, t: "Wer malte „Der Schrei“?", a: "Edvard Munch", alt: ["Munch"] },
@@ -568,6 +692,11 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt Dantes berühmtestes Werk?", a: "Die Göttliche Komödie", alt: ["Göttliche Komödie","Divina Commedia"] },
       { t: "Welcher Wiener Maler schuf das goldene Gemälde „Der Kuss“?", a: "Gustav Klimt", alt: ["Klimt"] },
       { t: "Welcher Pop-Art-Künstler wurde mit Bildern von Suppendosen berühmt?", a: "Andy Warhol", alt: ["Warhol"] },
+      { t: "Wer schrieb den Roman „Effi Briest“?", a: "Theodor Fontane", alt: ["Fontane"] },
+      { t: "Wie nennt man den breiten Kartonrahmen zwischen Bild und äußerem Bilderrahmen?", a: "Passepartout", alt: ["Passe-Partout"] },
+      { t: "Welche Maltechnik verwendet wasserlösliche Farbe mit transparenten, lasierenden Schichten?", a: "Aquarell", alt: ["Aquarellmalerei"] },
+      { t: "Welche italienische Malerin der Renaissance wirkte am spanischen Hof Philipps II. als Hofdame und schuf Porträts der Königsfamilie?", a: "Sofonisba Anguissola", alt: ["Anguissola"] },
+      { t: "Wie heißt ein Gedicht mit vierzehn Verszeilen in klassischer Form?", a: "Sonett" },
     ],
     50: [
       { t: "Wer schrieb „Der Mann ohne Eigenschaften“?", a: "Robert Musil", alt: ["Musil"] },
@@ -579,6 +708,10 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Wer schuf die berühmte Bronzefigur „Der Denker“?", a: "Auguste Rodin", alt: ["Rodin"] },
       { t: "Welcher Südtiroler Schriftsteller schrieb den Roman „Die Walsche“?", a: "Joseph Zoderer", alt: ["Zoderer"] },
       { t: "Wer schrieb den Roman „Der Name der Rose“?", a: "Umberto Eco", alt: ["Eco"] },
+      { t: "Wer schrieb den Roman „Middlemarch“ unter einem männlichen Pseudonym?", a: "George Eliot", alt: ["Mary Ann Evans","Mary Anne Evans"] },
+      { t: "Welcher Kunstbegriff bezeichnet die täuschend echte Darstellung, etwa eines nur aufgemalten Fensters?", a: "Trompe-l'œil", alt: ["Trompe l'oeil","Trompe-l’oeil","Augentäuschung"] },
+      { t: "Welcher niederländische Maler schuf das „Triptychon der Versuchung des heiligen Antonius“ in Lissabon?", a: "Hieronymus Bosch", alt: ["Bosch"] },
+      { t: "Welches Versmaß besteht aus jeweils einer unbetonten und danach einer betonten Silbe?", a: "Jambus" },
     ],
   } },
   { key: "kindheit", ico: "🧸", name: "Kindheit", q: {
@@ -591,6 +724,8 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt der orange getigerte Kater, der Lasagne liebt?", a: "Garfield", c: ["Garfield","Tom","Felix","Mauzi"] },
       { t: "Wie heißt der rothaarige Kobold, der bei Meister Eder wohnt?", a: "Pumuckl" },
       { overlap: true, t: "Wie heißt der sprechende Elefant, der „Törööö“ ruft?", a: "Benjamin Blümchen", alt: ["Benjamin"] },
+      { t: "Wie heißt der orangefarbene Tiger aus „Winnie Puuh“?", a: "Tigger", c: ["Rabbit","Tigger","I-Aah","Ferkel"] },
+      { t: "Welche Farbe hat die Zipfelmütze von Papa Schlumpf?", a: "Rot" },
     ],
     20: [
       { t: "Wie heißt das kleine rosa Schwein aus der Kinderserie mit Bruder Schorsch?", a: "Peppa Wutz", alt: ["Peppa","Peppa Pig"] },
@@ -599,6 +734,7 @@ window.SCHLAU10_WAND = [
       { t: "Was musste man bei einem Tamagotchi tun?", a: "ein virtuelles Haustier pflegen", c: ["ein virtuelles Haustier pflegen","Würfel drehen","Karten sammeln","Musik hören"] },
       { overlap: true, t: "Wie heißt der Hund von Charlie Brown?", a: "Snoopy" },
       { t: "Wie heißt der gemütliche Bär im „Dschungelbuch“?", a: "Balu", alt: ["Baloo"] },
+      { t: "Wie heißt das Mädchen, aus dessen Sicht die drei Bullerbü-Bücher von Astrid Lindgren erzählt werden?", a: "Lisa" },
     ],
     30: [
       { overlap: true, t: "Wie heißt die Lokomotive von Jim Knopf und Lukas?", a: "Emma" },
@@ -610,6 +746,10 @@ window.SCHLAU10_WAND = [
       { t: "Wie heißt der beste Freund von Tom Sawyer?", a: "Huckleberry Finn", alt: ["Huck Finn","Huckleberry","Huck"] },
       { t: "Wie heißt Disneys kleiner Elefant, der mit seinen großen Ohren fliegen kann?", a: "Dumbo" },
       { t: "Wie heißt der Hase, mit dem sich Bambi anfreundet?", a: "Klopfer" },
+      { t: "In welcher fiktiven kalifornischen Stadt leben die drei Detektive aus der Hörspielreihe „Die drei ???“?", a: "Rocky Beach" },
+      { t: "Welchen Beruf hat Meister Eder in den Geschichten über Pumuckl?", a: "Schreiner", alt: ["Tischler"] },
+      { t: "Wie heißt in Janoschs „Oh, wie schön ist Panama“ das kleine gestreifte Spielzeug, das der kleine Tiger mit sich trägt?", a: "Tigerente" },
+      { t: "Wie heißt der Professor, der auf der Insel Titiwu im Kinderbuch „Urmel aus dem Eis“ den Tieren das Sprechen beibringt?", a: "Habakuk Tibatong", alt: ["Professor Tibatong","Tibatong"] },
     ],
     50: [
       { t: "Wer schrieb die Bücher über „Das Sams“?", a: "Paul Maar", alt: ["Maar"] },
@@ -621,6 +761,7 @@ window.SCHLAU10_WAND = [
       { t: "Aus welchem Land stammt der Bär Paddington?", a: "Peru" },
       { t: "Wie heißt das Land, in dem Peter Pan lebt?", a: "Nimmerland", alt: ["Neverland","Nimmerlandia"] },
       { t: "Wie heißt die Schildkröte in Michael Endes „Momo“?", a: "Kassiopeia", alt: ["Cassiopeia"] },
+      { t: "Wie heißt der Geselle in Otfried Preußlers „Krabat“, der ihn im ersten Jahr unterstützt und beschützt?", a: "Tonda" },
     ],
   } },
   { key: "marken", ico: "🏷️", name: "Marken & Firmen", q: {
@@ -632,6 +773,9 @@ window.SCHLAU10_WAND = [
       { t: "Welche Automarke hat vier Ringe im Logo?", a: "Audi", c: ["BMW","Audi","Opel","Mercedes"] },
       { t: "Welche Schokolade wirbt mit einer lila Kuh?", a: "Milka", c: ["Milka","Lindt","Ritter Sport","Toblerone"] },
       { overlap: true, t: "Welche Fast-Food-Kette hat ein goldenes „M“ im Logo?", a: "McDonald's", alt: ["McDonalds","Mc Donalds","Mäci"] },
+      { t: "Welche Kosmetikmarke ist für ihre klassische blaue Creme-Dose bekannt?", a: "Nivea", c: ["Dove","Balea","Nivea","Garnier"] },
+      { t: "Welche Automarke produziert das Modell „Golf“?", a: "Volkswagen", c: ["Volkswagen","Opel","Seat","Renault"] },
+      { t: "Welche Automarke produziert das Modell „Corsa“?", a: "Opel" },
     ],
     20: [
       { t: "Wer gründete Microsoft zusammen mit Paul Allen?", a: "Bill Gates", alt: ["Gates"] },
@@ -640,6 +784,8 @@ window.SCHLAU10_WAND = [
       { overlap: true, t: "Welche Firma steht hinter der Spielkonsole PlayStation?", a: "Sony" },
       { t: "Welche Automarke hat ihren Sitz in Maranello?", a: "Ferrari" },
       { overlap: true, t: "Aus welchem Land stammt Samsung?", a: "Südkorea", alt: ["Korea"] },
+      { t: "Welches Unternehmen entwickelte die Computerspielreihe „Die Sims“ ursprünglich als Entwicklerstudio?", a: "Maxis", alt: ["Maxis Software"] },
+      { t: "Welches Unternehmen stellt die Druckerreihe „PIXMA“ her?", a: "Canon" },
     ],
     30: [
       { overlap: true, t: "Wie heißt der Konzern hinter Facebook, Instagram und WhatsApp?", a: "Meta", alt: ["Meta Platforms"] },
@@ -649,6 +795,9 @@ window.SCHLAU10_WAND = [
       { t: "In welcher Stadt hat BMW seinen Hauptsitz?", a: "München" },
       { t: "Welche dieser Marken gehört zum Volkswagen-Konzern?", a: "Seat", c: ["Seat","Peugeot","Fiat","Renault"] },
       { overlap: true, t: "Aus welchem Land stammt Nokia?", a: "Finnland" },
+      { t: "Welcher deutsche Hersteller ist besonders für die Küchenmaschine „Thermomix“ bekannt?", a: "Vorwerk" },
+      { t: "Welche Firma entwickelte die Bildbearbeitungssoftware Photoshop?", a: "Adobe" },
+      { t: "Welche französische Automarke ist für ihr Doppelwinkel-Logo bekannt?", a: "Citroën", alt: ["Citroen"] },
     ],
     50: [
       { overlap: true, t: "Wofür steht die Abkürzung BMW?", a: "Bayerische Motoren Werke", alt: ["Bayerische Motorenwerke"] },
@@ -660,6 +809,8 @@ window.SCHLAU10_WAND = [
       { t: "Wofür steht die Abkürzung FIAT?", a: "Fabbrica Italiana Automobili Torino", alt: ["Fabbrica Italiana Automobili Turin"] },
       { t: "Welche Brauerei hat ihren Sitz in Algund bei Meran?", a: "Forst", alt: ["Brauerei Forst"] },
       { t: "Wie heißt der Mutterkonzern von Google?", a: "Alphabet", alt: ["Alphabet Inc."] },
+      { t: "Welcher US-Konzern entwickelte in seinem Forschungszentrum PARC in den 1970er-Jahren den Computer Alto?", a: "Xerox", alt: ["Xerox PARC"] },
+      { t: "Welche deutsche Schreibwarenmarke ist für die Bleistiftserie „Mars Lumograph“ bekannt?", a: "Staedtler", alt: ["Städtler"] },
     ],
   } },
   { key: "emoji", ico: "😀", name: "Emoji-Rätsel", q: {
