@@ -1,0 +1,26 @@
+.ai-actions { display: inline-flex; vertical-align: middle; border-radius: 10px; background: #38306a; color: #fff; flex: none; }
+.ai-actions button { background: transparent; color: inherit; font: 800 .85rem Nunito, sans-serif; min-height: 34px; padding: 5px 10px; border: 0; border-radius: 10px; cursor: pointer; }
+.ai-actions .ai-select { border-left: 1px solid #ffffff40; border-radius: 0 10px 10px 0; min-width: 32px; }
+.ai-actions button:hover, .ai-actions button:focus-visible { background: #ffffff20; }
+.ai-dialog { box-sizing: border-box; width: min(94vw, 410px); max-height: 90dvh; padding: 20px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 18px; }
+.ai-dialog::backdrop { background: #080620b8; }
+.ai-dialog form { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.ai-heading { display: flex; justify-content: space-between; align-items: center; font-size: 1.2rem; }
+.ai-dialog p { margin: 0; }
+.ai-dialog summary { cursor: pointer; color: var(--accent); }
+.ai-dialog pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+.fq-bubble2 .ai-actions { margin-top: 8px; }
+.wer-card > .ai-actions {
+  justify-self: center;
+  width: fit-content;
+  max-width: 100%;
+  border: 1px solid var(--line);
+}
+.wer-card > .ai-actions .ai-ask { border-radius: 9px 0 0 9px; }
+
+/* Inhaltsprüfung: kompakt, auch in schmalen Auflösungskarten. */
+.ai-check { display: flex; justify-content: center; align-items: center; margin: 6px 0; min-width: 0; }
+.ai-check .ai-actions { max-width: 100%; }
+.ai-check .ai-ask { white-space: normal; min-width: 0; }
+.ai-check .ai-select { flex: none; }
+.au-list .ai-check { grid-column: 1 / -1; }
