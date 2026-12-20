@@ -76,6 +76,7 @@
     });
   }
   function renderLand() {
+    const ai = window.S10AI.controls();
     const v = G.view, st = v.land;
     if (!st) return;
     if (!needLandData() || !st.targetName) {
@@ -110,7 +111,7 @@
         <div class="geo-bar">
           <div class="geo-target"><div class="map-heading"><span class="game-label">Auflösung · Runde ${st.round}/${st.rounds}</span>${G.regionLineHtml(st.regionName)}</div><div class="geo-name">${esc(st.targetName)}</div></div>
           <div class="geo-results">${landResults(v, st)}</div>
-          <div class="geo-actions">${G.nextBtnsHtml({ attr: 'id="land-ready"', hostAttr: 'id="land-next"', label: st.round >= st.rounds ? "Zum Endstand" : sub ? "Weiter" : "Nächstes Land", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}</div>
+          <div class="geo-actions">${ai.check("land", { Region: st.regionName, Gebiet: st.targetName, Gebietscode: st.target })}${G.nextBtnsHtml({ attr: 'id="land-ready"', hostAttr: 'id="land-next"', label: st.round >= st.rounds ? "Zum Endstand" : sub ? "Weiter" : "Nächstes Land", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}</div>
         </div>
         <div class="geo-wrap"><div id="land-map" class="geo-map land-map"></div></div>`;
       main = G.pultWrap(main, landPult(v, st));
@@ -132,6 +133,7 @@
         ${statusBarHtml()}
         <section class="slf-main">${main}</section>
       </main>`;
+    ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });

@@ -154,6 +154,7 @@
     if (ms <= 300) quizSubmit(); // Eingetipptes bei Zeitablauf abgeben
   }, 250);
   function renderQuiz() {
+    const ai = window.S10AI.controls();
     const v = G.view, st = v.quiz;
     if (!st) return;
     quizYear = st.mode === "schaetzen" && !!st.item && !st.item.unit;
@@ -210,11 +211,13 @@
           ${st.mode === "schaetzen" && it.unit ? `<span class="quiz-unit">${esc(it.unit)}</span>` : ""}<button class="btn primary" id="quiz-go">${st.mode === "schaetzen" ? "Festlegen" : "Antworten"}</button></form>
           ${st.mode !== "schaetzen" ? `<p class="muted small quiz-note">Nur ein Versuch – kleine Tippfehler sind kein Problem.</p>` : `<p class="muted small quiz-note">Kommazahlen mit Komma, z. B. 9,1</p>`}`}</div>`
         : `<div class="geo-results">${quizResultsHtml(v, st)}</div>
+           ${ai.check(st.mode, st.mode === "schaetzen" ? { Frage: it.q, Lösung: it.v, Einheit: it.unit, Spielerantworten: Object.values(st.result || {}).map(r => r.given) } : st.mode === "hinweis" ? { Hinweise: it.hints, Lösung: it.a, Spielerantworten: Object.values(st.result || {}).map(r => r.given) } : { Region: st.region, Gebietscode: it.c, Lösung: it.a, Spielerantworten: Object.values(st.result || {}).map(r => r.given) })}
            <div class="geo-actions">${G.nextBtnsHtml({ attr: 'id="quiz-ready"', hostAttr: 'id="quiz-next"', label: st.round >= st.rounds ? "Zum Endstand" : "Weiter", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}</div>`;
       main = `<div class="qz-layout"><div class="panel quiz-card qz-card qz-${st.mode} ${st.step === "ask" ? "is-ask" : "is-reveal"}">${q}${foot}</div><aside class="qz-side">${quizPods(v, st)}</aside></div>`;
     }
     app.innerHTML = head(main);
     if (estFresh) estReveal(st);
+    ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });

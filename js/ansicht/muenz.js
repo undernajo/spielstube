@@ -15,6 +15,7 @@
   const optTxt = (m, x) => `${num(m, x)}${m.unit ? " " + m.unit : ""}`;
 
   function renderMuenz() {
+    const ai = window.S10AI.controls();
     const v = G.view, st = v.muenz;
     if (!st) return;
     const me = G.myId, seated = st.seats.includes(me);
@@ -73,6 +74,7 @@
       panel = `${catHead(`Frage ${st.idx + 1} von ${st.total} · Auflösung`)}<p class="mz-qt">${esc(st.q.t)}</p>
         <div class="ku-opt mz-opt right mz-sol"><span class="l">✓</span><span class="t">${esc(L.a)}</span></div>
         <table class="mz-tab"><thead><tr><th>Spieler</th><th>Einsatz</th><th>Antwort</th><th>±</th><th>Münzen</th></tr></thead><tbody>${rows}</tbody></table>
+        ${ai.check("muenz", { Kategorie: st.cat.name, Frage: st.q.t, Lösung: L.a, Spielerantworten: st.seats.map(id => L.res[id].given).filter(Boolean) })}
         ${doubt ? `<p class="muted small">${G.isHost ? "Nicht erkannte Antworten kannst du mit „zählt doch“ als richtig werten." : "Nicht erkannte Antworten kann der Gastgeber noch als richtig werten."}</p>` : ""}
         ${seated || G.isHost ? `<div class="wer-row pult-move"><button type="button" id="mz-next" class="btn primary next-btn">${last ? "Zur Masterfrage" : "Nächste Frage"}</button></div>` : ""}`;
     } else if (st.step === "master" || st.step === "mreveal") {
@@ -99,6 +101,7 @@
         const rows = st.seats.map((id) => { const r = st.mres[id];
           return `<tr style="--pc:${colorOf(id)}"><td><i class="pdot"></i>${esc(nameOf(id))}${id === me ? " (du)" : ""}</td>${r.dist.map((n, i) => `<td class="${i === m.right ? "pos" : "muted"}">${n}</td>`).join("")}<td><b>${r.after}</b></td></tr>`; }).join("");
         body = `<div class="ku-opts">${opts}</div>
+          ${ai.check("muenz", { Typ: "Masterfrage", Frage: m.t, Optionen: m.opts.map(x => optTxt(m,x)), Lösung: optTxt(m,m.opts[m.right]) })}
           <table class="mz-tab"><thead><tr><th>Spieler</th>${ABCD.map((l, i) => `<th>${l}${i === m.right ? " ✓" : ""}</th>`).join("")}<th>Endstand</th></tr></thead><tbody>${rows}</tbody></table>
           ${seated || G.isHost ? `<div class="wer-row pult-move"><button type="button" id="mz-finish" class="btn primary next-btn">Zum Ergebnis</button></div>` : ""}`;
       }
@@ -140,6 +143,7 @@
         </section>
       </main>`;
 
+    ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });

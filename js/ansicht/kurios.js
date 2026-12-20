@@ -9,6 +9,7 @@
   const ABC = ["A", "B", "C"];
 
   function renderKurios() {
+    const ai = window.S10AI.controls();
     const v = G.view, st = v.kurios;
     if (!st) return;
     const me = G.myId, seated = st.seats.includes(me);
@@ -41,6 +42,7 @@
         <p class="ku-ask">${open ? (ok ? `✓ ${mine ? "Richtig – du bekommst" : esc(nameOf(c.by)) + " liegt richtig und bekommt"} 1 Punkt!` : `✗ ${mine ? "Leider daneben." : esc(nameOf(c.by)) + " liegt daneben."}`) : `Nur eine Aussage stimmt – ${mine ? "welche?" : "welche nimmt " + esc(nameOf(c.by)) + "?"}`}</p>
         <div class="ku-opts">${opts}</div>
         ${open ? `<div class="ku-expl"><span>💡 Kaum zu glauben, aber wahr</span><p>${esc(c.e)}</p></div>
+          ${ai.check("kurios", { Stichwort: c.tag, Aussagen: c.s, RichtigeAussage: c.s[c.right], Erklärung: c.e })}
           ${mine ? `<div class="wer-row pult-move"><button type="button" id="ku-next" class="btn primary next-btn">${st.round >= st.turns ? "Zum Ergebnis" : "Weiter"}</button></div>`
             : G.isHost ? `<div class="wer-row pult-move"><button type="button" id="ku-host-next" class="btn ghost sm next-host">Als Gastgeber sofort weiter</button></div>`
             : `<p class="muted small">${c.hostNext ? "Der Gastgeber schaltet weiter." : `Warten auf ${esc(nameOf(c.by))} …`}</p>`}` : ""}`;
@@ -74,6 +76,7 @@
         </section>
       </main>`;
 
+    ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });

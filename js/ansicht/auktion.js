@@ -26,6 +26,7 @@
   const sgn = (n) => `${n > 0 ? "+" : n < 0 ? "−" : "±"}${eur(Math.abs(n))}`; // Gewinn/Verlust mit Vorzeichen
 
   function renderAuktion() {
+    const ai = window.S10AI.controls();
     const v = G.view, st = v.auktion;
     if (!st) return;
     const me = G.myId, seated = st.seats.includes(me);
@@ -45,7 +46,8 @@
     const verdict = (x) => !x.buyer ? `Keiner hat geboten – es geht zurück ins Lager.`
       : x.paid < x.p ? `Schnäppchen! <b class="pos">${sgn(x.p - x.paid)}</b> für ${whom(x)}.`
       : x.paid === x.p ? `Genau den Preis getroffen – <b>±0 €</b> für ${whom(x)}.` : `Zu teuer! <b class="neg">${sgn(x.p - x.paid)}</b> für ${whom(x)}.`;
-    const resBox = (x) => `<div class="au-res ${!x.buyer || x.paid === x.p ? "" : x.paid < x.p ? "good" : "bad"}"><small>Echter Preis</small><b>${eur(x.p)}</b><span class="muted small">${esc(x.d || "")}</span><p>${verdict(x)}</p></div>`;
+    const priceCheck = (x) => ai.check("auktion", { Produkt: x.n, Beschreibung: x.b, Kategorie: x.k, Preis: eur(x.p), Preisstand: x.d });
+    const resBox = (x) => `<div class="au-res ${!x.buyer || x.paid === x.p ? "" : x.paid < x.p ? "good" : "bad"}"><small>Echter Preis</small><b>${eur(x.p)}</b><span class="muted small">${esc(x.d || "")}</span><p>${verdict(x)}</p>${priceCheck(x)}</div>`;
     let panel = "";
     if (st.step === "bid" || st.step === "sold") {
       const sold = st.step === "sold";
@@ -122,6 +124,7 @@
         <div class="au-kasse-head"><span class="ico">🧾</span><div><small>Kassensturz</small><b>${st.kidx ? `Produkt ${st.kidx} von ${st.ktotal}` : "Was war es wirklich wert?"}</b></div></div>
         <div class="au-k-stage">${stage}</div>
         <div class="au-accts">${acctHtml}</div>
+        ${x && !kShow ? priceCheck(x) : ""}
         ${canGo ? `<div class="au-kasse-acts ${x ? "later" : ""}">${last ? `<button type="button" id="au-reveal" class="btn primary">Zum Ergebnis</button>`
           : `<button type="button" id="au-reveal" class="btn primary">${st.kidx ? "Nächstes Produkt" : "Erstes aufdecken"}</button><button type="button" id="au-revall" class="btn ghost">Alle aufdecken</button>`}</div>` : ""}</div>`;
     }
@@ -140,7 +143,7 @@
       const info = !x.sold ? "jetzt unter dem Hammer" : st.step === "kasse" && i === st.kcur && kShow ? "wird aufgedeckt …"
         : x.buyer ? `${esc(nameOf(x.buyer))}: ${eur(x.paid)}${known ? ` · wert ${eur(x.p)} · ${sgn(x.p - x.paid)}` : ""}` : `unverkauft${known ? ` · wert ${eur(x.p)}` : ""}`;
       const cls = !x.sold ? "" : !x.buyer ? "none" : !known || x.paid === x.p ? "got" : x.paid < x.p ? "ok" : "bad";
-      return `<li class="${cur ? "on" : ""} ${cls}" ${x.buyer ? `style="--pc:${colorOf(x.buyer)}"` : ""}><span class="ico">${x.e}</span><span class="nm">${esc(x.n)}</span><small>${info}</small></li>`;
+      return `<li class="${cur ? "on" : ""} ${cls}" ${x.buyer ? `style="--pc:${colorOf(x.buyer)}"` : ""}><span class="ico">${x.e}</span><span class="nm">${esc(x.n)}</span><small>${info}</small>${known && x.sold && !(cur && (st.step === "sold" || st.step === "kasse")) ? priceCheck(x) : ""}</li>`;
     })()).join("") + (running && later ? `<li class="au-later"><span class="ico">🎁</span><span class="nm">Noch ${later === 1 ? "ein Produkt" : later + " Produkte"} – was kommt, ist geheim</span></li>` : "");
     // Stand (Startgeld ± bisher aufgedeckte Gewinne/Verluste) nur, wenn schon etwas aufgedeckt ist – vorher Geld und Zahl der Käufe
     const sc = (id) => st.gain ? st.gain[id] : 0, scTxt = (id) => st.gain ? sgn(st.gain[id]) : `🛒 ${st.got[id]}`;
@@ -191,6 +194,7 @@
       hammerTick();
     } else { hamEnd = 0; hamKey = null; }
 
+    ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
     on("#leave", leave); on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });

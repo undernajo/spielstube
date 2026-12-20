@@ -2327,6 +2327,7 @@
     return b ? { e: Date.now() - b.t, k: b.k } : null;
   }
   function renderGame() {
+    const ai = window.S10AI.controls();
     const v = view, card = v.card;
     const cur = v.players[v.turn];
     const me = v.players.find((p) => p.id === myId);
@@ -2452,7 +2453,7 @@
               ${slots}
             </div>
           </section>
-          <div class="card-tools"><button id="report" class="btn ghost sm">⚑ Karte melden</button></div>
+          ${["roundEnd", "gameOver"].includes(v.phase) ? `<div class="card-tools">${ai.check("zehn", { Frage: card.q, Typ: ({ tf: "Zutreffende Aussagen finden", num: "Zahl", rank: "Rang", decade: "Jahrzehnt", estimate: "Schätzung", choice: "Freitext" })[card.type] || card.type, Hinweis: card.hint, AufgedeckteAntworten: card.items.filter(it => it.r && !it.r.pending && it.r.a != null).map(it => ({ Begriff: it.t, Lösung: fmt(card, it.r.a), Spielerantwort: it.r.given == null ? undefined : fmt(card, it.r.given) })) })}</div>` : ""}
           ${zehnLogHtml(v)}
         </div>
       </main>`;
@@ -2470,7 +2471,7 @@
     on("#leave", leave);
     on("#invite", invite);
     on("#mute", () => { sfx.toggle(); const b = app.querySelector("#mute"); if (b) b.textContent = sfx.muted ? "🔇" : "🔊"; });
-    on("#report", () => { reportOpen = true; renderReport(); });
+    ai.bind(app);
     on("#uback", () => send({ type: "undoReq", kind: "undo" }));
     on("#uflip", () => send({ type: "undoReq", kind: "flip" }));
     on("#uyes", () => send({ type: "undoVote", accept: true }));

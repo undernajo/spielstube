@@ -150,7 +150,7 @@
       body = (v.qb ? `<div class="banner win"><b>${winners.length ? `${winners.map((id) => esc(nameOf(id))).join(" & ")} ${winners.length > 1 ? "gewinnen" : "gewinnt"} die Etappe!` : "Niemand hat seine Person erraten."}</b></div>`
         : winners.length ? G.podiumHtml({ items, winners, restartId: "wer-restart" })
         : `<div class="banner"><b>Niemand hat seine Person erraten.</b><div class="banner-actions"><button id="wer-restart" class="btn primary">Nochmal spielen</button>${G.isHost ? `<button id="toLobby" class="btn ghost">Zur Lobby</button>` : ""}</div></div>`)
-        + `<div class="wer-reveal">${st.order.map((id) => { const p = st.revealed[id]; return p ? `<div style="--pc:${colorOf(id)}"><small>${esc(nameOf(id))} war</small><b>${esc(p.n)}</b></div>` : ""; }).join("")}</div>`;
+        + `<div class="wer-reveal">${st.order.map((id) => { const p = st.revealed[id]; return p ? `<div style="--pc:${colorOf(id)}"><small>${esc(nameOf(id))} war</small><b>${esc(p.n)}</b>${ai.check("wer", { Person: p.n, Steckbrief: { Bereich: p.b, Geschlecht: p.g === "w" ? "weiblich" : "männlich", Herkunft: p.land, Sprache: p.sp, Beruf: p.beruf, Partei: p.par, Geboren: p.geb, Gestorben: p.tot, UngefähreDaten: p.ca, Figur: p.fik, Werk: p.aus, Wesen: p.art, Kräfte: p.kraft, Familie: p.fam, Aussehen: p.a, Fakten: p.f } })}</div>` : ""; }).join("")}</div>`;
     }
 
     const fp = focus ? person(focus) : null;
