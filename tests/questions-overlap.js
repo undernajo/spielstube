@@ -21,7 +21,7 @@ ctx.SCHLAU10_WAND.forEach(c => Object.entries(c.q).forEach(([pt, rows]) => rows.
 ctx.SCHLAU10_MUENZ.forEach((q, i) => add("Wer wagt, gewinnt", i, q.t, q.a, q.alt));
 ctx.SCHLAU10_MUENZ_MASTER.forEach(([q, a, unit], i) => add("Masterfrage", i, join(q, unit), a));
 ctx.SCHLAU10_QUIZ.schaetzen.forEach(([q, a, unit, st, flag], i) => { if (flag !== "overlap") add("Schätzen", i, join(q, unit), a); });
-ctx.SCHLAU10_QUIZ.hinweis.forEach((q, i) => q.h.forEach((h, j) => add("Hinweis für Hinweis", i+"/"+j, h, q.a, q.alt)));
+ctx.SCHLAU10_QUIZ.hinweis.forEach((q, i) => { if (!q.overlap) q.h.forEach((h, j) => add("Hinweis für Hinweis", i+"/"+j, h, q.a, q.alt)); });
 Object.entries(ctx.SCHLAU10_HL).forEach(([key, c]) => c.items.forEach(([q, a], i) => add("Höher oder tiefer", key+"/"+i, join(c.name, c.q, q), a)));
 ctx.SCHLAU10_DUELL.forEach((c, i) => c.items.forEach(([a, alt], j) => add("Listen-Duell", i+"/"+j, join(c.q, c.note), a, alt)));
 ctx.SCHLAU10_WER.forEach((p, i) => {
@@ -29,7 +29,7 @@ ctx.SCHLAU10_WER.forEach((p, i) => {
   add("Wer bin ich?", i+"/geb", join(p.n, "Geburtsjahr"), p.geb);
   add("Wer bin ich?", i+"/tot", join(p.n, "Todesjahr"), p.tot);
 });
-ctx.SCHLAU10_KURIOS.forEach((c, i) => add("Kaum zu glauben", i, c.s[0], c.e));
+ctx.SCHLAU10_KURIOS.forEach((c, i) => { if (!c.overlap) add("Kaum zu glauben", i, c.s[0], c.e); });
 ctx.SCHLAU10_AUKTION.forEach((c, i) => add("Unterm Hammer", i, c.n, c.p));
 
 const norm = s => String(s).toLowerCase().replace(/ß/g, "ss").normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -78,7 +78,38 @@ for (const [i, f] of facts.entries()) {
 matches.sort((a, b) => b.score - a.score);
 const counts = Object.fromEntries([...new Set(facts.map(f => f.game))].map(g => [g, facts.filter(f => f.game === g).length]));
 const limit = Math.max(0, Number(process.argv.find(a => a.startsWith("--limit="))?.split("=")[1] ?? 50));
-if (process.argv.includes("--json")) console.log(JSON.stringify({ counts, total: matches.length, candidates: matches }, null, 2));
+
+// Optionaler Faktenabgleich für „Kaum zu glauben“: eine wahre Aussage kann
+// dieselbe Information wie eine Frage + Antwort eines anderen Spiels enthalten,
+// ohne dass die Antworttexte übereinstimmen. Treffer sind Prüfkandidaten.
+function kuriosMatches() {
+  const others = facts.filter(f => f.game !== "Kaum zu glauben").map(f => ({...f, terms: words(join(f.question, f.answer))}));
+  const ks = facts.filter(f => f.game === "Kaum zu glauben").map(f => ({...f, terms: words(f.question)}));
+  const freq = new Map(), index = new Map(), hits=[];
+  for (const [i,f] of others.entries()) for (const w of f.terms) {
+    freq.set(w,(freq.get(w)||0)+1);
+    if(!index.has(w)) index.set(w,[]);
+    index.get(w).push(i);
+  }
+  for(const f of ks){
+    const candidates = new Set(f.terms.flatMap(w => index.get(w)||[]));
+    for(const i of candidates){
+      const o=others[i], common=f.terms.filter(w=>o.terms.includes(w));
+      if(common.length<2 || !common.some(w=>(freq.get(w)||0)<=100)) continue;
+      const score=common.reduce((sum,w)=>sum+Math.log(1+others.length/(freq.get(w)||1)),0);
+      if(score>=14) hits.push({score:Math.round(score*10)/10,common,a:printable(f),b:printable(o)});
+    }
+  }
+  return hits.sort((a,b)=>b.score-a.score);
+}
+if (process.argv.includes("--kurios")) {
+  const candidates = kuriosMatches();
+  if (process.argv.includes("--json")) console.log(JSON.stringify({total:candidates.length,candidates}, null, 2));
+  else {
+    console.log(candidates.length+" mögliche Kaum-zu-glauben-Überschneidungen");
+    for(const m of candidates.slice(0,limit)) console.log(m.score+" "+m.a.id+" "+m.a.question+" | "+m.b.game+" "+m.b.id+" "+m.b.question+" → "+m.b.answer);
+  }
+} else if (process.argv.includes("--json")) console.log(JSON.stringify({ counts, total: matches.length, candidates: matches }, null, 2));
 else {
   console.table(counts);
   console.log(matches.length + " Prüfkandidaten (keine bestätigten Dubletten).");
