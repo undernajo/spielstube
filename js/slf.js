@@ -15,19 +15,69 @@
     suedtirol: { name: "Südtirol", cats: ["Südtiroler Ort", "Berg oder Gipfel", "Essen & Trinken", "Dialektwort", "Etwas auf der Alm", "Vorname"] },
     zufall: { name: "Jede Runde neu", cats: [], random: 6 },
   };
-  // Pool für „Jede Runde neu“ und die Überraschungskategorie – breit genug, dass es zu fast jedem Buchstaben etwas gibt
-  const POOL = [
-    "Stadt", "Land", "Fluss", "Vorname", "Tier", "Beruf", "Pflanze", "Essen", "Getränk", "Marke", "Berühmte Person", "Sportart",
-    "Musikinstrument", "Film oder Serie", "Lied oder Band", "Körperteil", "Kleidungsstück", "Hobby", "Spiel", "Gemüse oder Obst",
-    "Etwas im Kühlschrank", "Etwas im Badezimmer", "Etwas in der Küche", "Etwas im Rucksack", "Etwas Rundes", "Etwas Schweres",
-    "Etwas Weiches", "Etwas Gefährliches", "Etwas, das stinkt", "Etwas Teures", "Etwas am Strand", "Etwas im Wald",
-    "Etwas auf dem Bauernhof", "Etwas, das man im Winter braucht", "Schlechtes Geschenk", "Ausrede fürs Zuspätkommen",
-    "Grund für einen Streit", "Harmloses Schimpfwort", "Werkzeug", "Fahrzeug", "Gebäude", "Märchen- oder Comicfigur",
-    "Superkraft", "Urlaubsziel", "Schulfach", "Gefühl", "Eigenschaft eines Menschen", "Tätigkeit (Verb)", "Pizzabelag",
-    "Süßigkeit", "Möbelstück", "Spielzeug", "Name für ein Haustier", "Erfindung", "Guter Vorsatz", "Name für ein Restaurant",
-    "Erfundener Bandname", "Etwas, das man im Supermarkt kauft", "Wort mit mehr als 10 Buchstaben", "Etwas, das man sammeln kann",
-    "Mordwaffe", "Todesursache",
+  // Eine Gruppe pro Themenfeld. Bei engen Kategorien nur geeignete Anfangsbuchstaben zulassen.
+  const groups = [
+    ["Stadt", "Land", "Europäische Stadt", "Hauptstadt", "Insel", "Bundesstaat der USA"],
+    ["Fluss", "See", "Berg oder Gebirge", "Meer oder Ozean", "Nationalpark"],
+    ["Vorname", "Weiblicher Vorname", "Männlicher Vorname", "Nachname"],
+    ["Tier", "Vogelart", "Fischart", "Säugetier", "Hunderasse", "Insekt", "Tier mit vier Beinen"],
+    ["Pflanze", "Baumart", "Blume", "Küchenkraut oder Gewürz", "Obstsorte", "Gemüseart"],
+    ["Beruf", "Handwerksberuf", "Beruf im Gesundheitswesen", "Ausbildungsberuf"],
+    ["Sportart", "Sportgerät", "Fußballverein", "Begriff aus dem Fußball", "Olympische Disziplin"],
+    ["Musikinstrument", "Band", "Liedtitel", "Musikrichtung"],
+    ["Film oder Serie", "Buchtitel", "Märchenfigur", "Comicfigur", "Figur aus einem Film oder einer Serie"],
+    ["Schauspieler oder Schauspielerin", "Sportler oder Sportlerin", "Sänger oder Sängerin", "Historische Persönlichkeit", "Autor oder Autorin"],
+    ["Körperteil", "Krankheit", "Inneres Organ", "Knochen im Körper"],
+    ["Kleidungsstück", "Schuhart", "Kopfbedeckung", "Schmuckstück"],
+    ["Werkzeug", "Baumaterial", "Elektrowerkzeug", "Gartengerät"],
+    ["Fahrzeug", "Automarke", "Autoteil", "Teil eines Fahrrads", "Verkehrszeichen"],
+    ["Gebäudeart", "Sehenswürdigkeit", "Teil eines Hauses", "Raum in einem Haus"],
+    ["Möbelstück", "Küchengerät", "Küchenutensil", "Haushaltsgerät", "Reinigungsmittel"],
+    ["Getränk", "Süßigkeit", "Käsesorte", "Nudelgericht", "Backware", "Suppenart", "Eissorte", "Nachspeise"],
+    ["Brettspiel", "Kartenspiel", "Videospiel", "Kinderspiel"],
+    ["Sprache", "Schulfach", "Schreibwaren", "Märchentitel"],
+    ["Tätigkeit (Verb)", "Adjektiv", "Wort mit Doppelkonsonant", "Wort mit genau fünf Buchstaben", "Wort mit mehr als 10 Buchstaben"],
+    ["Chemisches Element", "Metall", "Edelstein", "Gesteinsart"],
+    ["App oder Internetseite", "Computerzubehör", "Programmiersprache"],
+    ["Naturkatastrophe", "Wetterphänomen", "Sternbild"],
+    ["Tanz", "Fest oder Feiertag", "Währung", "Wasserfahrzeug"],
+    ["Tierlaut", "Geräuschwort", "Ausruf des Erstaunens"],
+    ["Zirkusnummer", "Fahrgeschäft auf dem Jahrmarkt"],
+    ["Bekanntes Fabelwesen", "Gottheit aus der Mythologie"],
+    ["Verwandtschaftsbezeichnung"],
   ];
+  const POOL = groups.flat();
+  const lettersFor = {
+    "Insel": "ABDEFGHIKLMNOPRST", "Berg oder Gebirge": "ABDEFGHKLMPRSTWZ", "Blume": "ABDEFGHKLMNPRSTWZ",
+    "Vogelart": "ABDEFGHKLMNPRSTWZ", "Fischart": "ABDEFGHKLMPRSTWZ", "Säugetier": "ABDEFGHIKLMNOPRSTWZ",
+    "Sportart": "ABDEFGHKLMPRSTVW", "Begriff aus dem Fußball": "ABDEFGHKLMPRSTVWZ", "Fahrzeug": "ABDFGHKLMPRSTUWZ",
+    "Gottheit aus der Mythologie": "AHMORST", "Verwandtschaftsbezeichnung": "GOSTV",
+    "Tierlaut": "BGKMSW", "Geräuschwort": "BKPST", "Ausruf des Erstaunens": "AHOW",
+    "Zirkusnummer": "AFKST", "Fahrgeschäft auf dem Jahrmarkt": "AKRS", "Bekanntes Fabelwesen": "DEGKW",
+    "Europäische Stadt": "ABDEFGHIKLMNOPRSTUVWZ", "Sportgerät": "BFHKRST", "Gebäudeart": "ABDFGHKLMPRSTW",
+    "Land": "ABDEFGHIKLMNOPRSTUV", "Hauptstadt": "ABDEFGHKLMNPRSTW", "Bundesstaat der USA": "AIKMNOTVW",
+    "Meer oder Ozean": "ABKNS", "Nationalpark": "ABGHKSTW", "See": "ABGKLMSW",
+    "Kleidungsstück": "ABDEFGHKLMPRSTUWZ", "Werkzeug": "ABDFGHKLMPRSTWZ", "Körperteil": "ABDFGHKLMNORSTUWZ",
+    "Getränk": "ABDEGHKLMOPRSTWZ", "Süßigkeit": "ABDEFGHKLMNPRSTWZ", "Küchengerät": "BEGKMSTW",
+    "Küchenutensil": "BFGKLMPRSTW", "Haushaltsgerät": "BEFGHKMSTW", "Baumaterial": "BGHKLMPSWZ",
+    "Teil eines Hauses": "BDFGKLSTW", "Kinderspiel": "BFHKLMSV", "Sprache": "ABDEFGHIKLMNPRSTU",
+    "Hunderasse": "ABDFGHKLMPRSTW", "Insekt": "ABFGHKLMSW", "Baumart": "ABEFHKLMPSTW",
+    "Küchenkraut oder Gewürz": "ABDKMPRST", "Obstsorte": "ABGHKMPS", "Gemüseart": "ABGKMPRSTZ",
+    "Handwerksberuf": "BDFGKMST", "Beruf im Gesundheitswesen": "AHKPS", "Ausbildungsberuf": "ABFGHKMPST",
+    "Olympische Disziplin": "BFGHKLRSTW", "Musikinstrument": "ABFGHKLMST",
+    "Musikrichtung": "BDGHPRST", "Märchenfigur": "ABDFGHKPRSW", "Comicfigur": "ABDGHLMS",
+    "Inneres Organ": "BDHLMN", "Knochen im Körper": "BHKRS", "Schuhart": "BHLPS", "Kopfbedeckung": "BHKMS", "Schmuckstück": "AHKOS",
+    "Elektrowerkzeug": "ABFKS", "Gartengerät": "BHGKRS", "Automarke": "ABDFHKLMPRSTV",
+    "Autoteil": "ABFGHKLRSTW", "Teil eines Fahrrads": "BGKLPRSV", "Verkehrszeichen": "ABFGHPSV",
+    "Raum in einem Haus": "ABDGKSTW", "Möbelstück": "ABHKRST", "Reinigungsmittel": "ABFGKSW",
+    "Käsesorte": "BGMPRST", "Nudelgericht": "LMPST", "Backware": "ABHKMPS", "Suppenart": "BGKLMRST",
+    "Eissorte": "BEHKMPSZ", "Nachspeise": "ABEKMPST", "Brettspiel": "ABDKMRS", "Kartenspiel": "BDS",
+    "Schulfach": "BDEGKMPS", "Schreibwaren": "BFHKMPS", "Märchentitel": "ADHRS",
+    "Chemisches Element": "ABEGHKLMNPRST", "Metall": "ABEKMSTZ", "Edelstein": "ABGRST", "Gesteinsart": "BGKMS",
+    "Computerzubehör": "DGKLMST", "Programmiersprache": "ABPRST", "Naturkatastrophe": "BEHST",
+    "Wetterphänomen": "GHNRSW", "Sternbild": "ABGKLPSW", "Tanz": "BFLMSTW", "Fest oder Feiertag": "AHMOPW",
+    "Währung": "DKLPR", "Wasserfahrzeug": "BFKMS",
+  };
   const TIMERS = {
     stopp: { name: "„Stopp!“ + 10 s", limit: 180000, grace: 10000 },
     t90: { name: "90 Sekunden fest", limit: 90000 },
@@ -55,7 +105,7 @@
     const preset = opts.preset === "eigene" || PRESETS[opts.preset] ? opts.preset : "klassisch";
     const letters = LETTER_SETS[opts.letters] ? opts.letters : "alle";
     const random = preset === "zufall" ? PRESETS.zufall.random : 0;
-    // bei „Jede Runde neu“ optional einige Klassiker fest dabei (Querbeet: 2 Klassiker + 4 Zufall)
+    // bei „Jede Runde neu“ optional einige Klassiker fest dabei
     const classics = random ? Math.max(0, Math.min(Math.floor(Number(opts.classics) || 0), random)) : 0;
     s.game = "slf"; s.phase = "slf";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
@@ -70,10 +120,25 @@
 
   // n Kategorien aus dem Pool ziehen, die in dieser Partie noch nicht dran waren und nicht schon fest gesetzt sind
   function drawCats(st, n) {
-    const taken = new Set([...st.baseCats, ...st.catsUsed].map(low));
-    let free = POOL.filter((c) => !taken.has(low(c)));
-    if (free.length < n) { st.catsUsed = []; free = POOL.filter((c) => !st.baseCats.map(low).includes(low(c))); }
-    const out = shuffle(free.slice()).slice(0, n);
+    const fixed = new Set(st.baseCats.map(low));
+    const used = new Set(st.catsUsed.map(low));
+    const available = groups.filter(group => !group.some(c => fixed.has(low(c))));
+    const out = [], taken = new Set();
+    // Bei langen Partien erst nach Ausschöpfen der passenden Gruppen wiederholen.
+    for (const repeat of [false, true]) {
+      const candidates = available.flatMap(group => {
+        if (taken.has(group)) return [];
+        return group.filter(c => (repeat || !used.has(low(c))) &&
+          (!lettersFor[c] || lettersFor[c].includes(st.letter))).map(c => ({ c, group }));
+      });
+      for (const { c, group } of shuffle(candidates)) {
+        if (taken.has(group)) continue;
+        out.push(c);
+        taken.add(group);
+        if (out.length === n) break;
+      }
+      if (out.length === n) break;
+    }
     st.catsUsed.push(...out);
     return out;
   }
@@ -88,7 +153,7 @@
     if (free.length < n) free = CLASSICS.slice();
     const fixed = shuffle(free.slice()).slice(0, n);
     // der Zufallsteil kommt aus dem Rest des Topfs – ohne Klassiker
-    const tmp = { baseCats: CLASSICS, catsUsed: [...st.catsUsed, ...fixed] };
+    const tmp = { letter: st.letter, baseCats: CLASSICS, catsUsed: [...st.catsUsed, ...fixed] };
     const rest = drawCats(tmp, st.random - n);
     st.catsUsed = tmp.catsUsed; // enthält Klassiker und Zufall (oder wurde beim Leerlaufen des Topfs zurückgesetzt)
     return [...fixed, ...rest];
@@ -135,7 +200,8 @@
   // Berechnet für jede Kategorie und jeden Spieler: Text, gültig?, Buchstabe passt?, Stimmen, doppelt?, Punkte.
   // Gültig ist eine Antwort mit passendem Anfangsbuchstaben – außer die Mehrheit der Mitspieler stimmt dagegen.
   // Umgekehrt kann die Mehrheit eine Antwort mit „falschem“ Buchstaben doch gelten lassen.
-  function scoreTable(s) {
+  const pairKey = (cat, a, b) => JSON.stringify([cat, ...[a, b].sort()]);
+  function scoreTable(s, currentPairs) {
     const st = s.slf, rv = st.review, ids = Object.keys(rv.answers);
     const table = {};
     st.cats.forEach((cat) => {
@@ -149,8 +215,15 @@
         row[pid] = { text, auto, voters, need: Math.floor(elig / 2) + 1, valid: flipped ? !auto : auto, overridden: flipped, dup: false, points: 0 };
       });
       const valid = ids.filter((pid) => row[pid].valid);
+      valid.forEach((a, i) => {
+        for (const b of valid.slice(i + 1)) {
+          const auto = sameAnswer(row[a].text, row[b].text);
+          const same = rv.pairs?.[pairKey(cat, a, b)] ?? auto;
+          if (same) row[a].dup = row[b].dup = true;
+          if (currentPairs && cat === st.cats[rv.ci]) currentPairs.push({ a, b, same, auto });
+        }
+      });
       valid.forEach((pid) => {
-        row[pid].dup = valid.some((o) => o !== pid && sameAnswer(row[pid].text, row[o].text));
         row[pid].points = valid.length === 1 && ids.length > 1 ? 20 : row[pid].dup ? 5 : 10;
       });
       table[cat] = row;
@@ -233,6 +306,19 @@
         st.drafts[pid] = cleanAnswers(st, a.answers);
         st.submitted[pid] = true;
         return tick(s, now);
+      case "slfPair": {
+        if (!isHost || st.step !== "review" || a.round !== st.round || a.ci !== st.review.ci) return false;
+        const pairs = [];
+        scoreTable(s, pairs);
+        const pair = pairs.find(p => p.a === a.left && p.b === a.right);
+        if (!pair || typeof a.same !== "boolean" || pair.same === a.same) return false;
+        const key = pairKey(st.cats[a.ci], pair.a, pair.b);
+        const changes = st.review.pairs || (st.review.pairs = {});
+        if (pair.auto === a.same) delete changes[key];
+        else changes[key] = a.same;
+        st.ready = {};
+        return true;
+      }
       case "slfVote": {
         // Daumen bei einer fremden Antwort der gerade aufgedeckten Kategorie (nochmal tippen = zurücknehmen)
         const rv = st.review;
@@ -272,9 +358,9 @@
     };
     if (st.step === "review" && st.review) {
       // nur die schon aufgedeckten Kategorien verschicken
-      const ci = st.review.ci, full = scoreTable(s), table = {};
+      const ci = st.review.ci, pairs = [], full = scoreTable(s, pairs), table = {};
       st.cats.slice(0, ci + 1).forEach((c) => { table[c] = full[c]; });
-      Object.assign(out, { ready: { ...st.ready }, ci, table, roundPoints: roundPoints(s, ci + 1), answered: Object.keys(st.review.answers) });
+      Object.assign(out, { ready: { ...st.ready }, ci, table, pairs, roundPoints: roundPoints(s, ci + 1), answered: Object.keys(st.review.answers) });
     }
     if (st.step === "final") {
       const max = Math.max(...Object.values(st.total));
