@@ -126,7 +126,7 @@
   let duOpts = Object.assign({ target: 5, timer: "30" }, store.get("s10-du") || {});
   const WAND = window.S10Wand, WANDDATA = window.SCHLAU10_WAND || [];
   let fwOpts = Object.assign({ cats: [] }, store.get("s10-fw") || {}); // in der Lobby gewählte Kategorien (Rest wird ausgelost)
-  const fwAllKeys = () => WANDDATA.flatMap((c) => WAND.PTS.flatMap((pt, r) => c.q[pt].map((_, i) => WAND.keyOf(c.key, r, i))));
+  const fwAllKeys = () => WANDDATA.flatMap((c) => WAND.PTS.flatMap((pt, r) => c.q[pt].flatMap((q, i) => q.overlap ? [] : [WAND.keyOf(c.key, r, i)])));
   const FQ = window.S10Frage;
   let fqOpts = Object.assign({ target: 5, write: "0", answer: "0", choices: "3" }, store.get("s10-fq") || {});
   const WAT = window.S10Watten, WCARDS = window.S10WattenCards;

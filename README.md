@@ -204,3 +204,9 @@ Die Karten stehen in `data/fragen/`: `standard-*.js` für das Standard-Set, `<se
 Bei `choice` kann man als dritten Eintrag weitere Schreibweisen angeben, z. B. `["Mona Lisa", "Leonardo da Vinci", ["Leonardo", "da Vinci"]]`.
 Mit `names: true` an der Karte reicht bei Personen der Nachname.
 Allgemeine Varianten wie „USA“ und „Amerika“ stehen unten in `data/fragen/standard-1.js` unter `SCHLAU10_ALIASES`.
+
+## Spielübergreifender Fragenabgleich
+
+`node tests/questions-overlap.js` durchsucht die aktiven Wissensfragen, Listen, Hinweise und Zahlenwerte nach gleichen Fragetexten bzw. ähnlichen Begriffen bei gleicher Lösung. `--limit=100` zeigt mehr Treffer, `--json` den vollständigen Kandidatenbericht. Treffer sind redaktionell zu prüfen: gleiche Antwort oder gleiches Thema bedeutet nicht automatisch gleicher Wissensfakt. Umgekehrte Fragen, andere Formulierungen ohne gemeinsame Wörter, Zahlen in anderer Einheit und Fakten in Freitext können unentdeckt bleiben. Landkarten und selbst gestellte Fragen werden nicht abgeglichen.
+
+Bestätigte Überschneidungen möglichst nur in einem Spiel behalten. Bei „Wer wagt, gewinnt“ alte Fragen ins Archiv verschieben; bei Fragewand `overlap: true` markieren (mindestens vier aktive je Kategorie und Stufe erhalten), bei Schätzen als fünften Eintrag `"overlap"` setzen. So bleiben Schlüssel und laufende Partien gültig. `node tests/questions-pools.js` prüft die Auswahl. Neue Inhalte vor dem Einspielen mit dem Abgleich prüfen.

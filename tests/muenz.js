@@ -35,7 +35,7 @@ require("../data/muenz-data.js");
 const pool = globalThis.SCHLAU10_MUENZ;
 const index = new Map(pool.map(q => [q.t, q]));
 assert.equal(index.size, pool.length);
-assert.ok(pool.length >= 400);
+assert.ok(pool.length >= 380);
 assert.ok(pool.every(q => q.t && q.a && q.k && [1,2,3,4].includes(q.d)));
 const masters = globalThis.SCHLAU10_MUENZ_MASTER;
 for (const row of masters) {
