@@ -214,8 +214,8 @@
       case "siebzehn": return { mode: "siebzehn", wins: 3, maxRounds: 8 };
       case "stich": return { mode: "stich", rounds: 4 };
       case "bus": return { mode: "bus", rounds: 3 };
-      // Südtirol-Paket nur beim Thema Südtirol, sonst jedes Mal neu: 2 Klassiker + 4 zufällige Kategorien
-      case "slf": return { ...(st ? { preset: "suedtirol", rounds: 2, timer: "stopp" } : { preset: "zufall", classics: 2, rounds: 2, timer: "stopp" }), letters: level === "leicht" ? "leicht" : "alle" };
+      // Südtirol-Paket nur beim Thema Südtirol, sonst jedes Mal neu: sechs zufällige Kategorien
+      case "slf": return { ...(st ? { preset: "suedtirol", rounds: 2, timer: "stopp" } : { preset: "zufall", rounds: 2, timer: "stopp" }), letters: level === "leicht" ? "leicht" : "alle" };
       case "alm": return { weeks: 8, storms: 0, map: "zufall" }; // Kurzsommer: 8 Wochen ohne Gewitter, Tal ausgelost
       case "jagd": return { rounds: 12, map: "zufall" }; // 12 Runden, Jagdgebiet ausgelost
       case "kurios": return { per: 3 }; // jeder wählt 3 Felder

@@ -141,6 +141,19 @@
     } else if (st.step === "review") {
       const ci = st.ci, cat = st.cats[ci], row = st.table[cat], iReady = st.ready && st.ready[G.myId], last = ci >= st.cats.length - 1;
       const canVote = st.answered.includes(G.myId);
+      const pairs = st.pairs || [];
+      const comparisons = pairs.map(({ a, b, same, auto }, i) => {
+        if (!G.isHost && same === auto) return "";
+        const names = [a, b].map(id => "„" + esc(row[id].text) + "“ (" + esc(nameOf(id)) + ")").join(" &amp; ");
+        const label = same ? "Getrennt werten" : "Als gleich werten";
+        const action = G.isHost ? `<button type="button" class="btn ghost sm" data-slf-pair="${i}">${label}</button>` : "";
+        if (pairs.length === 1 && same === auto) return action;
+        return `<div class="slf-pair"><span>${names} · ${same ? "doppelt" : "verschieden"}${same !== auto ? " (korrigiert)" : ""}</span>${action}</div>`;
+      }).join("");
+      const changed = pairs.filter(p => p.same !== p.auto).length;
+      const correction = G.isHost && pairs.length > 1
+        ? `<details class="slf-pair-list"><summary>Doppelte Antworten prüfen${changed ? " · " + changed + " korrigiert" : ""}</summary>${comparisons}</details>`
+        : comparisons;
       const cards = st.answered.map((pid) => {
         const cell = row[pid], mine = pid === G.myId, iVoted = cell.voters.includes(G.myId), n = cell.voters.length;
         const tag = !cell.text ? "keine Antwort" : !cell.valid ? (cell.auto ? "von der Mehrheit abgelehnt" : "falscher Anfangsbuchstabe")
@@ -150,14 +163,16 @@
         return `<div class="slf-card ${cell.valid ? "" : "bad"} ${mine ? "mine" : ""}" style="--pc:${colorOf(pid)}">
             <div class="slf-card-top"><span class="pdot"></span><span class="slf-name">${esc(nameOf(pid))}${mine ? " (du)" : ""}</span><b class="slf-pts">${cell.points ? "+" + cell.points : "0"}</b></div>
             <div class="slf-card-ans">${cell.text ? esc(cell.text) : "—"}</div>
-            <div class="slf-card-foot"><span class="slf-tag">${tag}</span>${cell.text && canVote ? ai.button("slf", { Buchstabe: st.letter, Kategorie: cat, Antwort: cell.text }) : ""}${btn}</div>
+            <span class="slf-tag">${tag}</span>
+            <div class="slf-card-foot">${cell.text && canVote ? ai.button("slf", { Buchstabe: st.letter, Kategorie: cat, Antwort: cell.text }) : ""}${btn}</div>
           </div>`;
       }).join("");
       main = `
         ${G.gameHeadHtml({ icoHtml: `<div class="slf-letter landed">${st.letter}</div>`, small: `Stadt, Land, Fluss · Runde ${st.round} / ${st.rounds} · Kategorie ${ci + 1} von ${st.cats.length}`,
           big: `${cat === st.surpriseCat ? "🎁 " : ""}${esc(cat)}`, hint: `<div class="slf-dots">${st.cats.map((c, i) => `<span class="${i < ci ? "done" : i === ci ? "cur" : ""}"></span>`).join("")}</div>` })}
         <div class="slf-cards ${fresh ? "enter" : ""}">${cards}</div>
-        <p class="muted small slf-hint">Tippe 👎, wenn eine Antwort nicht gilt – stimmt die Mehrheit der anderen dagegen, zählt sie nicht.</p>
+        ${correction ? `<div class="slf-pairs">${correction}</div>` : ""}
+        <p class="muted small slf-hint">Mit 👎 lehnst du eine Antwort ab, mit 👍 erkennst du sie an. Die Mehrheit der Mitspieler entscheidet.</p>
         <div class="slf-actions">
           ${G.nextBtnsHtml({ attr: 'id="slf-ready"', hostAttr: 'id="slf-next"', cls: "big", label: !last ? "Weiter zur nächsten Kategorie" : st.round >= st.rounds ? "Passt – zum Endstand" : "Passt – nächste Runde", ready: !!iReady, waiting: G.waitingNames(v, st.ready) })}
         </div>`;
@@ -188,6 +203,10 @@
     on("#slf-next", () => send({ type: "slfNext" }));
     on("#slf-restart", () => send({ type: "slfRestart" }));
     on("#toLobby", () => send({ type: "lobby" }));
+    app.querySelectorAll("[data-slf-pair]").forEach(b => b.onclick = () => {
+      const pair = st.pairs[Number(b.dataset.slfPair)];
+      send({ type: "slfPair", round: st.round, ci: st.ci, left: pair.a, right: pair.b, same: !pair.same });
+    });
     app.querySelectorAll(".slf-vote").forEach((b) => b.onclick = () => send({ type: "slfVote", pid: b.dataset.pid, cat: st.cats[st.ci] }));
     const inputs = [...app.querySelectorAll(".slf-form input")];
     inputs.forEach((inp, i) => {
