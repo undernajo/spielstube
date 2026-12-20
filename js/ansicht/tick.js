@@ -22,6 +22,7 @@
     const myGuess = st.guesses ? st.guesses[me] : null, iGuessed = st.guessed.includes(me);
     const key = [v.code, st.move, st.step, st.guessed.join(), st.hint, priv ? priv.target : "", tkSel, JSON.stringify(st.score)].join("|");
     if (tkRendered === key && app.querySelector(".tk-main")) return;
+    const oldHint = window.S10Input.snapshot(app.querySelector('#tk-h'));
     tkRendered = key;
     const loud = st.opts.mode === "laut", canGuess = st.step === "guess" && seated && !iGive && !iGuessed && (loud || !!st.hint);
 
@@ -42,7 +43,7 @@
       body = `<div class="tk-secret">Deine Zahl: <b>${priv ? priv.target : "…"}</b> <small>🤫 nur du</small></div>
         <p class="tk-how">${loud ? "Sag laut" : "Schreib"} etwas – einen Film, ein Essen, eine Person, eine Situation …, das für dich genau auf die <b>${priv ? priv.target : "…"}</b> zwischen „${esc(st.scale[0])}“ und „${esc(st.scale[1])}“ passt.</p>
         ${bubble}
-        ${!st.hint ? `<form class="du-form tk-hform" autocomplete="off"><input id="tk-h" maxlength="120" placeholder="${loud ? "Hinweis auch aufschreiben (freiwillig)" : "Dein Hinweis …"}" enterkeyhint="send"><button class="btn ${loud ? "ghost" : "primary"}">${loud ? "Zeigen" : "Hinweis geben"}</button></form>` : ""}
+        ${!st.hint ? `<form class="du-form tk-hform" autocomplete="off"><input id="tk-h" aria-label="Dein Hinweis" maxlength="120" placeholder="${loud ? "Hinweis auch aufschreiben (freiwillig)" : "Dein Hinweis …"}" enterkeyhint="send"><button class="btn ${loud ? "ghost" : "primary"}">${loud ? "Zeigen" : "Hinweis geben"}</button></form>` : ""}
         ${!st.hint && !st.guessed.length && st.rerollsLeft > 0 ? `<div class="wer-row"><button type="button" id="tk-reroll" class="btn ghost sm">🎲 Andere Skala (noch ${st.rerollsLeft}×)</button></div>` : ""}
         ${tipped}`;
     } else if (st.step === "guess") {
@@ -107,7 +108,8 @@
     const hf = app.querySelector(".tk-hform");
     if (hf) {
       const inp = hf.querySelector("#tk-h"); inp.value = tkDraft.text; inp.oninput = () => { tkDraft.text = inp.value; };
-      if (!loud) setTimeout(() => inp.focus(), 30);
+      inp.dataset.inputKey = turnKey;
+      window.S10Input.restore(inp, oldHint, { value: false, autofocus: !loud });
       hf.onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; tkDraft.text = ""; inp.value = ""; send({ type: "tkHint", text: t, move: st.move }); };
     }
   }

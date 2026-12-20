@@ -17,7 +17,7 @@
   }
   function slfSaveLocal() { try { sessionStorage.setItem("s10-slf-" + slfLocal.key, JSON.stringify(slfLocal.answers)); } catch {} }
   function slfSend(final) {
-    if (!G.view || !G.view.slf) return;
+    if (!G.view || !G.view.slf || G.view.slf.step !== (final ? "collecting" : "writing") || slfLocal.key !== slfKeyOf(G.view)) return;
     send({ type: final ? "slfSubmit" : "slfDraft", round: G.view.slf.round, answers: slfLocal.answers });
   }
   const fmtClock = (ms) => { const t = Math.ceil(ms / 1000); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };

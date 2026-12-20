@@ -62,6 +62,7 @@ Ein Wettlauf über ein Spielbrett, quer durch die Spiele.
 - **Joker:** Jeder hat einen Joker (eine Etappe zählt für ihn doppelt – als Letzter verschenkt).
 - **Einstellungen:** Themen Gemischt, Südtirol oder Welt. Schwierigkeit Leicht, Gemischt oder Profi – gilt für die Landkarten-Spiele, Höher oder tiefer und (bei „Leicht“: nur leichte Buchstaben) Stadt, Land, Fluss. Der Gastgeber kann einzelne Spiele abwählen und eine angekündigte Etappe tauschen.
 - **Mischungen:** Bunt gemischt, Wissensabend, Rund um die Welt, Gaudi, Kartenabend, Kurz & schnell und „Allein & ohne Verbrauch“ (Siebzehn und Vier, Busfahrt, Almsommer, Stadt, Land, Fluss – allein spielbar, verbraucht keine Fragen).
+- **Abwechslungsreiche Auslosung:** Bei „Bunt gemischt“ werden Wissens-, Landkarten-, Wort- und übrige Spiele möglichst abwechselnd gezogen (langfristig ca. 34 % Wissen, 19,5 % Landkarten, 19,5 % Wort und 27 % übrige Spiele). Innerhalb einer Gruppe kommen die einzelnen Spiele gleichmäßig dran; bei eigenen Mischungen zählt die Häufigkeit je Spiel. Ändert sich die aktive Spielerzahl, werden unzulässige zukünftige Etappen durch ausgewählte passende Spiele ersetzt und neu bestätigt.
 - **Zwischen den Etappen:** Spielbrett mit Ergebnis und Stand sowie kurze Erklärung des nächsten Spiels; weiter, wenn alle „Bereit“ getippt haben.
 - **Siegerehrung:** mit Auszeichnungen (Kartenleser, Wandelndes Lexikon, Wortakrobat, Achterbahn, Aufholjagd, Glückshand).
 

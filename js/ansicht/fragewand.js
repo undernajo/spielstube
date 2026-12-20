@@ -33,6 +33,8 @@
     const chips = () => st.seats.map((id) => `<span class="geo-score ${st.chooser === id && st.step === "pick" ? "fw-turn" : ""} ${st.cur && st.cur.by === id ? "fw-turn" : ""}" style="--pc:${colorOf(id)}"><span class="pdot"></span><span class="geo-score-name">${esc(nameOf(id))}${id === me ? " <em>(du)</em>" : ""}</span><b>${st.score[id] || 0}</b></span>`).join("");
     if (fwKey === key && app.querySelector(".fw-main")) { const c = app.querySelector(".fw-chips"); if (c) c.innerHTML = chips(); return; }
     const fresh = fwKey !== null;
+    const oldInput = window.S10Input.snapshot(app.querySelector('#fw-in'));
+    const inputKey = st.cur && [v.code, st.round, st.cur.k, st.cur.r, st.cur.by, st.cur.t].join('|');
     fwKey = key;
 
     // Tafel
@@ -66,7 +68,7 @@
       let body = "";
       if (st.step === "answer") {
         if (mine) body = c.c ? `<div class="fw-opts">${c.c.map((o) => `<button class="btn ghost" data-fwopt="${esc(o)}">${esc(o)}</button>`).join("")}</div>`
-          : `<form class="fw-form"><input id="fw-in" autocomplete="off" autocapitalize="off" placeholder="Deine Antwort" maxlength="80"><button class="btn primary">Antworten</button></form>`;
+          : `<form class="fw-form"><input id="fw-in" aria-label="Deine Antwort" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="Deine Antwort" maxlength="80"><button class="btn primary">Antworten</button></form>`;
         else body = `<div class="fw-who" style="--pc:${colorOf(c.by)}"><b>${esc(nameOf(c.by))}</b> antwortet …</div>${c.c ? `<div class="fw-opts watch">${c.c.map((o) => `<span class="fw-o">${esc(o)}</span>`).join("")}</div>` : ""}`;
         if (mine) body = `<div class="fw-who"><b>Du</b> antwortest</div>${body}<button class="fw-pass" id="fw-pass">Weiß ich nicht</button>`;
       } else if (st.step === "check") {
@@ -140,7 +142,7 @@
     on("#fw-skip", () => send({ type: "fwSkip" }));
     on('[data-chk="appeal"]', () => once(() => send({ type: "fwAppeal" })));
     on('[data-chk="ok"]', () => once(() => send({ type: "fwContinue" })));
-    const once = (fn) => { const k = st.round + ":" + st.step; if (fwSent === k) return; fwSent = k; fn(); };
+    const once = (fn) => { const k = v.code + ":" + st.round + ":" + st.step + ":" + (inputKey || ""); if (fwSent === k) return; fwSent = k; fn(); };
     on("#fw-pass", () => once(() => send({ type: "fwAnswer", pass: true })));
     app.querySelectorAll(".fw-tile:not(:disabled)").forEach((b) => b.onclick = () => {
       if (window.S10Klang) window.S10Klang.play(sfx, (c, t) => { window.S10Klang.noise(c, t, 0.05, { type: "bandpass", freq: 1800, q: 1.2, peak: 0.12 }); window.S10Klang.tone(c, t, 0.12, { type: "triangle", f0: 660, f1: 990, peak: 0.06 }); });
@@ -151,7 +153,9 @@
     const form = app.querySelector(".fw-form");
     if (form) {
       const inp = form.querySelector("input");
-      if (innerWidth > 640 || fresh) setTimeout(() => inp.focus(), 60);
+      inp.dataset.inputKey = inputKey;
+      window.S10Input.restore(inp, oldInput, { autofocus: innerWidth > 640 || fresh, disabled: true });
+      if (inp.disabled) form.querySelector("button").disabled = true;
       form.onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t) return inp.focus(); once(() => { inp.disabled = true; form.querySelector("button").disabled = true; send({ type: "fwAnswer", text: t }); }); };
     }
   }
