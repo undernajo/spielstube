@@ -719,6 +719,13 @@
     const q = S.qb;
     if (S.phase !== "querbeet") { QB.finishStage(q, qbScores(), S.players.filter((p) => !p.paused).map((p) => p.id)); qbCleanup(); return true; }
     if (q.step === "final") return false;
+    const activeCount = S.players.filter(p => p.connected && !p.paused).length;
+    const announced = q.plan[q.idx + 1];
+    if (!activeCount || !QB.reconcilePlan(q, activeCount)) {
+      toast("Kein ausgewähltes Spiel passt zur aktuellen Spielerzahl.", "info"); return false;
+    }
+    // Eine neu angekündigte Etappe erst zeigen und erneut bestätigen lassen.
+    if (q.plan[q.idx + 1] !== announced) return true;
     if (q.plan[q.idx + 1] && ["land", "umriss"].includes(q.plan[q.idx + 1].game) && !needLandData()) { toast("Die Länderkarte wird noch geladen – einen Moment.", "info"); return false; }
     q.idx++; q.step = "play";
     QB.extendPlan(q, S.players.filter((p) => p.connected && !p.paused).length);

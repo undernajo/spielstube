@@ -44,6 +44,9 @@
         <span class="du-sc">${st.score[id]}<small>/${st.target}</small></span>
         <span class="du-tag">${on ? (id === G.myId ? "du bist dran" : "ist dran") : res ? (won(id) ? "Punkt!" : "–") : "wartet"}</span></div>`; };
     if (fqRendered === key && app.querySelector(".fq-main")) { const a = app.querySelector(".du-sa"), b = app.querySelector(".du-sb"); if (a) a.innerHTML = side(st.seats[0]); if (b) b.innerHTML = side(st.seats[1]); return; }
+    const oldQuestion = window.S10Input.snapshot(app.querySelector("#fq-q"));
+    const oldAnswer = window.S10Input.snapshot(app.querySelector("#fq-own"));
+    const oldGuess = window.S10Input.snapshot(app.querySelector("#fq-a"));
     fqRendered = key;
     if (st.step === "reveal" || st.step === "final") fqSent = null; // Schutz gegen doppeltes Abschicken gilt nur innerhalb einer Runde
 
@@ -70,15 +73,15 @@
         <div class="fq-choices">${priv.options.map((o, i) => `<button type="button" class="fq-choice ${pickSel === i ? "on" : ""}" data-fqpick="${i}"><b>${esc(o.cat)}</b></button>`).join("")}</div>`;
       if (iAsk) body += `
         <form class="fq-form" autocomplete="off"><label for="fq-q" class="fq-lbl">Deine Frage</label>
-          <textarea id="fq-q" rows="3" maxlength="300" placeholder="${catNow ? `Eine Frage zur Kategorie „${esc(catNow)}“ …` : "Wähle oben zuerst eine Kategorie …"}"></textarea>
+          <textarea id="fq-q" aria-label="Deine Frage" rows="3" maxlength="300" placeholder="${catNow ? `Eine Frage zur Kategorie „${esc(catNow)}“ …` : "Wähle oben zuerst eine Kategorie …"}"></textarea>
           <label for="fq-own" class="fq-lbl">Richtige Antwort <small>– 🤫 sieht der andere erst bei der Auflösung</small></label>
-          <input id="fq-own" maxlength="80" placeholder="Die Antwort auf deine Frage …">
+          <input id="fq-own" aria-label="Lösung deiner Frage" enterkeyhint="send" maxlength="80" placeholder="Die Antwort auf deine Frage …">
           <div class="fq-row"><button type="button" id="fq-pass" class="btn ghost">Passen</button><button class="btn primary">Frage stellen</button></div></form>
         <p class="muted small fq-hint">Frag etwas, das du selbst sicher weißt, der andere aber vielleicht nicht – eindeutig muss es sein.</p>`;
       else body = `${waiting(st.asker, st.choices > 1 ? `wählt eine von ${st.choices} Kategorien und denkt sich eine Frage aus` : "denkt sich eine Frage aus", "✍️")}`;
     } else if (st.step === "answer") {
       body = bubble + (iGuess
-        ? `<form class="du-form fq-aform quiz-form" autocomplete="off"><input id="fq-a" maxlength="80" placeholder="Deine Antwort …" enterkeyhint="send"><button class="btn primary">Antworten</button></form>`
+        ? `<form class="du-form fq-aform quiz-form" autocomplete="off"><input id="fq-a" aria-label="Deine Antwort" maxlength="80" placeholder="Deine Antwort …" enterkeyhint="send"><button class="btn primary">Antworten</button></form>`
         : `${iAsk && priv ? secret(priv.answer) : ""}${waiting(st.guesser, "überlegt", "💡")}`);
     } else if (st.step === "check") {
       // nicht wörtlich erkannt: der Antwortende sieht die Lösung – „Weiter“ (falsch) oder „⚖️ Einspruch“ (Fragesteller entscheidet)
@@ -168,23 +171,27 @@
       try { const d = JSON.parse(sessionStorage.getItem(dKey) || "null"); if (d && d.id === dId) { ta.value = d.text; own.value = d.own || ""; } else sessionStorage.removeItem(dKey); } catch (e) {}
       ta.oninput = () => { try { sessionStorage.setItem(dKey, JSON.stringify({ id: dId, text: ta.value, own: own.value })); } catch (e) {} };
       own.oninput = ta.oninput;
-      ta.focus();
+      ta.dataset.inputKey = dId + ":q"; own.dataset.inputKey = dId + ":a";
+      window.S10Input.restore(ta, oldQuestion, { autofocus: !oldAnswer?.focused });
+      window.S10Input.restore(own, oldAnswer);
       // Enter in der Frage springt zur Antwort, solange die noch fehlt
-      ta.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (!own.value.trim()) own.focus(); else qf.requestSubmit(); } };
+      ta.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!own.value.trim()) own.focus(); else qf.requestSubmit(); } };
       qf.onsubmit = (e) => {
         e.preventDefault(); const t = ta.value.trim(); if (!t) return ta.focus();
         const ans = own.value.trim();
         if (!ans) return own.focus();
         const k = "q" + st.round; if (fqSent === k) return; fqSent = k;
-        try { sessionStorage.removeItem("s10-fq-draft"); } catch (e) {}
         const pk = fqPick && fqPick.round === st.round && fqPick.code === v.code ? fqPick.i : null; // aktuelle Wahl, nicht die vom Zeichnen
         if (priv && priv.options && pk == null) { const ch = app.querySelector(".fq-choices"); if (ch) { ch.classList.remove("shake"); void ch.offsetWidth; ch.classList.add("shake"); } fqSent = null; return; }
+        try { sessionStorage.removeItem("s10-fq-draft"); } catch (e) {}
         send({ type: "fqQuestion", round: st.round, text: t, pick: pk, answer: ans });
       };
     }
     const af = app.querySelector(".du-form");
     if (af) {
-      const inp = af.querySelector("#fq-a"); inp.focus();
+      const inp = af.querySelector("#fq-a");
+      inp.dataset.inputKey = [v.code, st.round, st.guesser, st.question].join("|");
+      window.S10Input.restore(inp, oldGuess, { autofocus: true, disabled: true });
       af.onsubmit = (e) => {
         e.preventDefault(); const t = inp.value.trim(); if (!t) return;
         const k = "a" + st.round; if (fqSent === k) return; fqSent = k;

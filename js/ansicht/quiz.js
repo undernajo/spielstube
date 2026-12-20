@@ -207,7 +207,7 @@
       const ring = ask ? `<div id="quiz-timer" class="qz-ring" style="--rc:${p0 > .5 ? "#7ee2b1" : p0 > .2 ? "#ffc83d" : "#ff7d8a"}"><svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="31" class="r0"/><circle cx="37" cy="37" r="31" class="r1" style="stroke-dasharray:${QZ_RING * p0} ${QZ_RING}"/></svg><b>${Math.ceil(ms0 / 1000)}</b></div>` : "";
       q = `<div class="qz-head"><span class="qz-ico">${ico}</span><div><small>${label}</small><b id="quiz-hsub">${sub}</b>${st.final ? G.finalBadge() : ""}</div>${ring}</div>` + q;
       const foot = st.step === "ask" ? `<div class="quiz-foot">${sent ? "" : `<form class="quiz-form" onsubmit="return false">
-          <input id="quiz-in" ${st.mode === "schaetzen" ? `inputmode="decimal" placeholder="Deine Schätzung"` : `placeholder="Deine Antwort"`} autocomplete="off" maxlength="60">
+          <input id="quiz-in" aria-label="${st.mode === "schaetzen" ? "Deine Schätzung" : "Deine Antwort"}" enterkeyhint="send" ${st.mode === "schaetzen" ? `inputmode="decimal" placeholder="Deine Schätzung"` : `placeholder="Deine Antwort"`} autocomplete="off" maxlength="60">
           ${st.mode === "schaetzen" && it.unit ? `<span class="quiz-unit">${esc(it.unit)}</span>` : ""}<button class="btn primary" id="quiz-go">${st.mode === "schaetzen" ? "Festlegen" : "Antworten"}</button></form>
           ${st.mode !== "schaetzen" ? `<p class="muted small quiz-note">Nur ein Versuch – kleine Tippfehler sind kein Problem.</p>` : `<p class="muted small quiz-note">Kommazahlen mit Komma, z. B. 9,1</p>`}`}</div>`
         : `<div class="geo-results">${quizResultsHtml(v, st)}</div>

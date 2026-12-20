@@ -60,3 +60,12 @@
   .fw-score .du-score-nb { justify-content: center; }
   .du-score-nb > .du-stand { flex: 1 1 100%; text-align: center; }
 }
+
+/* Auch in schmalen Spielkarten müssen beide Teile der KI-Schaltfläche erreichbar bleiben. */
+.ai-actions { max-width: 100%; min-width: 0; }
+.ai-actions .ai-ask { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.ai-actions .ai-select { flex: 0 0 auto; }
+@media (max-width: 420px) {
+  .ai-actions button { padding-inline: 8px; }
+  .ai-actions .ai-select { min-width: 32px; }
+}

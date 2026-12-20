@@ -52,6 +52,7 @@
     if (werDraft.key !== v.code + ":" + st.turn) { werDraft = { q: "", g: "", n: werDraft.n || "", key: v.code + ":" + st.turn }; werGuess = false; }
     const key = [v.code, st.move, st.step, JSON.stringify(st.q && st.q.answers), focus, werGuess, JSON.stringify(Object.values(priv).map(p => p && p.n)), st.need.join(), JSON.stringify(st.log), JSON.stringify(st.rr)].join("|");
     if (werRendered === key && app.querySelector(".wer-main")) return;
+    const oldFields = Object.fromEntries(["q","g","n"].map(f => [f, window.S10Input.snapshot(app.querySelector("#wer-" + f))]));
     werRendered = key;
 
     // Stirnzettel: alle am Tisch – bei den anderen steht die Person drauf, bei dir „?“
@@ -93,7 +94,7 @@
         ? `<li class="wer-memo"><span>📝 ${esc(x.n)}</span>${own ? `<button type="button" class="wer-del" data-wernotedel="${i}" aria-label="Notiz löschen">✕</button>` : ""}</li>`
         : `<li class="r-${x.r}"><span>${x.t ? esc(x.t) : x.nr ? `🗣️ ${x.nr}. Frage (laut)` : "🗣️ laut gefragt"}</span><b>${resTxt[x.r]}</b></li>`).join("");
       return `<div class="wer-notes"><div class="wer-flbl">${title}</div>${rows ? `<ul>${rows}</ul>` : ""}
-        ${own ? `<form class="du-form wer-nform" autocomplete="off"><input id="wer-n" maxlength="120" placeholder="${loud ? "z. B. „Mann – ja“ oder „lebt nicht mehr“" : "Notiz, z. B. „vielleicht Sportler?“"}" enterkeyhint="done"><button class="btn ghost">Notieren</button></form>` : ""}</div>`;
+        ${own ? `<form class="du-form wer-nform" autocomplete="off"><input id="wer-n" aria-label="Deine Notiz" maxlength="120" placeholder="${loud ? "z. B. „Mann – ja“ oder „lebt nicht mehr“" : "Notiz, z. B. „vielleicht Sportler?“"}" enterkeyhint="done"><button class="btn ghost">Notieren</button></form>` : ""}</div>`;
     };
 
     const loud = st.opts.ask === "laut";
@@ -104,7 +105,7 @@
       const hint = st.hints ? `<p class="wer-myhint">Tipp: Du bist aus dem Bereich <b>${esc(st.hints[me])}</b>.</p>` : "";
       body = werGuess
         ? `<div class="wer-me">🎯 Wer bist du?</div>
-          <form class="du-form wer-gform" autocomplete="off"><input id="wer-g" maxlength="80" placeholder="Name der Person …" enterkeyhint="send"><button class="btn primary">Raten</button></form>
+          <form class="du-form wer-gform" autocomplete="off"><input id="wer-g" aria-label="Name der Person" maxlength="80" placeholder="Name der Person …" enterkeyhint="send"><button class="btn primary">Raten</button></form>
           <div class="wer-row"><button type="button" id="wer-back" class="btn ghost sm">← Doch lieber fragen</button></div>
           <p class="muted small">Liegst du falsch, ist der Nächste dran.</p>`
         : loud ? `<div class="wer-me">🗣️ Du bist dran – stell deine Frage laut!</div>${hint}
@@ -112,7 +113,7 @@
           <div class="wer-row"><button type="button" id="wer-loudguess" class="btn primary">🎯 Ich rate jetzt laut</button><button type="button" id="wer-guess" class="btn ghost sm">⌨️ Namen eintippen</button><button type="button" id="wer-giveup" class="btn ghost sm">Aufgeben</button></div>
           ${(st.log[me] || []).filter((x) => !x.n).length < 2 ? `<p class="muted small">Bei <b>Ja</b> darfst du weiterfragen, bei <b>Nein</b> ist der Nächste dran.</p>` : ""}`
         : `<div class="wer-me">❓ Du bist dran – wer bist du?</div>${hint}
-          <form class="du-form wer-qform" autocomplete="off"><input id="wer-q" maxlength="200" placeholder="Ja/Nein-Frage über dich …" enterkeyhint="send"><button class="btn primary">Fragen</button></form>
+          <form class="du-form wer-qform" autocomplete="off"><input id="wer-q" aria-label="Deine Ja-Nein-Frage" maxlength="200" placeholder="Ja/Nein-Frage über dich …" enterkeyhint="send"><button class="btn primary">Fragen</button></form>
           ${(st.log[me] || []).filter((x) => !x.n).length < 3 ? `<div class="wer-ideas">${IDEAS.map((x) => `<button type="button" class="wer-idea" data-weridea="${esc(x)}">${esc(x)}</button>`).join("")}</div>` : ""}
           <div class="wer-row"><button type="button" id="wer-guess" class="btn primary">🎯 Ich weiß es!</button><button type="button" id="wer-giveup" class="btn ghost sm">Aufgeben</button></div>
           <p class="muted small">Bei <b>Ja</b> darfst du weiterfragen, bei <b>Nein</b> ist der Nächste dran.</p>`;
@@ -162,7 +163,7 @@
     const head = `<div class="qz-head"><span class="qz-ico">${st.step === "final" ? "🏆" : st.step === "answer" ? "💬" : st.step === "judge" ? "⚖️" : "❓"}</span><div><small>Wer bin ich? · ${esc(st.themeName)}</small>
         <b>${st.step === "final" ? (st.ranking.filter(x => x.at === 1).length > 1 ? "Geteilter erster Platz" : "Endstand") : st.catchUp ? (st.turn === me ? "Nachzug – du kannst gleichziehen!" : esc(nameOf(st.turn)) + " kann gleichziehen") : st.turn === me ? "Du bist dran" : esc(nameOf(st.turn)) + " ist dran"}</b></div></div>`;
     // beim Neuzeichnen nicht aus dem Notizfeld werfen (die anderen antworten ja gerade weiter)
-    if (document.activeElement && document.activeElement.id === "wer-n") werDraft.nFocus = true;
+
     app.innerHTML = `
       <main class="screen game wer">
         <header class="top topbar">
@@ -205,10 +206,11 @@
     const form = (sel, inpSel, field, type) => {
       const f = app.querySelector(sel); if (!f) return;
       const inp = f.querySelector(inpSel); inp.value = werDraft[field]; inp.oninput = () => { werDraft[field] = inp.value; };
-      setTimeout(() => { if (!document.activeElement || document.activeElement.id !== "wer-n") inp.focus(); }, 30);
+      inp.dataset.inputKey = werDraft.key + ":" + field;
+      window.S10Input.restore(inp, oldFields[field], { value: false, autofocus: !oldFields.n?.focused });
       f.onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t) return;
         inp.disabled = true; werDraft[field] = ""; send({ type, text: t, move: st.move });
-        setTimeout(() => { if (inp.isConnected) { inp.disabled = false; inp.value = t; } }, 4000); }; // kam nicht an: wieder freigeben
+        setTimeout(() => { if (inp.isConnected) { inp.disabled = false; inp.value = t; werDraft[field] = t; } }, 4000); }; // kam nicht an: wieder freigeben
     };
     form(".wer-qform", "#wer-q", "q", "wbAsk");
     form(".wer-gform", "#wer-g", "g", "wbGuess");
@@ -217,7 +219,9 @@
       if (i && !i.disabled) { i.value = b.dataset.weridea; f.requestSubmit(); } });
     const nf = app.querySelector(".wer-nform");
     if (nf) { const inp = nf.querySelector("#wer-n"); inp.value = werDraft.n || ""; inp.oninput = () => { werDraft.n = inp.value; };
-      if (werDraft.nFocus) { werDraft.nFocus = false; inp.focus(); }
+      inp.dataset.inputKey = v.code + ":note";
+      window.S10Input.restore(inp, oldFields.n, { value: false });
+      if (werDraft.nFocus) { werDraft.nFocus = false; inp.focus({ preventScroll: true }); }
       nf.onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; // erst leeren, dann senden: beim Gastgeber wird sofort neu gezeichnet
         werDraft.n = ""; werDraft.nFocus = true; inp.value = ""; send({ type: "wbNote", text: t }); }; }
     app.querySelectorAll("[data-wernotedel]").forEach((b) => b.onclick = () => send({ type: "wbNoteDel", i: Number(b.dataset.wernotedel) }));

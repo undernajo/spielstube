@@ -36,7 +36,7 @@
     if (auRendered === key && app.querySelector(".au-main")) return;
     auRendered = key;
     // eigenes Gebot im Eingabefeld nicht verlieren, wenn ein anderer gerade bietet
-    const oldInp = app.querySelector("#au-amt"), keep = oldInp ? { val: oldInp.value, focus: document.activeElement === oldInp } : null;
+    const keep = window.S10Input.snapshot(app.querySelector("#au-amt"));
 
     const it = st.items[st.idx], high = st.high, lead = high && high.by === me;
     const myBudget = st.budget[me] || 0, hide = st.reveal === "ende";
@@ -65,7 +65,7 @@
           // Schnellknöpfe auf glatte Euro: mindestens so viel über dem Höchstgebot
           const quick = [...new Set(st.steps.map((d) => { const x = Math.floor((base + d) / 100) * 100; return x > base ? x : x + 100; }))].filter((x) => x <= myBudget);
           act = `<div class="au-bids">${quick.map((x) => `<button type="button" class="btn au-q" data-aubid="${x}">${eur(x)}</button>`).join("")}</div>
-            <form class="au-form"><input id="au-amt" type="text" inputmode="decimal" placeholder="Betrag in €" title="Eigenes Gebot: ${eur(base + 1)} bis ${eur(myBudget)}" autocomplete="off"><button type="submit" class="btn primary">Bieten</button><button type="button" id="au-pass" class="btn ghost au-pass">Aussteigen</button></form>`;
+            <form class="au-form"><input id="au-amt" aria-label="Dein Gebot in Euro" enterkeyhint="send" type="text" inputmode="decimal" placeholder="Betrag in €" title="Eigenes Gebot: ${eur(base + 1)} bis ${eur(myBudget)}" autocomplete="off"><button type="submit" class="btn primary">Bieten</button><button type="button" id="au-pass" class="btn ghost au-pass">Aussteigen</button></form>`;
         }
       }
       // Auflösung: echter Preis und ob es sich gelohnt hat
@@ -207,7 +207,10 @@
     app.querySelectorAll("[data-aubid]").forEach((b) => b.onclick = () => bid(Number(b.dataset.aubid)));
     app.querySelectorAll("[data-aukick]").forEach((b) => b.onclick = () => send({ type: "auPass", k: st.idx, who: b.dataset.aukick }));
     const form = app.querySelector(".au-form"), inp = app.querySelector("#au-amt");
-    if (inp && keep) { inp.value = keep.val; if (keep.focus) inp.focus(); }
+    if (inp) {
+      inp.dataset.inputKey = [v.code, st.idx, it && it.n].join("|");
+      window.S10Input.restore(inp, keep, { autofocus: matchMedia("(pointer: fine)").matches });
+    }
     if (form) form.onsubmit = (e) => {
       e.preventDefault();
       const amt = parseEur(inp.value);
