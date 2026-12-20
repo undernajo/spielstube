@@ -145,7 +145,7 @@
       const comparisons = pairs.map(({ a, b, same, auto }, i) => {
         if (!G.isHost && same === auto) return "";
         const names = [a, b].map(id => "„" + esc(row[id].text) + "“ (" + esc(nameOf(id)) + ")").join(" &amp; ");
-        const label = same ? "Als verschieden werten" : "Als doppelt werten";
+        const label = same ? "Getrennt werten" : "Als gleich werten";
         const action = G.isHost ? `<button type="button" class="btn ghost sm" data-slf-pair="${i}">${label}</button>` : "";
         if (pairs.length === 1 && same === auto) return action;
         return `<div class="slf-pair"><span>${names} · ${same ? "doppelt" : "verschieden"}${same !== auto ? " (korrigiert)" : ""}</span>${action}</div>`;
@@ -163,7 +163,8 @@
         return `<div class="slf-card ${cell.valid ? "" : "bad"} ${mine ? "mine" : ""}" style="--pc:${colorOf(pid)}">
             <div class="slf-card-top"><span class="pdot"></span><span class="slf-name">${esc(nameOf(pid))}${mine ? " (du)" : ""}</span><b class="slf-pts">${cell.points ? "+" + cell.points : "0"}</b></div>
             <div class="slf-card-ans">${cell.text ? esc(cell.text) : "—"}</div>
-            <div class="slf-card-foot"><span class="slf-tag">${tag}</span>${cell.text && canVote ? ai.button("slf", { Buchstabe: st.letter, Kategorie: cat, Antwort: cell.text }) : ""}${btn}</div>
+            <span class="slf-tag">${tag}</span>
+            <div class="slf-card-foot">${cell.text && canVote ? ai.button("slf", { Buchstabe: st.letter, Kategorie: cat, Antwort: cell.text }) : ""}${btn}</div>
           </div>`;
       }).join("");
       main = `
@@ -171,7 +172,7 @@
           big: `${cat === st.surpriseCat ? "🎁 " : ""}${esc(cat)}`, hint: `<div class="slf-dots">${st.cats.map((c, i) => `<span class="${i < ci ? "done" : i === ci ? "cur" : ""}"></span>`).join("")}</div>` })}
         <div class="slf-cards ${fresh ? "enter" : ""}">${cards}</div>
         ${correction ? `<div class="slf-pairs">${correction}</div>` : ""}
-        <p class="muted small slf-hint">Tippe 👎, wenn eine Antwort nicht gilt – stimmt die Mehrheit der anderen dagegen, zählt sie nicht.</p>
+        <p class="muted small slf-hint">Mit 👎 lehnst du eine Antwort ab, mit 👍 erkennst du sie an. Die Mehrheit der Mitspieler entscheidet.</p>
         <div class="slf-actions">
           ${G.nextBtnsHtml({ attr: 'id="slf-ready"', hostAttr: 'id="slf-next"', cls: "big", label: !last ? "Weiter zur nächsten Kategorie" : st.round >= st.rounds ? "Passt – zum Endstand" : "Passt – nächste Runde", ready: !!iReady, waiting: G.waitingNames(v, st.ready) })}
         </div>`;
