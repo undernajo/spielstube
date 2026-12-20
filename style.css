@@ -1735,18 +1735,18 @@ body.qb-play .banner.win .trophy { display: none; }
 .slf-dots span { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
 .slf-dots span.done { background: color-mix(in srgb, var(--accent) 55%, var(--line)); }
 .slf-dots span.cur { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
-.slf-cards { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
-.slf-card { display: grid; gap: 6px; padding: 12px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--pc); }
+.slf-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.slf-card { flex: 1 1 240px; min-width: 0; max-width: 380px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto auto; gap: 6px; padding: 12px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--pc); }
 .slf-cards.enter .slf-card { animation: slf-in .35s ease-out both; }
 .slf-card:nth-child(2) { animation-delay: .08s; } .slf-card:nth-child(3) { animation-delay: .16s; } .slf-card:nth-child(4) { animation-delay: .24s; }
 .slf-card:nth-child(5) { animation-delay: .32s; } .slf-card:nth-child(n+6) { animation-delay: .4s; }
 @keyframes slf-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .slf-card-top { display: flex; align-items: center; gap: 8px; }
-.slf-card-top .slf-name { flex: 1; }
+.slf-card-top .slf-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .slf-card .slf-pts { font-size: 1.05rem; }
 .slf-card-ans { font-size: 1.35rem; font-weight: 800; overflow-wrap: anywhere; line-height: 1.2; }
-.slf-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
-.slf-tag { font-size: .75rem; color: var(--accent); }
+.slf-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
+.slf-tag { line-height: 1.3; font-size: .8rem; color: var(--accent); }
 .slf-card.bad .slf-card-ans { text-decoration: line-through; opacity: .5; }
 .slf-card.bad .slf-pts { color: var(--muted); }
 .slf-card.bad .slf-tag { color: #ff9aa2; }
