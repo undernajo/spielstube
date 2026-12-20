@@ -252,9 +252,9 @@ async function playGame(browser, base, game) {
   let bad = 0;
   for (const g of GAMES) {
     const { errs } = await playGame(browser, base, g);
-    if (g === "muenz") {
+    if (g === "muenz" || g === "wand") {
       const page = await browser.newPage();
-      try { await require("./muenz-focus.js")(page); }
+      try { await require(g === "muenz" ? "./muenz-focus.js" : "./wand-focus.js")(page); }
       catch (e) { errs.push("Antwortfeld: " + e.message); }
       finally { await page.close(); }
     }

@@ -42,7 +42,7 @@
     jagd: { kind: "taktik", min2: true, name: "Auf der Jagd", short: "12 Runden", rule: "Wild verstecken, dann im Revier des Nachbarn schießen – Treffer und erlegtes Wild bringen Punkte." },
     kurios: { kind: "wissen", min2: true, name: "Kaum zu glauben", short: "3 Fragen pro Spieler", rule: "Reihum ein Feld der Tafel wählen – von drei Aussagen stimmt nur eine. Richtig erkannt = 1 Punkt." },
     auktion: { kind: "wissen", min2: true, name: "Unterm Hammer", short: "5 Produkte", rule: "Produkte ersteigern, ohne die Preise zu kennen. Billiger gekauft = Gewinn, zu teuer = Verlust." },
-    muenz: { kind: "wissen", min2: true, name: "Wer wagt, gewinnt", short: "4 Fragen + Masterfrage", rule: "Erst die Kategorie, dann 5 bis 20 Münzen setzen und die Antwort eintippen. Richtig verdoppelt den Einsatz, zum Schluss alle Münzen auf die Masterfrage verteilen." },
+    muenz: { kind: "wissen", min2: true, name: "Wer wagt, gewinnt", short: "4 Fragen + Masterfrage", rule: "Erst die Kategorie, dann 5 bis 20 Münzen setzen (bei Rückstand bis 50) und die Antwort eintippen. Richtig verdoppelt den Einsatz, zum Schluss alle Münzen auf die Masterfrage verteilen." },
     wer: { kind: "raten", min2: true, name: "Wer bin ich?", short: "mit Nachzug", rule: "Jeder bekommt geheim eine bekannte Person – reihum Ja/Nein-Fragen über sich stellen. Nach dem ersten Treffer wird die Runde zu Ende gespielt. Alle, die in dieser Runde richtig raten, gewinnen." },
     umriss: { kind: "karte", name: "Umriss-Rätsel", short: "6 Umrisse", rule: "Nur der Umriss ist zu sehen – welches Land (oder Bundesland, Region, Kanton) ist das?" },
   };
@@ -65,7 +65,7 @@
     stich: { steps: ["Runde 1 mit *1 Karte*, jede Runde *eine mehr*. Alle sagen *geheim* an, wie viele Stiche sie holen.", "*Farbe bedienen* – die höchste Karte holt den Stich, *Trumpf sticht*.", "*Genau getroffen* = Punkte, daneben = Abzug."], win: "Die meisten Punkte nach allen Runden." },
     alm: { steps: ["*3 Würfel für alle* – jeder wählt einen (Gelände + Zahl).", "Bis zu *so viele Felder, wie der Würfel zeigt*, von diesem Gelände ankreuzen – zusammenhängend, Start am Hof.", "Ist eine Fläche *ganz angekreuzt*, bekommst du die Punkte, die in ihrer Ecke stehen."], win: "Die meisten Punkte nach 8 Wochen." },
     auktion: { steps: ["Alle bekommen gleich viel *Startgeld*. Die Produkte kommen *eins nach dem anderen* dran.", "*Biete*, so oft du willst. Wer als *Letzter* übrig bleibt, kauft das Produkt zu seinem Gebot.", "Dann kommt der *echte Preis*: billiger gekauft = *Gewinn*, zu teuer = *Verlust*."], win: "Der höchste Kontostand: übriges Geld + echter Preis von allem, was man gekauft hat." },
-    muenz: { steps: ["Alle starten mit *50 Münzen*. Zuerst kommt nur die *Kategorie* – jeder setzt verdeckt *5 bis 20 Münzen*.", "Dann die Frage: Antwort *eintippen*. Richtig = Einsatz *verdoppelt*, falsch = Einsatz *weg* (bei 0 gibt es eine Trostmünze).", "Zum Schluss die *Masterfrage*: alle Münzen auf vier Antworten verteilen – nur was auf der *richtigen* liegt, bleibt."], win: "Die meisten Münzen nach der Masterfrage." },
+    muenz: { steps: ["Alle starten mit *50 Münzen*. Zuerst kommt nur die *Kategorie* – jeder setzt verdeckt *5 bis 20 Münzen* (bei Rückstand bis 50).", "Dann die Frage: Antwort *eintippen*. Richtig = Einsatz *verdoppelt*, falsch = Einsatz *weg* (bei 0 gibt es eine Trostmünze).", "Zum Schluss die *Masterfrage*: alle Münzen auf vier Antworten verteilen – nur was auf der *richtigen* liegt, bleibt."], win: "Die meisten Münzen nach der Masterfrage." },
     kurios: { steps: ["Reihum *wählt jeder ein Feld* der Tafel – zu sehen ist nur ein Stichwort.", "Dann kommen *drei Aussagen* – nur eine davon stimmt.", "Die wahre erkannt = *1 Punkt*. Danach gibt es die Erklärung."], win: "Die meisten richtig erkannten Aussagen." },
     wer: { steps: ["Jeder bekommt *geheim eine Person* – alle anderen sehen sie samt Steckbrief, nur du nicht.", "Wer dran ist, stellt *Ja/Nein-Fragen* über sich – die anderen antworten per Knopf.", "Bei *Ja* darfst du weiterfragen, bei *Nein* ist der Nächste dran. *Raten* geht, wenn du dran bist."], win: "Wer in der ersten erfolgreichen Runde richtig rät, *gewinnt mit*." },
     jagd: { steps: ["*Versteck dein Wild* im eigenen Revier: Fuchs, Hirschpaar, Gamsrudel, Murmeltiere.", "Das Los bestimmt den Start. Ihr schießt *reihum* ins Revier des Nachbarn und spielt die letzte Runde zu Ende. *Angeschossen?* Schieß neben den Treffern dieses Tiers weiter, bis du daneben schießt oder es erlegst. Eine *Fuchsspur* 🐾 heißt: Der Fuchs steht direkt daneben.", "*Treffer* und *erlegtes Wild* bringen Punkte."], win: "Die meisten Punkte nach 12 Runden." },
@@ -106,7 +106,7 @@
     tick: { steps: ["Alle sehen eine *Skala* zwischen zwei Gegensätzen – Felder 1 bis 10.", "Wer dran ist, bekommt *geheim eine Zahl* und nennt etwas, das für ihn genau dazu passt.", "Die anderen *tippen die Zahl* – je näher dran, desto mehr Punkte."] },
     kurios: { steps: ["Reihum *wählt jeder ein Feld* der Tafel – zu sehen ist nur ein Stichwort.", "Dann kommen *drei Aussagen* – nur eine davon stimmt.", "Die wahre erkannt = *1 Punkt*. Danach gibt es die Erklärung."] },
     auktion: { steps: ["Alle bekommen gleich viel *Startgeld*. Die Produkte kommen *eins nach dem anderen* dran.", "*Biete*, so oft du willst. Wer als *Letzter* übrig bleibt, kauft das Produkt zu seinem Gebot.", "Dann kommt der *echte Preis*: billiger gekauft = *Gewinn*, zu teuer = *Verlust*."] },
-    muenz: { steps: ["Alle starten mit *50 Münzen*. Zuerst kommt nur die *Kategorie* – jeder setzt verdeckt *5 bis 20 Münzen*.", "Dann die Frage: Antwort *eintippen*. Richtig = Einsatz *verdoppelt*, falsch = Einsatz *weg* (bei 0 gibt es eine Trostmünze).", "Zum Schluss die *Masterfrage*: alle Münzen auf vier Antworten verteilen – nur was auf der *richtigen* liegt, bleibt."] },
+    muenz: { steps: ["Alle starten mit *50 Münzen*. Zuerst kommt nur die *Kategorie* – jeder setzt verdeckt *5 bis 20 Münzen* (bei Rückstand bis 50).", "Dann die Frage: Antwort *eintippen*. Richtig = Einsatz *verdoppelt*, falsch = Einsatz *weg* (bei 0 gibt es eine Trostmünze).", "Zum Schluss die *Masterfrage*: alle Münzen auf vier Antworten verteilen – nur was auf der *richtigen* liegt, bleibt."] },
   };
   const ORDER = ["zehn", "wand", "hl", "schaetzen", "hinweis", "kurios", "auktion", "muenz", "wer", "geo", "land", "umriss", "oben", "siebzehn", "stich", "bus", "alm", "jagd", "slf", "duell", "frage"];
   // Fertige Mischungen je nach Stimmung (null = alle Spiele); setzen nur die Haken bei „Mit dabei“
@@ -135,7 +135,6 @@
   const LEVELS = { leicht: { name: "Leicht", desc: "bekannte Orte, deutliche Vergleiche, leichte Buchstaben" }, gemischt: { name: "Gemischt", desc: "wie es kommt" }, profi: { name: "Profi", desc: "schwere Orte, knappe Vergleiche" } };
   // Auszeichnungen bei der Siegerehrung (je Art von Spiel)
   const KIND_TITLES = { karte: "🧭 Kartenleser", wissen: "📚 Wandelndes Lexikon", wort: "✍️ Wortakrobat", karten: "🎴 Kartenhai" };
-  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
 
   // Welche Spiele kommen in Frage? Zweier-Spiele nur bei genau zwei Spielern.
@@ -145,42 +144,67 @@
       && (!LUCK.includes(k) || players < 2 || (on || []).includes(k)));
   }
 
-  // Reihenfolge: jedes Spiel etwa gleich oft (aus einem „Beutel“ ziehen), nie dasselbe Spiel und möglichst
-  // nicht dieselbe Art zweimal hintereinander. prev: bisheriger Plan (wird fortgesetzt), bag: Rest des Beutels.
-  // „Bunt gemischt“: erst die Art auslosen, dann ein Spiel daraus – sonst kämen die vier ähnlichen Landkarten-Spiele
-  // in fast jeder vierten Etappe dran und die Spiele zum richtigen Spielen (Karten, Würfel, Taktik, Wer bin ich?) zu selten
+  // Bunt gemischt: die bisherige Gewichtung beibehalten, aber über die gesamte geplante
+  // Reihenfolge ausgleichen. So geht kein Restspiel aus dem Beutel verloren.
   const GROUP_OF = (g) => ({ wissen: "wissen", karte: "karte", wort: "wort" })[STAGES[g].kind] || "spiel";
-  const GROUP_W = { wissen: 2.5, spiel: 1.2, wort: 1, karte: 1 }; // ergibt etwa: Wissen 34 %, Spielen 27 %, Wort und Landkarte je 19 %
-  function buildPlan(games, n, theme, level, prevPlan, bagIn, weighted) {
-    const out = (prevPlan || []).map((x) => x.game), start = out.length;
-    let bag = (bagIn || []).filter((g) => games.includes(g));
-    for (let i = 0; i < n; i++) {
-      const prev = out[out.length - 1];
-      const fits = (g) => !prev || (g !== prev && STAGES[g].kind !== STAGES[prev].kind);
-      if (weighted) {
-        const groups = [...new Set(games.map(GROUP_OF))].filter((gr) => games.some((g) => GROUP_OF(g) === gr && fits(g)));
-        if (groups.length) {
-          let r = Math.random() * groups.reduce((a, gr) => a + GROUP_W[gr], 0), gr = groups[groups.length - 1];
-          for (const x of groups) { r -= GROUP_W[x]; if (r < 0) { gr = x; break; } }
-          // innerhalb der Art aus dem Beutel, damit jedes Spiel der Art etwa gleich oft drankommt
-          if (!bag.some((g) => GROUP_OF(g) === gr && fits(g))) bag = bag.filter((g) => GROUP_OF(g) !== gr).concat(shuffle(games.filter((g) => GROUP_OF(g) === gr)));
-          const k = bag.findIndex((g) => GROUP_OF(g) === gr && fits(g));
-          if (k >= 0) { out.push(bag.splice(k, 1)[0]); continue; }
-        }
-      }
-      if (!bag.length) bag = shuffle(games.slice());
-      let k = bag.findIndex((g) => !prev || (g !== prev && STAGES[g].kind !== STAGES[prev].kind));
-      if (k < 0) k = bag.findIndex((g) => g !== prev);
-      if (k < 0) { // nur noch das gleiche Spiel im Beutel: neu mischen
-        const alt = games.filter((g) => g !== prev);
-        out.push(alt.length ? pick(alt) : games[0]);
-        continue;
-      }
-      out.push(bag.splice(k, 1)[0]);
+  const GROUP_W = { wissen: 2.5, spiel: 1.2, wort: 1, karte: 1 };
+  const countOf = (out, pred) => out.reduce((n, g) => n + (pred(g) ? 1 : 0), 0);
+  function leastUsed(games, out) {
+    const counts = games.map(g => countOf(out, x => x === g));
+    const min = Math.min(...counts);
+    return games.filter((g, i) => counts[i] === min);
+  }
+  function chooseStage(games, out, weighted) {
+    if (games.length === 1) return games[0];
+    const prev = out[out.length - 1], different = games.filter(g => g !== prev);
+    const groupAlt = different.filter(g => !prev || GROUP_OF(g) !== GROUP_OF(prev));
+    const kindAlt = different.filter(g => !prev || STAGES[g].kind !== STAGES[prev].kind);
+    if (weighted) {
+      // Bei gemischter Auswahl folgen, wenn möglich, unterschiedliche Hauptgruppen aufeinander.
+      const eligible = groupAlt.length ? groupAlt : kindAlt.length ? kindAlt : different;
+      const groups = [...new Set(eligible.map(GROUP_OF))];
+      const load = gr => countOf(out, g => GROUP_OF(g) === gr) / GROUP_W[gr];
+      const min = Math.min(...groups.map(load));
+      // Zufall unter den Gruppen, die gegenüber ihrem Soll ungefähr gleichauf liegen.
+      const choices = groups.filter(gr => load(gr) <= min + 0.8);
+      let r = Math.random() * choices.reduce((n, gr) => n + GROUP_W[gr], 0), group = choices[choices.length - 1];
+      for (const gr of choices) { r -= GROUP_W[gr]; if (r < 0) { group = gr; break; } }
+      const pool = leastUsed(eligible.filter(g => GROUP_OF(g) === group), out);
+      return pick(pool);
     }
-    const plan = out.slice(start).map((game) => ({ game, opts: stageOpts(game, theme, level) }));
-    plan.bag = bag;
+    // Bei einer benutzerdefinierten Mischung bekommt jedes ausgewählte Spiel gleich viele
+    // Etappen. Abwechslung ist ein Vorrang unter den am seltensten gespielten Spielen.
+    const pool = leastUsed(different, out);
+    const varied = pool.filter(g => !prev || GROUP_OF(g) !== GROUP_OF(prev));
+    const variedKind = pool.filter(g => !prev || STAGES[g].kind !== STAGES[prev].kind);
+    return pick(varied.length ? varied : variedKind.length ? variedKind : pool);
+  }
+  function buildPlan(games, n, theme, level, prevPlan, bagIn, weighted) {
+    const out = (prevPlan || []).map(x => x.game), start = out.length;
+    games = [...new Set(games)].filter(g => STAGES[g]);
+    if (games.length) for (let i = 0; i < n; i++) out.push(chooseStage(games, out, weighted));
+    const plan = out.slice(start).map(game => ({ game, opts: stageOpts(game, theme, level) }));
+    plan.bag = []; // alte Spielstände/API bleiben kompatibel; die Historie ersetzt den Beutel
     return plan;
+  }
+  // Wenn jemand pausiert, hinzukommt oder geht: unzulässige zukünftige Etappen ersetzen,
+  // niemals abgeschlossene Spiele oder die Auswahl des Gastgebers ändern.
+  function reconcilePlan(q, players) {
+    const games = eligible(q.opts.off, players, q.opts.on);
+    if (!games.length) return false;
+    const first = q.idx + 1;
+    const bad = q.plan.findIndex((st, i) => i >= first && !games.includes(st.game));
+    if (bad >= 0) {
+      const prefix = q.plan.slice(0, bad);
+      const repl = buildPlan(games, q.plan.length - bad, q.opts.theme, q.opts.level, prefix, null, !q.opts.off.length);
+      q.plan = prefix.concat(repl); q.bag = [];
+      if (bad === first) {
+        q.ready = {};
+        if (q.joker) Object.keys(q.joker).forEach(id => { if (q.joker[id] === first) delete q.joker[id]; });
+        q.skipped = null;
+      }
+    }
+    return true;
   }
   // Etappen nachziehen: es sind immer mindestens drei Etappen über die aktuelle hinaus geplant (das Ende ist offen)
   function extendPlan(q, players) {
@@ -284,7 +308,11 @@
     if (!games.length) { games = all; fresh = [cur.game]; }
     const prev = q.plan[i - 1], next = q.plan[i + 1], kinds = [prev, next].filter(Boolean).map((x) => STAGES[x.game].kind);
     const left = q.plan.slice(i).map((x) => x.game), done = q.plan.slice(0, i).map((x) => x.game);
-    const score = (g) => (left.includes(g) ? 4 : 0) + (done.includes(g) ? 2 : 0) + (kinds.includes(STAGES[g].kind) ? 1 : 0) + (prev && prev.game === g ? 8 : 0);
+    const neighbors = [prev, next].filter(Boolean).map(x => x.game);
+    const score = g => (neighbors.includes(g) ? 20 : 0)
+      + (neighbors.some(x => GROUP_OF(x) === GROUP_OF(g)) ? 4 : 0)
+      + (kinds.includes(STAGES[g].kind) ? 1 : 0)
+      + countOf(left.concat(done), x => x === g) * 2;
     const best = Math.min(...games.map(score)), game = pick(games.filter((g) => score(g) === best));
     q.plan[i] = { game, opts: stageOpts(game, q.opts.theme, q.opts.level) };
     // „statt …“ nennt das ursprünglich geplante Spiel
@@ -338,5 +366,5 @@
     return Object.keys(q.pts).filter((id) => q.pts[id] === max);
   }
 
-  root.S10Querbeet = { HOWTO_SOLO, winText, skipStage, extendPlan, fieldsFor, unitFor, targetFor, normalizeLength, LENGTHS, STAGES, HOWTO, ORDER, THEMES, LEVELS, MIXES, LUCK, mixOff, mixOn, mixOf, eligible, buildPlan, stageOpts, create, placePoints, finishStage, setJoker, titles, winners };
+  root.S10Querbeet = { HOWTO_SOLO, winText, skipStage, extendPlan, reconcilePlan, fieldsFor, unitFor, targetFor, normalizeLength, LENGTHS, STAGES, HOWTO, ORDER, THEMES, LEVELS, MIXES, LUCK, mixOff, mixOn, mixOf, eligible, buildPlan, stageOpts, create, placePoints, finishStage, setJoker, titles, winners };
 })(typeof window !== "undefined" ? window : globalThis);
