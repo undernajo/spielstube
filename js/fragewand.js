@@ -30,7 +30,7 @@
     const cats = pickCats(opts), avoid = new Set(opts.avoid || []);
     // je Kategorie und Stufe eine Frage – bevorzugt eine, die in dieser Stube noch nicht dran war
     const board = cats.map((key) => PTS.map((pt, r) => {
-      const all = catOf(key).q[pt].map((_, i) => i), fresh = all.filter((i) => !avoid.has(keyOf(key, r, i)));
+      const all = catOf(key).q[pt].map((q, i) => q.overlap ? -1 : i).filter(i => i >= 0), fresh = all.filter((i) => !avoid.has(keyOf(key, r, i)));
       const from = fresh.length ? fresh : all;
       return { i: from[Math.floor(Math.random() * from.length)], done: null };
     }));

@@ -30,6 +30,7 @@
     if (mode === "schaetzen" || mode === "hinweis") {
       const list = data()[mode], th = opts.theme || "mix";
       return list.map((x, i) => i).filter((i) => {
+        if (mode === "schaetzen" && list[i][4] === "overlap") return false;
         const st = mode === "schaetzen" ? list[i][3] : list[i].st;
         return th === "suedtirol" ? !!st : th === "allgemein" ? !st : true;
       }).map((i) => mode + ":" + (mode === "schaetzen" ? list[i][0] : list[i].a));
