@@ -14,9 +14,9 @@ try {
     assert.ok(games.every(g => all.includes(g)));
     assert.ok(games.every((g,i) => !i || group(g) !== group(games[i-1])), "kein Block gleicher Gruppen");
     const counts = totals(games.map(group));
-    const weight = { wissen:2.5, spiel:1.2, wort:1, karte:1 };
+    const weight = { wissen:1.75, spiel:1.4, wort:1, karte:1 };
     for (const gr of Object.keys(weight)) {
-      assert.ok(Math.abs(counts[gr] / games.length - weight[gr]/5.7) < 0.035, gr);
+      assert.ok(Math.abs(counts[gr] / games.length - weight[gr]/5.15) < 0.035, gr);
       const uses = all.filter(g => group(g) === gr).map(g => games.filter(x=>x===g).length);
       assert.ok(Math.max(...uses)-Math.min(...uses) <= 1, "jedes Spiel der Gruppe gleich häufig");
     }
