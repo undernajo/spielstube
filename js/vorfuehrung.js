@@ -217,7 +217,7 @@
         <path d="M10 10 C 40 0, 90 5, 112 25 S 118 90, 100 120 S 40 148, 18 130 S -2 40, 10 10Z" fill="#4c8c5a"/>
         <path d="M30 40 C 50 60, 70 50, 95 70" stroke="#7cc4ff" stroke-width="2" fill="none" opacity=".8"/></svg>`;
       st.innerHTML = `<div class="dm-oq">📡 Wo ist das?</div>
-        <div class="dm-sat"><div class="dm-satin">${sat}</div><span class="dm-fac">${vals("×1", "×0,85", "×0,7")}</span></div>
+        <div class="dm-sat"><div class="dm-satin">${sat}</div><span class="dm-fac">${vals("×1", "×0,8", "×0,6")}</span></div>
         <div class="dm-omap">${map}</div>
         <svg class="dm-lines" viewBox="0 0 300 240"><line id="lA" x1="226" y1="112" x2="236" y2="96" stroke="${C.anna}" stroke-width="2.5" stroke-linecap="round"/></svg>
         <div class="dm-pin" id="pA" style="left:226px;top:112px;--pc:${C.anna}"></div><div class="dm-goal" style="left:236px;top:96px">⭐</div>

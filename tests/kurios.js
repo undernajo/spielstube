@@ -15,6 +15,7 @@ for (const [i,q] of all.entries()){
   assert.ok(q.s.every(s=>typeof s==="string"&&s.trim()),q.tag);
   assert.equal(Q.key(i),q.tag); // keine alten Index- oder Stichwortschlüssel verschieben
 }
+const labels = new Map();
 const keys = active.map(q=>q.tag);
 function current(q,order){
   const s=state(); assert.ok(Q.start(s,{size:9,avoid:keys.filter(k=>k!==q.tag)}));
@@ -27,6 +28,14 @@ function current(q,order){
   const v=Q.publicState(s);assert.ok(v.board.every(c=>!("s" in c)&&!("right" in c)&&!("e" in c)));
   assert.ok(Q.apply(s,chooser,{type:"kuPick",k,move:v.move},false));
   const question=Q.publicState(s);
+  assert.deepEqual(question.board,v.board);
+  assert.equal(question.cur.tag,v.board[k].tag);
+  assert.equal(question.cur.ico,v.board[k].ico);
+  assert.notEqual(question.cur.tag,"Wissen");
+  const category=[question.cur.tag,question.cur.ico];
+  if (!labels.has(q.th)) labels.set(q.th,category);
+  assert.deepEqual(category,labels.get(q.th));
+  if (q.tag==="Rote Laterne") assert.deepEqual(category,["Sport","🏅"]);
   assert.equal(question.cur.right,null);
   assert.equal(question.cur.e,null);
   assert.deepEqual(question.cur.s,order.map(i=>q.s[i]));
@@ -38,6 +47,10 @@ for(const q of active) for(const order of permutations){
   const {s,chooser,other}=current(q,order), right=order.indexOf(0);
   assert.ok(Q.apply(s,chooser,{type:"kuAnswer",c:right,move:s.kurios.move},false),q.tag);
   const reveal=Q.publicState(s);
+  for (const item of [reveal.cur, reveal.board[reveal.cur.k]]) {
+    assert.equal(item.tag,q.tag);
+    assert.equal(item.ico,q.ico);
+  }
   assert.equal(reveal.cur.right,right);
   assert.equal(reveal.cur.e,q.e);
   assert.equal(reveal.score[chooser],1);
@@ -55,7 +68,7 @@ const archived=all.findIndex(q=>q.overlap);
 legacy.kurios.board[0]={i:archived,order:[2,1,0],done:null};
 let pid=Q.publicState(legacy).chooser;
 assert.ok(Q.apply(legacy,pid,{type:"kuPick",k:0,move:legacy.kurios.move},false));
-assert.equal(Q.publicState(legacy).cur.tag,all[archived].tag);
+assert.equal(Q.publicState(legacy).cur.tag,Q.publicState(legacy).board[0].tag);
 assert.ok(Q.apply(legacy,pid,{type:"kuAnswer",c:2,move:legacy.kurios.move},false));
 assert.equal(Q.publicState(legacy).score[pid],1);
 // Positionszufall ist weiterhin unabhängig je Feld. Alle sechs Permutationen sind möglich.

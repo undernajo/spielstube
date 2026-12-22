@@ -19,9 +19,7 @@
   const key = (i) => data()[i].n;
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const active = (s, id) => { const p = s.players.find((x) => x.id === id); return !!(p && p.connected && !p.paused); };
-  // Budget: zusammen deutlich weniger als das Sortiment wert ist (knapp), aber jeder kann jedes einzelne Produkt
-  // zum echten Preis bezahlen – sonst würde das teuerste Produkt zum Wettrennen, wer zuerst alles setzt.
-  const budgetFor = (prices, n) => Math.ceil(Math.max(prices.reduce((a, b) => a + b, 0) * 0.6 / n, Math.max(...prices) * 1.1) / 10) * 10;
+  const START_EUROS = 5000;
 
   function start(s, opts) {
     opts = opts || {};
@@ -36,12 +34,9 @@
     const avoid = new Set(opts.avoid || []), all = data().map((_, i) => i);
     const fresh = all.filter((i) => !avoid.has(key(i))), old = all.filter((i) => avoid.has(key(i)));
     // Gute Mischung: aus jeder Kategorie höchstens ein, zwei Produkte; günstige, mittlere und teure dabei.
-    // Unter mehreren Ziehungen (Ungespielte zuerst) die nehmen, bei der das teuerste Produkt am besten zum knappen Budget passt
-    // (sonst müsste das Startgeld wegen eines einzigen teuren Produkts für alle steigen und das Geld wäre nicht mehr knapp).
     const nCat = new Set(data().map((x) => x.k)).size || 1, maxPer = Math.max(1, Math.ceil(n / nCat));
     const tier = (i) => { const p = data()[i].p; return p < 50 ? 0 : p <= 250 ? 1 : 2; }; // günstig = 10–50 € (billigere gibt es nicht)
     const need = n >= 6 ? [2, 2, 1] : [1, 1, 1]; // mindestens so viele günstige / mittlere / teure
-    const fit = (ps) => { const pr = ps.map((i) => data()[i].p); return Math.max(...pr) * 1.1 / (pr.reduce((a, b) => a + b, 0) * 0.6 / seats.length); };
     const draw = () => { // der Reihe nach (Ungespielte zuerst) nehmen, solange die Kategorie noch Platz hat
       const order = [...shuffle(fresh.slice()), ...shuffle(old.slice())], cnt = {}, ps = [];
       for (const i of order) { if (ps.length >= n) break; const k = data()[i].k || "-"; if ((cnt[k] || 0) >= maxPer) continue; cnt[k] = (cnt[k] || 0) + 1; ps.push(i); }
@@ -49,14 +44,13 @@
       return ps;
     };
     let picks = null, best = Infinity;
-    for (let t = 0; t < 400 && best > 1; t++) {
+    for (let t = 0; t < 400 && best > 0; t++) {
       const ps = draw(), tiers = [0, 0, 0]; ps.forEach((i) => tiers[tier(i)]++);
       const miss = need.reduce((a, m, j) => a + Math.max(0, m - tiers[j]), 0);
-      const f = fit(ps) + miss * 10; // fehlende Preisstufen wiegen schwerer als ein knappes Budget
-      if (f < best) { best = f; picks = ps; }
+      if (miss < best) { best = miss; picks = ps; }
     }
     shuffle(picks);
-    const budget = budgetFor(picks.map((i) => data()[i].p), seats.length) * 100;
+    const budget = cents(START_EUROS);
     s.game = "auktion"; s.phase = "auktion";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
     s.auktion = { opts: { size, reveal, hammer, per }, reveal, hammerMs: HAMMERS[hammer].ms, lastAt: 0, seats, budget0: budget,
@@ -183,5 +177,5 @@
   }
   const usedKeys = (st) => st.items.filter((it) => it.sold).map((it) => key(it.i));
 
-  root.S10Auktion = { start, apply, tick, publicState, usedKeys, key, SIZES, REVEALS, HAMMERS, budgetFor };
+  root.S10Auktion = { start, apply, tick, publicState, usedKeys, key, SIZES, REVEALS, HAMMERS, START_EUROS };
 })(typeof window !== "undefined" ? window : globalThis);

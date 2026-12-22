@@ -1,11 +1,24 @@
 // „Kaum zu glauben“ – Spiellogik (läuft beim Gastgeber, testbar in Node). Zustand in s.kurios.
-// Tafel mit verdeckten Feldern, jedes zeigt nur ein Stichwort (z. B. „🐙 Kraken“). Reihum wählt einer ein Feld,
+// Tafel mit verdeckten Feldern, jedes zeigt seine Kategorie. Reihum wählt einer ein Feld,
 // dann erscheinen drei Aussagen – genau eine stimmt. Wer gewählt hat, tippt die wahre an: richtig = 1 Punkt.
 // Danach Auflösung mit Erklärung. Alle kommen gleich oft dran (wie bei der Fragewand).
 (function (root) {
   const SIZES = { "9": { name: "Kleine Tafel (9 Felder)", n: 9, cols: 3 }, "12": { name: "Mittlere Tafel (12 Felder)", n: 12, cols: 4 }, "16": { name: "Große Tafel (16 Felder)", n: 16, cols: 4 } };
   const data = () => root.SCHLAU10_KURIOS || [];
   const key = (i) => data()[i].tag;
+  // Das genaue Stichwort und Bild können die richtige Aussage verraten.
+  const categories = {
+    tiere: ["🐾", "Tierwelt"], essen: ["🍽️", "Kulinarik"], erdkunde: ["🗺️", "Erdkunde"],
+    weltall: ["🌌", "Weltall"], natur: ["🌿", "Natur"], mensch: ["👤", "Mensch"],
+    alltag: ["🏠", "Alltag"], sport: ["🏅", "Sport"], geschichte: ["📜", "Geschichte"],
+    sprache: ["💬", "Sprache"], erfindungen: ["🛠️", "Erfindungen"],
+    alpen: ["🏔️", "Alpenraum"], kultur: ["🎭", "Kultur"]
+  };
+  function label(q, revealed) {
+    if (revealed) return { ico: q.ico, tag: q.tag };
+    const [ico, tag] = categories[q.th] || ["🔍", "Wissen"];
+    return { ico, tag };
+  }
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const active = (s, id) => { const p = s.players.find((x) => x.id === id); return !!(p && p.connected && !p.paused); };
 
@@ -90,12 +103,12 @@
     if (!st) return null;
     const D = data(), cols = st.cols || SIZES[st.opts.size].cols;
     const cur = st.cur ? (() => { const cell = st.board[st.cur.k], q = D[cell.i], open = st.step === "reveal";
-      return { k: st.cur.k, by: st.cur.by, ico: q.ico, tag: q.tag, s: cell.order.map((o) => q.s[o]), pick: st.cur.pick,
+      return { k: st.cur.k, by: st.cur.by, ...label(q, open), s: cell.order.map((o) => q.s[o]), pick: st.cur.pick,
         hostNext: open && !active(s, st.cur.by), right: open ? cell.order.indexOf(0) : null, e: open ? q.e : null }; })() : null;
     return {
       step: st.step, move: st.move, seats: st.seats.slice(), chooser: st.step === "final" ? null : chooser(st), score: { ...st.score },
       round: st.round, turns: st.turns, cols,
-      board: st.board.map((c) => ({ ico: D[c.i].ico, tag: D[c.i].tag, done: c.done ? { ...c.done } : null })),
+      board: st.board.map((c) => ({ ...label(D[c.i], c.done), done: c.done ? { ...c.done } : null })),
       cur, winners: st.winners,
     };
   }

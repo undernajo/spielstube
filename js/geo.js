@@ -4,7 +4,7 @@
   const LEVELS = { leicht: { name: "Leicht" }, gemischt: { name: "Gemischt" }, profi: { name: "Profi" } };
   const TIMERS = { t30: { name: "30 Sekunden", ms: 30000 }, t60: { name: "60 Sekunden", ms: 60000 }, none: { name: "ohne Zeitlimit", ms: 0 } };
   // „Von oben“: Satellitenbild zoomt in Stufen heraus; wer früher tippt, bekommt mehr Punkte
-  const OBEN = { steps: 6, stepMs: 5000, factors: [1, 0.85, 0.7, 0.6, 0.5, 0.4],
+  const OBEN = { steps: 6, stepMs: 5000, factors: [1, 0.8, 0.6, 0.4, 0.25, 0.1],
     zoom: { oben: 14, suedtirol: 16, italien: 15, dach: 15, europa: 14, welt: 13 } };
   const obenStep = (ms) => Math.max(0, Math.min(OBEN.steps - 1, Math.floor(ms / OBEN.stepMs)));
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

@@ -6,6 +6,7 @@
   } = G;
 
   // ---------- Stadt, Land, Fluss: Darstellung ----------
+  const signedPoints = (n) => n > 0 ? "+" + n : String(n);
   let slfLocal = { key: null, answers: {} }, slfDraftTimer = null, slfSubmitted = null, slfDeadline = 0, slfRendered = null;
   const slfKeyOf = (v) => v.code + ":" + v.slf.round + ":" + v.slf.letter;
   function slfLoadLocal(v) {
@@ -34,7 +35,7 @@
   // Spieler in der Kopfzeile: Lämpchen grün, wenn fertig (oder „weiß nicht weiter“)
   const slfPult = (v, st) => v.players.map((p) => {
     if (st.step === "review") { const r = !!(st.ready && st.ready[p.id]), rp = st.roundPoints && st.roundPoints[p.id] != null ? st.roundPoints[p.id] : null;
-      return { id: p.id, name: p.name, pts: st.total[p.id] || 0, done: r, txt: r ? "bereit" : rp != null ? `prüft … (+${rp})` : "prüft …" }; }
+      return { id: p.id, name: p.name, pts: st.total[p.id] || 0, done: r, txt: r ? "bereit" : rp != null ? `prüft … (${signedPoints(rp)})` : "prüft …" }; }
     if (st.step === "collecting") return { id: p.id, name: p.name, pts: st.total[p.id] || 0, done: true, txt: "Zeit ist um" };
     const done = !!st.done[p.id], stuck = !!(st.stuck && st.stuck[p.id]);
     return { id: p.id, name: p.name, pts: st.total[p.id] || 0, done: done || stuck, txt: done ? "fertig" : stuck ? "weiß nicht weiter 🤷" : p.connected ? "schreibt …" : "getrennt" }; });
@@ -44,7 +45,7 @@
       let badge = "";
       if (st.step === "writing") badge = st.done[p.id] ? "fertig ✓" : st.stuck && st.stuck[p.id] ? "weiß nicht weiter 🤷" : "schreibt …";
       else if (st.step === "review") badge = st.ready && st.ready[p.id] ? "bereit ✓" : "prüft …";
-      const rp = st.roundPoints && st.roundPoints[p.id] != null && st.step === "review" ? ` <span class="pill-rp">+${st.roundPoints[p.id]}</span>` : "";
+      const rp = st.roundPoints && st.roundPoints[p.id] != null && st.step === "review" ? ` <span class="pill-rp">${signedPoints(st.roundPoints[p.id])}</span>` : "";
       const done = st.done[p.id] || (st.stuck && st.stuck[p.id]) || (st.ready && st.ready[p.id]);
       // kompakte Pille wie bei „Wo liegt das?“ und „Höher oder tiefer“
       return `<span class="geo-score ${done ? "done" : ""}" style="--pc:${PLAYER_COLORS[i % PLAYER_COLORS.length]}" title="${esc(badge)}">
@@ -132,6 +133,7 @@
           ${st.cats.map((c, i) => `<label class="slf-field ${c === st.surpriseCat ? "surprise" : ""}"><span>${c === st.surpriseCat ? "🎁 " : ""}${esc(c)}</span>
             <input data-cat="${i}" maxlength="60" autocapitalize="words" spellcheck="false" ${spinning ? "disabled" : ""} placeholder="${spinning ? "…" : st.letter + " …"}" value="${esc(slfLocal.answers[c] || "")}"></label>`).join("")}
         </form>
+        <div class="muted small">Falsches Wort −10 Punkte · Leeres Feld 0 Punkte</div>
         <button id="slf-done" class="btn primary big" ${d.off ? "disabled" : ""}>${d.text}</button>
         ${slfStuckHtml(st)}`;
       main = G.pultWrap(main, slfPult(v, st));
@@ -161,7 +163,7 @@
         const btn = !cell.text || mine || !canVote ? (n ? `<span class="slf-votes" title="Stimmen der anderen">${cell.auto ? "👎" : "👍"} ${n}</span>` : "")
           : `<button type="button" class="slf-vote ${iVoted ? "on" : ""}" data-pid="${esc(pid)}" title="${cell.auto ? "Gilt nicht" : "Gilt doch"} – ${n} von ${cell.need} nötigen Stimmen">${cell.auto ? "👎" : "👍"}${n ? ` <b>${n}</b>` : ""}</button>`;
         return `<div class="slf-card ${cell.valid ? "" : "bad"} ${mine ? "mine" : ""}" style="--pc:${colorOf(pid)}">
-            <div class="slf-card-top"><span class="pdot"></span><span class="slf-name">${esc(nameOf(pid))}${mine ? " (du)" : ""}</span><b class="slf-pts">${cell.points ? "+" + cell.points : "0"}</b></div>
+            <div class="slf-card-top"><span class="pdot"></span><span class="slf-name">${esc(nameOf(pid))}${mine ? " (du)" : ""}</span><b class="slf-pts">${signedPoints(cell.points)}</b></div>
             <div class="slf-card-ans">${cell.text ? esc(cell.text) : "—"}</div>
             <span class="slf-tag">${tag}</span>
             <div class="slf-card-foot">${cell.text && canVote ? ai.button("slf", { Buchstabe: st.letter, Kategorie: cat, Antwort: cell.text }) : ""}${btn}</div>
