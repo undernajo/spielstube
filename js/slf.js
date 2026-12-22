@@ -212,7 +212,8 @@
         const voters = Object.keys(rv.votes[pid + "|" + cat] || {});
         const elig = votersFor(s, pid).length;
         const flipped = !!text && voters.length > 0 && voters.length * 2 > elig;
-        row[pid] = { text, auto, voters, need: Math.floor(elig / 2) + 1, valid: flipped ? !auto : auto, overridden: flipped, dup: false, points: 0 };
+        const accepted = flipped ? !auto : auto;
+        row[pid] = { text, auto, voters, need: Math.floor(elig / 2) + 1, valid: accepted, overridden: flipped, dup: false, points: text && !accepted ? -10 : 0 };
       });
       const valid = ids.filter((pid) => row[pid].valid);
       valid.forEach((a, i) => {

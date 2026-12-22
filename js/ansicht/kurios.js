@@ -20,7 +20,7 @@
     kuRendered = key;
     const myPick = st.step === "pick" && st.chooser === me, c = st.cur, mine = c && c.by === me;
 
-    // Tafel: offene Felder zeigen nur das Stichwort, erledigte die Farbe des Spielers und ✓/✗
+    // Tafel: offene Felder zeigen die Kategorie, erledigte die Farbe des Spielers und ✓/✗
     const tiles = st.board.map((t, k) => {
       const on = c && c.k === k;
       if (t.done) return `<div class="ku-tile done ${t.done.ok ? "ok" : "bad"} ${on ? "on" : ""}" style="--pc:${colorOf(t.done.by)}"><span class="ico">${t.ico}</span><b>${esc(t.tag)}</b><i>${t.done.ok ? "✓" : "✗"} ${esc(nameOf(t.done.by))}</i></div>`;

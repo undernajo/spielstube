@@ -2763,7 +2763,7 @@
       if (q.mode === "hinweis") return rounds(n, ["Begriff", "Begriffe"], fin, "je früher du richtig rätst, desto mehr Punkte", [["⏱", "Beim 1. Hinweis <b>5</b>, beim 5. noch <b>1</b> Punkt"], ["☝", "Nur <b>ein Versuch</b> pro Begriff"], ...(fin ? [["🔥", "Letzter Begriff zählt <b>doppelt</b>"]] : [])]);
       return rounds(n, ["Umriss", "Umrisse"], fin, "jeder richtig erkannte bringt Punkte", [["✓", "Richtig <b>+2</b>"], ["⚡", "Schnellster Richtiger <b>+1</b>"], ...(fin ? [["🔥", "Letzter Umriss zählt <b>doppelt</b>"]] : [])]); }
     if (ph === "geo" && v.geo) { const n = v.geo.rounds, oben = v.geo.mode === "oben", fin = n > 1;
-      return rounds(n, oben ? ["Bild", "Bilder"] : ["Ort", "Orte"], fin, "je näher dein Tipp, desto mehr Punkte (bis 1000)", [["📍", "Genau getroffen = <b>1000</b>, weit weg = wenig"], ...(oben ? [["⏱", "Früh tippen = voller Wert, später weniger"]] : []), ...(fin ? [["🔥", `${oben ? "Letztes Bild" : "Letzter Ort"} zählt <b>doppelt</b>`]] : [])]); }
+      return rounds(n, oben ? ["Bild", "Bilder"] : ["Ort", "Orte"], fin, "je näher dein Tipp, desto mehr Punkte (bis 1000)", [["📍", "Genau getroffen = <b>1000</b>, weit weg = wenig"], ...(oben ? [["⏱", "Alle 5 Sekunden sinkt der Wert von 100 % bis auf 10 %"]] : []), ...(fin ? [["🔥", `${oben ? "Letztes Bild" : "Letzter Ort"} zählt <b>doppelt</b>`]] : [])]); }
     if (ph === "land" && v.land) { const n = v.land.rounds, fin = n > 1;
       return rounds(n, ["Gebiet", "Gebiete"], fin, "jedes richtig angetippte Gebiet bringt Punkte", [["✓", "Richtig <b>+100</b>"], ["⚡", "Die Schnellsten <b>+30</b> / <b>+20</b> / <b>+10</b>"], ...(fin ? [["🔥", "Letztes Gebiet zählt <b>doppelt</b>"]] : [])]); }
     if (ph === "hl" && v.hl) { const n = v.hl.catCount;
@@ -2771,7 +2771,7 @@
       return { goal: `<em>${N(n, "Kategorie", "Kategorien")}</em> mit je ${v.hl.steps || 6} Vergleichen – ${se ? "wer mehrmals hintereinander richtig liegt, bekommt immer mehr Punkte" : "jeder richtige Tipp ist 1 Punkt"}. Wer am Ende die meisten hat, gewinnt.`, path: { type: "rounds", n, fin: n > 1, unit: "K" },
         rules: se ? [["✓", "Richtig <b>+1</b>, dann <b>+2</b>, <b>+3</b> … hintereinander"], ["✗", "Falsch: Serie startet neu – Punkte bleiben"], ...(n > 1 ? [["🏁", "Letzte Kategorie zählt <b>doppelt</b>"]] : [])]
           : [["✓", "Richtig getippt <b>+1</b>"], ...(n > 1 ? [["🔥", "In der letzten Kategorie <b>+2</b>"]] : [])] }; }
-    if (ph === "slf" && v.slf) return rounds(v.slf.rounds, ["Runde", "Runden"], false, "jede gültige Antwort bringt Punkte", [["✍️", "Eigene Antwort <b>+10</b>"], ["👥", "Gleiche Antwort wie jemand <b>+5</b>"], ["⭐", "Als Einziger in der Kategorie <b>+20</b>"]]);
+    if (ph === "slf" && v.slf) return rounds(v.slf.rounds, ["Runde", "Runden"], false, "jede gültige Antwort bringt Punkte", [["✍️", "Eigene Antwort <b>+10</b>"], ["👥", "Gleiche Antwort wie jemand <b>+5</b>"], ["⭐", "Einzige gültige Antwort <b>+20</b>"], ["❌", "Falsch <b>−10</b> · leer <b>0</b>"]]);
     if (ph === "duell" && v.duell) return wins(v.duell.target, [["✗", "Eine Runde verliert, wer etwas Falsches nennt, etwas doppelt nennt oder keine Antwort mehr weiß"], ["🔁", "Jede Runde eine neue Liste"]]);
     if (ph === "frage" && v.frage) return wins(v.frage.target, [["💡", "Richtig beantwortet: <b>der Antwortende</b> gewinnt die Runde"], ["✍️", "Nicht gewusst: <b>der Fragesteller</b> gewinnt die Runde"], ["🔁", "Die Rollen wechseln jede Runde"]]);
     if (ph === "wand" && v.wand) return { goal: "Alle Felder der Wand – eine richtige Antwort bringt die Punkte des Feldes. Wer am Ende die meisten Punkte hat, gewinnt.", path: { type: "wand", pts: v.wand.pts || [10, 20, 30, 50] },
@@ -3445,7 +3445,7 @@
       <ul>
         <li>Du siehst einen Ort in Südtirol ganz nah von oben (Satellitenbild) – eine Stadt, ein Dorf, einen See, Berg oder eine Burg.</li>
         <li>Alle ${GEO.OBEN.stepMs / 1000} Sekunden zoomt das Bild ein Stück heraus. Tippe auf der zweiten Karte, wo das ist, und lege deine Nadel fest.</li>
-        <li>Punkte wie bei „Wo liegt das?“ (bis 1000, je näher, desto mehr), aber mal einem Faktor: früh getippt ×1, dann ×0,85, ×0,7 … bis ×0,4.</li>
+        <li>Je näher dein Tipp, desto mehr Punkte (bis zu 1000). Mit jeder Zoomstufe sinkt der Wert. In den ersten 5 Sekunden bekommst du 100 %, danach 80 %, 60 %, 40 %, 25 % und zuletzt 10 %.</li>
         <li>Es kommen nur Orte aus Südtirol dran, die man von oben gut erkennt. Sie wiederholen sich erst, wenn alle dran waren.</li>
         <li><b>Finalrunde:</b> Das letzte Bild zählt doppelt.</li>
       </ul>
@@ -3615,7 +3615,7 @@
   const auRulesHtml = `
     <details class="rules"><summary>Regeln: Unterm Hammer</summary>
       <ul>
-        <li>Ein <b>Sortiment</b> kommt nacheinander unter den Hammer – die echten Preise kennt keiner. Alle bekommen das gleiche <b>Startgeld</b>.</li>
+        <li>Ein <b>Sortiment</b> kommt nacheinander unter den Hammer – die echten Preise kennt keiner. Jeder startet mit <b>${AU.START_EUROS.toLocaleString("de-DE")} €</b>.</li>
         <li><b>Bieten, wann du willst:</b> Schnellknopf oder eigener Betrag, auf den Cent genau (z. B. 12,49), ohne Zeitdruck. Mehr als dein Geld kannst du nicht bieten.</li>
         <li>Wahlweise mit <b>Auktionshammer</b>: Kommt 15 oder 30 Sekunden kein höheres Gebot, heißt es „Zum Ersten, zum Zweiten, zum Dritten“ – und der Höchstbietende bekommt den Zuschlag.</li>
         <li><b>Aussteigen</b> gilt für das ganze Produkt. Sind alle außer dem Höchstbietenden ausgestiegen, fällt der Hammer: Er bekommt es zu seinem Gebot. Bietet keiner, bleibt es unverkauft.</li>
@@ -3626,7 +3626,7 @@
   const kuRulesHtml = `
     <details class="rules"><summary>Regeln: Kaum zu glauben</summary>
       <ul>
-        <li>Auf der <b>Tafel</b> liegen verdeckte Felder. Jedes zeigt nur ein Stichwort, z. B. „🐙 Kraken“ oder „🍌 Bananen“.</li>
+        <li>Auf der <b>Tafel</b> liegen verdeckte Felder. Wähle eine Kategorie wie „🐾 Tierwelt“ oder „💬 Sprache“. Das genaue Stichwort erscheint bei der Auflösung.</li>
         <li><b>Reihum</b> wählt jeder ein Feld. Dann erscheinen <b>drei Aussagen</b> dazu – nur eine davon stimmt, die anderen klingen bloß glaubwürdig.</li>
         <li>Wer gewählt hat, tippt die Aussage an, die er für wahr hält. <b>Richtig = 1 Punkt</b>, falsch kostet nichts. Mitraten und Mitreden ist erlaubt – entscheiden muss aber der, der dran ist.</li>
         <li>Danach wird aufgelöst, mit einer kurzen <b>Erklärung</b>, warum es so ist.</li>
@@ -3751,8 +3751,8 @@
         <li>Wer <b>alle Felder ausgefüllt</b> hat, darf <b>„Stopp!“</b> rufen – dann haben alle anderen noch 10 Sekunden. (Oder ihr spielt mit fester Zeit.)</li>
         <li>Mit „Jede Runde neu“ gibt es jede Runde andere Kategorien; sonst kommt auf Wunsch jede Runde eine 🎁 Überraschungskategorie dazu.</li>
         <li>Wisst ihr alle nicht mehr weiter, tippt jeder „🤷 Mir fällt nichts mehr ein“ – sind alle einverstanden, endet die Runde sofort.</li>
-        <li><b>Punkte:</b> 10 für eine eigene Antwort, 5 wenn jemand dasselbe hat, 20 wenn nur du in der Kategorie etwas hast.</li>
-        <li><b>Auswertung Kategorie für Kategorie:</b> Tippe 👎 bei einer Antwort, die nicht gilt. Stimmt die Mehrheit der anderen dagegen, zählt sie nicht. Mit 👍 lässt die Mehrheit eine Antwort mit falschem Anfangsbuchstaben doch gelten.</li>
+        <li><b>Punkte:</b> 10 für eine eigene Antwort, 5 wenn jemand dasselbe hat, 20 für die einzige gültige Antwort. Ein falsches Wort kostet <b>10 Punkte</b>. Ein leeres Feld gibt 0 Punkte.</li>
+        <li><b>Auswertung Kategorie für Kategorie:</b> Tippe 👎 bei einer Antwort, die nicht gilt. Lehnt die Mehrheit der anderen das Wort ab, gibt es 10 Punkte Abzug. Mit 👍 lässt die Mehrheit eine Antwort mit falschem Anfangsbuchstaben doch gelten.</li>
       </ul>
     </details>`;
 
