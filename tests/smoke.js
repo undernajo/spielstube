@@ -144,11 +144,12 @@ const DEEP = {
   },
   // Weißt du’s?: Frage stellen, nicht wortgleich antworten, Einspruch, Fragesteller entscheidet „Zählt“ → Auflösung muss erscheinen
   async frage(host, guest, errs) {
-    const asker = (await host.evaluate(() => !!document.querySelector("#fq-q"))) ? host : guest, guesser = asker === host ? guest : host;
+    const guesser = (await host.evaluate(() => !!document.querySelector("[data-fqpick]"))) ? host : guest, asker = guesser === host ? guest : host;
     const until = async (p, sel, ms = 8000) => { for (let i = 0; i < ms / 250; i++) { if (await p.evaluate((x) => !!document.querySelector(x), sel)) return true; await sleep(250); } return false; };
+    // zuerst schiebt der Antwortende dem Fragesteller eine Kategorie zu
+    if (!(await until(guesser, "[data-fqpick]"))) return errs.push("Weißt du’s?: keine Kategorien zum Zuschieben");
+    await guesser.evaluate(() => document.querySelector("[data-fqpick]").click());
     if (!(await until(asker, "#fq-q"))) return errs.push("Weißt du’s?: kein Eingabefeld für die Frage");
-    // bei „3 Antworten zur Auswahl“ (Standard) zuerst eine Antwort wählen
-    if (await asker.evaluate(() => { const c = document.querySelector("[data-fqpick]"); if (c) c.click(); return !!c; })) await sleep(800);
     await asker.type("#fq-q", "Was ist das für eine Testfrage?");
     if (!(await asker.evaluate(() => !!document.querySelector("#fq-own")))) return errs.push("Weißt du’s?: kein Feld für die Antwort");
     await asker.type("#fq-own", "Testantwort");
