@@ -126,6 +126,21 @@ const DEEP = {
     if (!(await until(asker, "[data-werjudge]"))) return errs.push("Wer bin ich?: Knöpfe „Richtig / Falsch“ erscheinen nicht");
     await asker.evaluate(() => document.querySelector('[data-werjudge="0"]').click());
     if (!(await until(asker, "#wer-loudguess"))) errs.push("Wer bin ich?: nach falschem Tipp ist nicht wieder der Erste dran");
+    // angefangene, nicht abgeschickte Notizen: bleiben beim Neuzeichnen stehen, sind im neuen Spiel aber weg
+    const both = [[host, "Gastgeber"], [guest, "Gast"]], note = (p) => p.evaluate(() => (document.querySelector("#wer-n") || {}).value);
+    for (const [p] of both) await p.type("#wer-n", "alte Notiz");
+    await other.evaluate(() => document.querySelector('[data-wera="ja"]').click());
+    await sleep(1500);
+    for (const [p, w] of both) if ((await note(p)) !== "alte Notiz") errs.push(`Wer bin ich?: angefangene Notiz geht im laufenden Spiel verloren (${w})`);
+    await host.evaluate(() => document.querySelector("#wer-end").click());
+    if (!(await until(host, '.confirm [data-v="1"]'))) return errs.push("Wer bin ich?: keine Rückfrage beim Aufdecken");
+    await host.evaluate(() => document.querySelector('.confirm [data-v="1"]').click());
+    if (!(await until(host, "#wer-restart"))) return errs.push("Wer bin ich?: kein „Nochmal spielen“ am Ende");
+    await host.evaluate(() => document.querySelector("#wer-restart").click());
+    for (const [p, w] of both) {
+      if (!(await until(p, "#wer-n"))) errs.push(`Wer bin ich?: kein Notizfeld im neuen Spiel (${w})`);
+      else if (await note(p)) errs.push(`Wer bin ich?: alte Eingabe steht im neuen Spiel noch im Feld (${w})`);
+    }
   },
   // Weißt du’s?: Frage stellen, nicht wortgleich antworten, Einspruch, Fragesteller entscheidet „Zählt“ → Auflösung muss erscheinen
   async frage(host, guest, errs) {
