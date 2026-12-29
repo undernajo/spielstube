@@ -109,7 +109,7 @@
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
     // Kreis: jeder jagt im Revier des nächsten (Anna → Berta → Chris → Anna); zu zweit jagt man beim anderen
     const target = Object.fromEntries(seats.map((id, k) => [id, seats[(k + 1) % seats.length]]));
-    // Querbeet: eigene Rundenzahl (free)
+    // Querbeet (free): eigene Rundenzahl möglich, sonst gilt die Länge
     const rounds = opts.free && Number.isInteger(opts.rounds) && opts.rounds > 0 && opts.rounds <= CELLS ? opts.rounds : LENGTHS[length].rounds;
     s.jagd = { opts: { length, map: mapChoice }, free: !!opts.free, map, rounds, round: 0, seats, target, step: "hide", hide: {}, ready: {}, cleared: [], cur: [],
       shots: Object.fromEntries(seats.map((id) => [id, {}])), pick: {}, scout: {}, pts: Object.fromEntries(seats.map((id) => [id, 0])),
@@ -117,6 +117,7 @@
     s.players.forEach((p) => { p.waiting = false; p.status = "active"; });
     return true;
   }
+  const isOpen = (st) => !!LENGTHS[st.opts.length].open && st.rounds === CELLS; // ganze Jagd: keine Rundengrenze
   const activeSeats = (s) => s.jagd.seats.filter((id) => (s.players.find((p) => p.id === id) || {}).connected);
   const killed = (st, t, a) => st.kills.some((k) => k.t === t && k.a === a);
   const hasWild = (st, t) => ANIMALS.some((a) => !killed(st, t, a.id));
@@ -249,10 +250,10 @@
     const st = s.jagd;
     if (!st) return null;
     return {
-      step: st.step, turn: st.turn ?? null, round: st.round, rounds: LENGTHS[st.opts.length].open && st.rounds === CELLS ? null : st.rounds, seats: st.seats, target: st.target, cleared: st.cleared || [], ready: Object.keys(st.ready), picked: Object.keys(st.pick), follow: st.follow || {},
+      step: st.step, turn: st.turn ?? null, round: st.round, rounds: isOpen(st) ? null : st.rounds, seats: st.seats, target: st.target, cleared: st.cleared || [], ready: Object.keys(st.ready), picked: Object.keys(st.pick), follow: st.follow || {},
       shots: st.shots, kills: st.kills, pts: st.pts, last: st.last, cur: st.cur || [], news: st.news.slice(-8), scoutUsed: Object.keys(st.scout),
       left: Object.fromEntries(st.seats.map((t) => [t, ANIMALS.filter((a) => !killed(st, t, a.id)).map((a) => a.id)])),
-      endReason: st.endReason, winners: st.winners, lengthName: st.free ? `${st.rounds} Runden` : LENGTHS[st.opts.length].name, map: st.map, mapName: mapOf(st.map).name,
+      endReason: st.endReason, winners: st.winners, lengthName: st.free && !isOpen(st) ? `${st.rounds} Runden` : LENGTHS[st.opts.length].name, map: st.map, mapName: mapOf(st.map).name,
       // am Ende alle Verstecke aufdecken
       resultReady: st.step === "review" ? activeSeats(s).filter(id => st.resultReady.includes(id)) : [],
       resultTotal: st.step === "review" ? activeSeats(s).length : 0,
