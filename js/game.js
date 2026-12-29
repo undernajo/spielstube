@@ -1427,6 +1427,7 @@
       if (v.phase === "frage" && v.frage) { const f = v.frage; return f.step === "write" || f.step === "judge" ? f.asker : f.step === "answer" || f.step === "check" ? f.guesser : null; }
       if (v.phase === "karten" && v.karten && v.karten.mode === "stich" && v.karten.step === "play") return v.karten.turn;
       if (v.phase === "watten" && v.watten) return v.watten.turn || null;
+      if (v.phase === "jagd" && v.jagd) return v.jagd.turn || null;
       if (v.phase === "schnapsen" && v.schnapsen) return v.schnapsen.turn || null;
     } catch {}
     return null;
@@ -1557,8 +1558,8 @@
   // In der Lobby (am Computer) sitzt das Kamerafenster fest in der linken Spalte statt über den Einstellungen zu schweben
   function camDockPlace() {
     if (camStage && !inLobby()) camStage = false; // beim Spielstart schließt das große Fenster
-    // nur andocken, wenn der Platz auch sichtbar ist (das Pult gibt es erst ab 1200 px)
-    const slot = app.querySelector("#camslot"), dock = !camStage && !!slot && innerWidth >= 1100 && (slot.parentElement || slot).offsetParent !== null;
+    // nur andocken, wenn der Platz auch sichtbar ist (das Pult gibt es erst ab 1200 px); data-dock="always": auch auf kleineren Bildschirmen
+    const slot = app.querySelector("#camslot"), dock = !camStage && !!slot && (slot.dataset.dock === "always" ? slot.getClientRects().length > 0 : innerWidth >= 1100 && (slot.parentElement || slot).offsetParent !== null);
     const target = dock ? slot : document.body;
     if (camDock.parentNode !== target) {
       // Beim Wechsel aus der Lobby ins Spiel: Kamera wieder unten rechts (danach weiter frei verschiebbar)
@@ -1673,7 +1674,7 @@
   const chipPts = new Map(), chipAnim = new Map();
   function chipFx() {
     const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, now = Date.now();
-    app.querySelectorAll(".geo-score, .jsrow").forEach((el) => {
+    app.querySelectorAll(".geo-score, .jsrow, .jduel").forEach((el) => {
       const nm = el.querySelector(".geo-score-name, .jsname"), b = el.querySelector(".geo-score > b, .jspts");
       if (!nm || !b) return;
       const key = view.phase + ":" + nm.textContent.replace(/\(du\)/, "").trim(), pts = Number(b.textContent);
