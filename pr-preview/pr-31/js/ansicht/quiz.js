@@ -130,12 +130,12 @@
         <span class="small">${what}</span><b>+${r.points}</b><span class="geo-total" title="Gesamt">${st.total[p.id] || 0}</span></div>`;
     }).join("");
   }
-  // Hinweis für Hinweis: Einspruch, wenn die eigene Antwort stimmt, aber nicht erkannt wurde – die anderen entscheiden
+  // Hinweis für Hinweis und Umriss-Rätsel: Einspruch, wenn die eigene Antwort stimmt, aber nicht erkannt wurde – die anderen entscheiden
   // (ist niemand sonst da, entscheidet man selbst)
   const quizCanJudge = (v, by) => { const o = v.players.filter((p) => p.connected && !p.paused && p.id !== by).map((p) => p.id); return o.length ? o : [by]; };
   const quizToJudge = (v, st) => Object.keys(st.result || {}).filter((id) => st.result[id].appeal === "open" && quizCanJudge(v, id).includes(G.myId));
   function quizAppealsHtml(v, st) {
-    if (st.mode !== "hinweis" || !st.result) return "";
+    if (st.mode === "schaetzen" || !st.result) return "";
     const mine = st.result[G.myId], items = [];
     if (mine && mine.given != null && !mine.ok && !mine.appeal)
       items.push(`<button class="btn ghost" data-qzappeal="1">⚖️ Einspruch – das stimmt doch</button>`);
@@ -245,7 +245,7 @@
           ${st.mode === "schaetzen" && it.unit ? `<span class="quiz-unit">${esc(it.unit)}</span>` : ""}<button class="btn primary" id="quiz-go">${st.mode === "schaetzen" ? "Festlegen" : "Antworten"}</button></form>
           ${st.mode !== "schaetzen" ? `<p class="muted small quiz-note">Nur ein Versuch – kleine Tippfehler sind kein Problem.</p>` : `<p class="muted small quiz-note">Kommazahlen mit Komma, z. B. 9,1</p>`}`}</div>`
         : `<div class="geo-results">${quizResultsHtml(v, st)}</div>
-           ${st.mode === "hinweis" ? `<div class="quiz-appeals" hidden></div>` : ""}
+           ${st.mode !== "schaetzen" ? `<div class="quiz-appeals" hidden></div>` : ""}
            <div class="geo-actions ai-review-actions">${G.nextBtnsHtml({ attr: 'id="quiz-ready"', hostAttr: 'id="quiz-next"', label: st.round >= st.rounds ? "Zum Endstand" : "Weiter", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}${ai.check(st.mode, st.mode === "schaetzen" ? { Frage: it.q, Lösung: it.v, Einheit: it.unit, Spielerantworten: Object.values(st.result || {}).map(r => r.given) } : st.mode === "hinweis" ? { Hinweise: it.hints, Lösung: it.a, Spielerantworten: Object.values(st.result || {}).map(r => r.given) } : { Region: st.region, Gebietscode: it.c, Lösung: it.a, Spielerantworten: Object.values(st.result || {}).map(r => r.given) })}</div>`;
       main = `<div class="qz-layout"><div class="panel quiz-card qz-card qz-${st.mode} ${st.step === "ask" ? "is-ask" : "is-reveal"}">${q}${foot}</div><aside class="qz-side">${quizPods(v, st)}</aside></div>`;
     }

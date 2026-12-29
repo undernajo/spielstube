@@ -114,7 +114,7 @@ Ein Wettlauf über ein Spielbrett, quer durch die Spiele.
   - Orte wiederholen sich erst, wenn alle der Auswahl dran waren (gemerkt auf dem Gerät des Gastgebers). 5/10/15 Runden, 30 oder 60 Sekunden oder ohne Zeitlimit. Kartenbilder von Esri, Kartenbibliothek Leaflet.
 - **Länder finden:** Ein Land wird genannt, alle tippen es auf einer Umrisskarte ohne Namen an. Richtig = 100 Punkte, die Schnellsten bekommen +30/+20/+10.
   - Karten: Europa, Afrika, Asien, Amerika, Welt sowie deutsche und österreichische Bundesländer, italienische Regionen und Schweizer Kantone. Kleinstaaten als Kreise. Grenzen: Natural Earth (gemeinfrei); die Kartendatei wird erst geladen, wenn das Spiel gewählt ist.
-- **Umriss-Rätsel:** Land, Bundesland, Region oder Kanton am Umriss erkennen; richtig 2 Punkte, der Schnellste +1.
+- **Umriss-Rätsel:** Land, Bundesland, Region oder Kanton am Umriss erkennen; richtig 2 Punkte, der Schnellste +1. Einspruch wie bei Hinweis für Hinweis; wird er anerkannt, kann der Schnelligkeitsbonus wechseln.
 - **Von oben:** Wie „Wo liegt das?“, aber statt des Namens sieht man den Ort ganz nah im Satellitenbild (nur die Art wird verraten, z. B. „See“).
   - Alle 5 Sekunden zoomt das Bild heraus. Punkte mal Faktor: früh getippt ×1, dann ×0,85, ×0,7 … bis ×0,4.
   - Eigene feste Liste mit 55 Südtiroler Orten (Orte außerhalb Südtirols waren zu schwer): Städte und Dörfer, Berge und Pässe, Seen, Burgen und Klöster, die man von oben gut erkennt, z. B. Reschensee mit Kirchturm, Pragser Wildsee, Stilfser Joch, Festung Franzensfeste. Getippt wird auf der Südtirol-Karte. Neue Orte vorher im Satellitenbild (Zoomstufe 14) prüfen – nur aufnehmen, was man dort erkennen kann.
