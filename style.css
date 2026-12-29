@@ -3441,6 +3441,9 @@ body.qb-play .fw-main { --fw-top: 370px; }
 .qz-card .quiz-note { text-align: center; }
 .qz-card .quiz-sent { font: 700 1.1rem Fredoka, sans-serif; color: #7ee2b1; } .qz-card .quiz-sent b { color: #fff; }
 .qz-card .geo-actions { justify-content: center; }
+.qz-appeal-tag { display: block; text-align: right; }
+.quiz-appeals { display: grid; gap: 12px; justify-items: center; } .quiz-appeals .fw-judge { width: 100%; } .quiz-appeals .fw-who { text-align: center; }
+.quiz :is(.quiz-appeals, #quiz-ready, #quiz-next)[hidden] { display: none; }
 /* Hinweis-Kärtchen: aufgedeckt im gedämpften Sandton, verdeckt gestrichelt, rechts der Punktwert */
 .quiz-hints li.qz-hint { display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: center; padding: 11px 16px; border-radius: 14px; border: 0;
   background: #d9cfb6; color: #2a2347; box-shadow: 0 4px 0 #a89c7d; font-weight: 700; font-size: 1.06rem; line-height: 1.35; }
