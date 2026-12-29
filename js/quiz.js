@@ -147,6 +147,21 @@
     st.history.push({ key: st.key, points: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.points])) });
   }
 
+  // ---------- Einspruch (nur Hinweis für Hinweis): die eigene Antwort stimmt, wurde aber nicht erkannt ----------
+  // result[id].appeal: "open" (die anderen entscheiden) → "yes" / "no". Wer selbst Einspruch einlegt, ist bis dahin nicht „bereit“.
+  const appealOpen = (st, id) => !!(st.result && st.result[id] && st.result[id].appeal === "open");
+  // wie bei der Siegesserie: ist niemand sonst da, entscheidet man selbst
+  const appealJudges = (s, by) => { const o = activeIds(s).filter((id) => id !== by); return o.length ? o : [by]; };
+  // offene Einsprüche, über die pid entscheiden darf
+  const toJudge = (s, pid) => (s.quiz.result ? Object.keys(s.quiz.result) : []).filter((id) => appealOpen(s.quiz, id) && appealJudges(s, id).includes(pid));
+  // Anerkannt: Punkte nach dem Hinweis, bei dem geantwortet wurde (Finalrunde doppelt) – wie bei sofort erkannter Antwort
+  function acceptAppeal(s, by) {
+    const st = s.quiz, r = st.result[by], pts = (6 - r.hint) * (r.double ? 2 : 1);
+    r.appeal = "yes"; r.ok = true; r.points = pts;
+    st.total[by] = (st.total[by] || 0) + pts;
+    st.history[st.history.length - 1].points[by] = pts;
+  }
+
   // true = Zustand geändert (neuer Hinweis, Auflösung)
   function tick(s, now) {
     if (s.phase !== "quiz" || !s.quiz || s.quiz.step !== "ask") return false;
@@ -179,15 +194,28 @@
         return true;
       }
       case "quizReady": {
-        if (st.step !== "reveal") return false;
+        if (st.step !== "reveal" || appealOpen(st, pid)) return false; // erst die Entscheidung abwarten (oder zurückziehen)
         st.ready[pid] = !st.ready[pid];
         const ids = activeIds(s);
         if (ids.length && ids.every((id) => st.ready[id])) nextRound(s, now);
         return true;
       }
       case "quizNext":
-        if (!isHost || st.step !== "reveal") return false;
+        if (!isHost || st.step !== "reveal" || toJudge(s, pid).length) return false; // erst über den Einspruch entscheiden
         nextRound(s, now); return true;
+      case "quizAppeal": { // eigene, nicht erkannte Antwort: Einspruch einlegen bzw. (undo) wieder zurückziehen
+        const r = st.result && st.result[pid];
+        if (st.mode !== "hinweis" || st.step !== "reveal" || a.round !== st.round || !r) return false;
+        if (a.undo) { if (r.appeal !== "open") return false; delete r.appeal; return true; }
+        if (r.given == null || r.ok || r.appeal) return false;
+        r.appeal = "open"; st.ready[pid] = false;
+        return true;
+      }
+      case "quizJudge": { // ein anderer Spieler entscheidet; wie bei der Fragewand gilt die erste Entscheidung
+        if (st.step !== "reveal" || a.round !== st.round || !toJudge(s, pid).includes(a.by)) return false;
+        if (a.ok === true) acceptAppeal(s, a.by); else st.result[a.by].appeal = "no";
+        return true;
+      }
       case "quizRestart":
         if (st.step !== "final") return false;
         return start(s, st.opts, now);

@@ -1850,6 +1850,8 @@
       wlKey: v.wl ? v.wl.impulse + ":" + v.wl.attempt + ":" + v.wl.step : null,
       geoKey: v.geo ? v.geo.round + ":" + v.geo.step : null,
       landKey: v.land ? v.land.round + ":" + v.land.step : null,
+      // Hinweis für Hinweis: über den Einspruch eines anderen entscheiden
+      quizJudge: !!(v.quiz && v.quiz.step === "reveal" && v.quiz.result && Object.keys(v.quiz.result).some((id) => id !== myId && v.quiz.result[id].appeal === "open")),
       quizKey: v.quiz ? v.quiz.round + ":" + v.quiz.step : null,
       kgKey: v.karten ? v.karten.round + ":" + v.karten.step : null,
       kgMyTurn: !!(v.karten && v.karten.mode === "stich" && v.karten.step === "play" && v.karten.turn === myId),
@@ -1881,7 +1883,7 @@
       lobbyIds: v.phase === "lobby" ? v.players.map((p) => p.id) : null,
     };
     if (prev) {
-      const needsMe = (now.myTurn && !prev.myTurn) || (now.mustJudge && !prev.mustJudge) || (now.mustVote && !prev.mustVote);
+      const needsMe = (now.myTurn && !prev.myTurn) || (now.mustJudge && !prev.mustJudge) || (now.mustVote && !prev.mustVote) || (now.quizJudge && !prev.quizJudge);
       // Siegesserie: gerade wurde ein Feld aufgedeckt (Pling/Bong) – „Du bist dran“ erst danach
       const zFresh = now.zRes && prev.zRes && now.zRes !== prev.zRes && now.zRes.split(":").slice(0, 2).join() === prev.zRes.split(":").slice(0, 2).join();
       if (needsMe) { if (zFresh) setTimeout(sfx.turn, 700); else sfx.turn(); if (navigator.vibrate) try { navigator.vibrate(120); } catch {} }
@@ -3500,7 +3502,7 @@
       <ul>
         <li>Gesucht ist ein Begriff, eine Person oder ein Ort. Alle 10 Sekunden kommt ein neuer, leichterer Hinweis – fünf insgesamt.</li>
         <li>Jeder hat <b>nur einen Versuch</b>. Wer beim 1. Hinweis richtig liegt, bekommt 5 Punkte, beim 2. Hinweis 4 … beim 5. Hinweis 1 Punkt.</li>
-        <li>Kleine Tippfehler werden verziehen.</li>
+        <li>Kleine Tippfehler werden verziehen. Erkennt das Spiel eine richtige Antwort nicht, tippst du bei der Auflösung auf <b>„⚖️ Einspruch“</b> – dann entscheiden die anderen, ob sie zählt. Zählt sie, bekommst du die Punkte für den Hinweis, bei dem du geantwortet hast.</li>
         <li><b>Finalrunde:</b> Die letzte Runde zählt doppelt.</li>
       </ul>
     </details>`;
