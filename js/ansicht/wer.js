@@ -5,7 +5,7 @@
   } = G;
 
   // ---------- Wer bin ich? ----------
-  let werRendered = null, werFocus = null, werGuess = false, werDraft = { q: "", g: "", key: "" };
+  let werRendered = null, werFocus = null, werGuess = false, werDraft = { q: "", g: "", n: "", key: "", game: "" };
   // Frage-Ideen für den Anfang (Antippen setzt sie ins Eingabefeld)
   const IDEAS = ["Bin ich ein Mann?", "Lebe ich noch?", "Bin ich eine erfundene Figur?", "Komme ich aus Europa?", "Mache ich Musik?", "Bin ich Sportler?", "Bin ich älter als 50?", "Komme ich aus Südtirol?"];
   const yr = (y) => y < 0 ? `${-y} v. Chr.` : String(y);
@@ -49,8 +49,10 @@
     const canSee = (id) => id && !!person(id) && (id !== me || !!st.revealed[id]);
     if (!canSee(werFocus) || (werFocus === me && st.step !== "final")) werFocus = null;
     const focus = werFocus || (st.turn && st.turn !== me && canSee(st.turn) ? st.turn : st.seats.find((id) => id !== me && canSee(id) && !st.solved[id]) || st.seats.find((id) => id !== me && canSee(id)));
-    if (werDraft.key !== v.code + ":" + st.turn) { werDraft = { q: "", g: "", n: werDraft.n || "", key: v.code + ":" + st.turn }; werGuess = false; }
-    const key = [v.code, st.move, st.step, JSON.stringify(st.q && st.q.answers), focus, werGuess, JSON.stringify(Object.values(priv).map(p => p && p.n)), st.need.join(), JSON.stringify(st.log), JSON.stringify(st.rr)].join("|");
+    // Entwürfe: Frage und Tipp gelten für einen Zug, die angefangene Notiz für die ganze Partie – im neuen Spiel ist alles leer
+    const game = v.code + ":" + (st.id || ""), turnKey = game + ":" + st.turn;
+    if (werDraft.key !== turnKey) { werDraft = { q: "", g: "", n: werDraft.game === game ? werDraft.n : "", key: turnKey, game }; werGuess = false; }
+    const key = [game, st.move, st.step, JSON.stringify(st.q && st.q.answers), focus, werGuess, JSON.stringify(Object.values(priv).map(p => p && p.n)), st.need.join(), JSON.stringify(st.log), JSON.stringify(st.rr)].join("|");
     if (werRendered === key && app.querySelector(".wer-main")) return;
     const oldFields = Object.fromEntries(["q","g","n"].map(f => [f, window.S10Input.snapshot(app.querySelector("#wer-" + f))]));
     werRendered = key;
@@ -219,7 +221,7 @@
       if (i && !i.disabled) { i.value = b.dataset.weridea; f.requestSubmit(); } });
     const nf = app.querySelector(".wer-nform");
     if (nf) { const inp = nf.querySelector("#wer-n"); inp.value = werDraft.n || ""; inp.oninput = () => { werDraft.n = inp.value; };
-      inp.dataset.inputKey = v.code + ":note";
+      inp.dataset.inputKey = game + ":note";
       window.S10Input.restore(inp, oldFields.n, { value: false });
       if (werDraft.nFocus) { werDraft.nFocus = false; inp.focus({ preventScroll: true }); }
       nf.onsubmit = (e) => { e.preventDefault(); const t = inp.value.trim(); if (!t) return; // erst leeren, dann senden: beim Gastgeber wird sofort neu gezeichnet

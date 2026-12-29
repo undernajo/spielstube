@@ -49,7 +49,8 @@
     seats.forEach((id, k) => { who[id] = picks[k]; });
     s.game = "wer"; s.phase = "wer";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
-    s.wer = { opts: { theme, hint, end, ask, level }, seats, avoid: [...avoid], used: picks.slice(), rr: {}, order: shuffle(seats.slice()), who, turn: null, step: "ask", move: 0,
+    // id: Kennung dieser Partie, daran merkt die Ansicht, dass ein neues Spiel begonnen hat (und leert die Eingabefelder)
+    s.wer = { id: Math.random().toString(36).slice(2, 10), opts: { theme, hint, end, ask, level }, seats, avoid: [...avoid], used: picks.slice(), rr: {}, order: shuffle(seats.slice()), who, turn: null, step: "ask", move: 0,
       q: null, guess: null, last: null, solved: {}, solvedN: 0, catchUp: false, qn: Object.fromEntries(seats.map((id) => [id, 0])), log: Object.fromEntries(seats.map((id) => [id, []])) };
     s.wer.turn = s.wer.order[0];
     s.players.forEach((p) => { p.waiting = false; p.status = "active"; });
@@ -213,7 +214,7 @@
     const fin = st.step === "final", revealed = {};
     st.seats.forEach((id) => { if (st.solved[id] || fin) revealed[id] = card(st.who[id]); });
     return {
-      step: st.step, move: st.move, seats: st.seats.slice(), order: st.order.slice(), turn: st.turn, opts: { ...st.opts },
+      id: st.id, step: st.step, move: st.move, seats: st.seats.slice(), order: st.order.slice(), turn: st.turn, opts: { ...st.opts },
       themeName: THEMES[st.opts.theme].name, catchUp: !fin && !!st.catchUp,
       q: st.q ? { text: st.q.text, answers: { ...st.q.answers } } : null, need: st.step === "answer" || (st.step === "ask" && st.opts.ask === "laut") ? answerers(s) : [],
       guess: st.guess ? { ...st.guess } : null, last: st.last ? { ...st.last } : null,
