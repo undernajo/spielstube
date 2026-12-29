@@ -328,7 +328,7 @@
 
     // ---------------- Weißt du’s? ----------------
     frage: { T: 10.5, still: 6.4, build(st, A, T) {
-      st.innerHTML = `<div class="dm-fsecret"><span>🔒 Nur Anna sieht</span><div>Kategorie <b>Tiere</b> · Antwort <b class="big">8</b></div></div>
+      st.innerHTML = `<div class="dm-fsecret"><span>👉 Berta wählt für Anna: Tiere</span><div>🔒 Nur Anna sieht: Antwort <b class="big">8</b></div></div>
         <div class="dm-flab" style="top:58px;color:${C.anna}">Anna erfindet eine Frage dazu:</div>
         <div class="dm-fin" style="top:74px"><span class="t" id="fq">Wie viele Beine hat eine Spinne?</span><span class="caret"></span></div>
         <div class="dm-flab" id="fl2" style="top:112px;color:${C.berta}">Berta antwortet:</div>
