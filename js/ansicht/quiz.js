@@ -124,11 +124,44 @@
     return rows.map(({ p, r }) => {
       let what;
       if (st.mode === "schaetzen") what = r.given == null ? "nicht geschätzt" : `${quizFmt(r.given)}${st.item.unit ? " " + esc(st.item.unit) : ""} <span class="muted small">(${r.diff > 0 ? "+" : ""}${quizFmt(r.diff)})</span>${r.exact ? " 🎯" : ""}`;
-      else what = r.given == null ? "keine Antwort" : `${r.ok ? "✓" : "✗"} ${esc(r.given)}${st.mode === "hinweis" && r.ok ? ` <span class="muted small">(${r.hint}. Hinweis)</span>` : ""}${r.fast ? " ⚡" : ""}`;
+      else what = r.given == null ? "keine Antwort" : `${r.ok ? "✓" : "✗"} ${esc(r.given)}${st.mode === "hinweis" && r.ok ? ` <span class="muted small">(${r.hint}. Hinweis)</span>` : ""}${r.fast ? " ⚡" : ""}${r.appeal ? `<span class="muted small qz-appeal-tag">${{ open: "⚖️ Einspruch läuft", yes: "⚖️ Einspruch anerkannt", no: "⚖️ Einspruch abgelehnt" }[r.appeal]}</span>` : ""}`;
       return `<div class="geo-res ${st.ready[p.id] ? "done" : ""}" style="--pc:${colorOf(p.id)}"><span class="pdot ${p.connected ? "" : "off"}"></span>
         <span class="geo-score-name">${esc(p.name)}${p.id === G.myId ? " <em>(du)</em>" : ""}${st.ready[p.id] ? ` <span class="geo-mark">✓</span>` : ""}</span>
         <span class="small">${what}</span><b>+${r.points}</b><span class="geo-total" title="Gesamt">${st.total[p.id] || 0}</span></div>`;
     }).join("");
+  }
+  // Hinweis für Hinweis und Umriss-Rätsel: Einspruch, wenn die eigene Antwort stimmt, aber nicht erkannt wurde – die anderen entscheiden
+  // (ist niemand sonst da, entscheidet man selbst)
+  const quizCanJudge = (v, by) => { const o = v.players.filter((p) => p.connected && !p.paused && p.id !== by).map((p) => p.id); return o.length ? o : [by]; };
+  const quizToJudge = (v, st) => Object.keys(st.result || {}).filter((id) => st.result[id].appeal === "open" && quizCanJudge(v, id).includes(G.myId));
+  function quizAppealsHtml(v, st) {
+    if (st.mode === "schaetzen" || !st.result) return "";
+    const mine = st.result[G.myId], items = [];
+    if (mine && mine.given != null && !mine.ok && !mine.appeal)
+      items.push(`<button class="btn ghost" data-qzappeal="1">⚖️ Einspruch – das stimmt doch</button>`);
+    v.players.forEach((p, i) => {
+      const r = st.result[p.id]; if (!r || r.appeal !== "open") return;
+      const me = p.id === G.myId, judge = quizCanJudge(v, p.id).includes(G.myId);
+      items.push(`<div class="fw-judge"><div class="fw-appeal">⚖️ ${me ? "Dein Einspruch" : `Einspruch von ${esc(p.name)}`} – zählt die Antwort doch?</div>
+        <div class="fw-line" style="--pc:${PLAYER_COLORS[i % PLAYER_COLORS.length]}"><span class="pdot"></span><b>${esc(p.name)}</b><span class="g">„${esc(r.given)}“</span></div>
+        ${judge ? `<div class="fw-jbtns"><button class="btn primary" data-qzjudge="1" data-by="${esc(p.id)}">✓ zählt</button><button class="btn ghost" data-qzjudge="0" data-by="${esc(p.id)}">✗ zählt nicht</button></div>`
+          : `<div class="fw-who">Die anderen entscheiden …</div>`}
+        ${me ? `<div class="fw-jbtns"><button class="btn ghost sm" data-qzappeal="0">Einspruch zurückziehen</button></div>` : ""}</div>`);
+    });
+    return items.join("");
+  }
+  // Einspruch-Bereich einsetzen (auch beim Zwischenaktualisieren); solange einer offen ist, passende Weiter-Knöpfe ausblenden
+  let quizAppealsLast = "";
+  function quizAppealsSet(v, st, force) {
+    const box = app.querySelector(".quiz-appeals"); if (!box) return;
+    const html = quizAppealsHtml(v, st), mine = (st.result || {})[G.myId];
+    const ready = app.querySelector("#quiz-ready"), next = app.querySelector("#quiz-next");
+    if (ready) ready.hidden = !!(mine && mine.appeal === "open");
+    if (next) next.hidden = quizToJudge(v, st).length > 0;
+    if (!force && html === quizAppealsLast) return;
+    quizAppealsLast = html; box.innerHTML = html; box.hidden = !html;
+    box.querySelectorAll("[data-qzappeal]").forEach((b) => b.onclick = () => send({ type: "quizAppeal", round: st.round, undo: b.dataset.qzappeal === "0" }));
+    box.querySelectorAll("[data-qzjudge]").forEach((b) => b.onclick = () => send({ type: "quizJudge", round: st.round, by: b.dataset.by, ok: b.dataset.qzjudge === "1" }));
   }
   function quizSubmit() {
     const st = G.view && G.view.quiz, inp = app.querySelector("#quiz-in");
@@ -175,6 +208,7 @@
       }
       const rs = app.querySelector(".geo-results"); if (rs && st.result) rs.innerHTML = quizResultsHtml(v, st);
       if (st.step === "reveal") G.nextBtnSwap("#quiz-ready", { attr: 'id="quiz-ready"', label: st.round >= st.rounds ? "Zum Endstand" : "Weiter", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) }, () => send({ type: "quizReady" }));
+      quizAppealsSet(v, st);
       return;
     }
     if (st.step === "ask" && (!quizRendered || !quizRendered.startsWith(rk))) { quizSent = null; quizMine = null; }
@@ -211,10 +245,12 @@
           ${st.mode === "schaetzen" && it.unit ? `<span class="quiz-unit">${esc(it.unit)}</span>` : ""}<button class="btn primary" id="quiz-go">${st.mode === "schaetzen" ? "Festlegen" : "Antworten"}</button></form>
           ${st.mode !== "schaetzen" ? `<p class="muted small quiz-note">Nur ein Versuch – kleine Tippfehler sind kein Problem.</p>` : `<p class="muted small quiz-note">Kommazahlen mit Komma, z. B. 9,1</p>`}`}</div>`
         : `<div class="geo-results">${quizResultsHtml(v, st)}</div>
+           ${st.mode !== "schaetzen" ? `<div class="quiz-appeals" hidden></div>` : ""}
            <div class="geo-actions ai-review-actions">${G.nextBtnsHtml({ attr: 'id="quiz-ready"', hostAttr: 'id="quiz-next"', label: st.round >= st.rounds ? "Zum Endstand" : "Weiter", ready: !!st.ready[G.myId], waiting: G.waitingNames(v, st.ready) })}${ai.check(st.mode, st.mode === "schaetzen" ? { Frage: it.q, Lösung: it.v, Einheit: it.unit, Spielerantworten: Object.values(st.result || {}).map(r => r.given) } : st.mode === "hinweis" ? { Hinweise: it.hints, Lösung: it.a, Spielerantworten: Object.values(st.result || {}).map(r => r.given) } : { Region: st.region, Gebietscode: it.c, Lösung: it.a, Spielerantworten: Object.values(st.result || {}).map(r => r.given) })}</div>`;
       main = `<div class="qz-layout"><div class="panel quiz-card qz-card qz-${st.mode} ${st.step === "ask" ? "is-ask" : "is-reveal"}">${q}${foot}</div><aside class="qz-side">${quizPods(v, st)}</aside></div>`;
     }
     app.innerHTML = head(main);
+    quizAppealsSet(v, st, true);
     if (estFresh) estReveal(st);
     ai.bind(app);
     const on = (id, fn) => { const el = app.querySelector(id); if (el) el.onclick = fn; };
