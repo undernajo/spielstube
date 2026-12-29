@@ -70,3 +70,25 @@ for (const disconnect of [false, true]) {
   } else check(ready(b), "Alle bereit");
   check(s.jagd.step === "final" && !ready(b), "Gemeinsam zum Ergebnis");
 }
+
+// Etappe im Stubenturnier: ohne Rundengrenze, bis einer alles Wild seines Nachbarn erlegt hat
+{
+  require("../js/querbeet.js");
+  const opts = globalThis.S10Querbeet.stageOpts("jagd", "mix", "gemischt");
+  const s = { players: ["a","b"].map(id => ({ id, connected: true })) };
+  check(J.start(s, {...opts, map:"hochalm", free:true}), "Start der Etappe");
+  const hide = { murmel:[12,13,14,21], gams:[6,7,8], hirsch:[75,76], fuchs:[38] };
+  for (const id of ["a","b"]) check(J.apply(s,id,{type:"jgHide",hide}), "Versteck");
+  const [a,b] = s.jagd.order, wild = Object.values(hide).flat();
+  const pub = J.publicState(s);
+  check(pub.rounds === null && pub.lengthName === "Ganze Jagd", "Keine Rundengrenze angezeigt");
+  const leer = Array.from({length:81}, (_,i) => i).filter(i => !wild.includes(i));
+  for (let k = 0; k < 25; k++) check(fire(s,a,leer[k]) && fire(s,b,leer[k]), "Fehlschüsse");
+  check(s.jagd.step === "play" && s.jagd.round === 26, "Läuft über 12 und 20 Runden hinaus");
+  for (const cells of [[12,13,14,21],[6,7,8],[75,76],[38]]) {
+    check(s.jagd.step === "play", "Noch Wild übrig");
+    for (const i of cells) check(fire(s,a,i), "Wild erlegen");
+    check(fire(s,b,leer[30 + s.jagd.round - 26]), "Runde zu Ende");
+  }
+  check(s.jagd.step === "review" && s.jagd.endReason === "leer" && s.jagd.winners.join() === a, "Ende, wenn alles erlegt ist");
+}
