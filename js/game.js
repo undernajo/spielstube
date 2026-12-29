@@ -1424,7 +1424,7 @@
       if (v.phase === "wer" && v.wer) return v.wer.turn;
       if (v.phase === "tick" && v.tick) return v.tick.giver;
       if (v.phase === "kurios" && v.kurios) return v.kurios.cur ? v.kurios.cur.by : v.kurios.chooser;
-      if (v.phase === "frage" && v.frage) { const f = v.frage; return f.step === "write" || f.step === "judge" ? f.asker : f.step === "answer" || f.step === "check" ? f.guesser : null; }
+      if (v.phase === "frage" && v.frage) { const f = v.frage; return f.step === "write" || f.step === "judge" ? f.asker : f.step === "choose" || f.step === "answer" || f.step === "check" ? f.guesser : null; }
       if (v.phase === "karten" && v.karten && v.karten.mode === "stich" && v.karten.step === "play") return v.karten.turn;
       if (v.phase === "watten" && v.watten) return v.watten.turn || null;
       if (v.phase === "jagd" && v.jagd) return v.jagd.turn || null;
@@ -1930,7 +1930,7 @@
       for (const [k, f] of [["duell", "duFin"], ["frage", "fqFin"]]) {
         if (!now[f] || prev[f]) continue;
         const st = v[k];
-        if (st.seats.includes(myId)) { if (st.score[myId] >= st.target) sfx.win(); else sfx.lose(); }
+        if (st.seats.includes(myId)) { if (st.seats.every((id) => id === myId || st.score[myId] >= st.score[id])) sfx.win(); else sfx.lose(); }
         confetti();
       }
       if (v.kurios) {
@@ -2776,7 +2776,7 @@
           : [["✓", "Richtig getippt <b>+1</b>"], ...(n > 1 ? [["🔥", "In der letzten Kategorie <b>+2</b>"]] : [])] }; }
     if (ph === "slf" && v.slf) return rounds(v.slf.rounds, ["Runde", "Runden"], false, "jede gültige Antwort bringt Punkte", [["✍️", "Eigene Antwort <b>+10</b>"], ["👥", "Gleiche Antwort wie jemand <b>+5</b>"], ["⭐", "Einzige gültige Antwort <b>+20</b>"], ["❌", "Falsch <b>−10</b> · leer <b>0</b>"]]);
     if (ph === "duell" && v.duell) return wins(v.duell.target, [["✗", "Eine Runde verliert, wer etwas Falsches nennt, etwas doppelt nennt oder keine Antwort mehr weiß"], ["🔁", "Jede Runde eine neue Liste"]]);
-    if (ph === "frage" && v.frage) return wins(v.frage.target, [["💡", "Richtig beantwortet: <b>der Antwortende</b> gewinnt die Runde"], ["✍️", "Nicht gewusst: <b>der Fragesteller</b> gewinnt die Runde"], ["🔁", "Die Rollen wechseln jede Runde"]]);
+    if (ph === "frage" && v.frage) return { ...wins(v.frage.target, [["💡", "Richtig beantwortet: <b>der Antwortende</b> gewinnt die Runde"], ["✍️", "Nicht gewusst: <b>der Fragesteller</b> gewinnt die Runde"], ["🔁", "Die Rollen wechseln jede Runde"], ["🤝", "Gleichstand am Ende = <b>geteilter Sieg</b>"]]), goal: `Wer zuerst <em>${N(v.frage.target, "Runde", "Runden")}</em> gewinnt – der andere darf aber noch <em>ausgleichen</em>, wenn er eine Frage weniger gestellt hat.` };
     if (ph === "wand" && v.wand) return { goal: "Alle Felder der Wand – eine richtige Antwort bringt die Punkte des Feldes. Wer am Ende die meisten Punkte hat, gewinnt.", path: { type: "wand", pts: v.wand.pts || [10, 20, 30, 50] },
       rules: [["🎯", "Richtig = <b>Punkte des Feldes</b>"], ["🙂", "Falsch kostet nichts"], ["🔁", "Reihum wählt jeder ein Feld"]] };
     if (ph === "karten" && v.karten) { const k = v.karten, n = k.rounds;
@@ -3041,7 +3041,7 @@
       return `<p class="muted small">Ab 2 Spielern · ${lb.wer.ask === "tippen" ? "Fragen eintippen" : "laut fragen"} · ${esc((WER.THEMES[lb.wer.theme] || WER.THEMES.mix).name)} · ${esc((WER.LEVELS[lb.wer.level] || WER.LEVELS.normal).name)} · ${lb.wer.hint === "bereich" ? "Bereich wird verraten" : "ohne Hinweis"} · ${lb.wer.end === "erster" ? "erster Treffer mit Nachzug" : "bis alle erraten haben"}</p>`;
     }
     if (view.game === "frage" && lb.frage) {
-      return `<p class="muted small">Zu zweit · bis ${lb.frage.target} Punkte · ${lb.frage.choices === "1" ? "1 Kategorie vorgegeben" : "3 Kategorien zur Auswahl"} · ${esc((FQ.WRITE[lb.frage.write] || FQ.WRITE["0"]).name)} zum Ausdenken · ${esc((FQ.ANSWER[lb.frage.answer] || FQ.ANSWER["0"]).name)} zum Antworten</p>`;
+      return `<p class="muted small">Zu zweit · bis ${lb.frage.target} Punkte · ${lb.frage.choices === "1" ? "1 Kategorie vorgegeben" : "Mitspieler wählt aus 3 Kategorien"} · ${esc((FQ.WRITE[lb.frage.write] || FQ.WRITE["0"]).name)} zum Ausdenken · ${esc((FQ.ANSWER[lb.frage.answer] || FQ.ANSWER["0"]).name)} zum Antworten</p>`;
     }
     if (view.game === "wand" && lb.wand) {
       const names = lb.wand.cats.map((k) => { const c = WANDDATA.find((x) => x.key === k); return c ? c.ico + " " + esc(c.name) : ""; }).filter(Boolean);
@@ -3331,7 +3331,7 @@
     const sel = (id, obj, val) => `<select id="${id}">${Object.entries(obj).map(([k, t]) => `<option value="${k}" ${String(val) === k ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>`;
     return `<label class="field"><span>Spielen bis</span><select id="fq-target">${FQ.TARGETS.map((t) =>
         `<option value="${t}" ${Number(fqOpts.target) === t ? "selected" : ""}>${t} Punkte</option>`).join("")}</select></label>
-      <label class="field"><span>Kategorien für den Fragensteller</span>${sel("fq-choices", FQ.CHOICES, fqOpts.choices)}</label>
+      <label class="field"><span>Kategorie</span>${sel("fq-choices", FQ.CHOICES, fqOpts.choices)}</label>
       <label class="field"><span>Zeit zum Frage-Ausdenken</span>${sel("fq-write", FQ.WRITE, fqOpts.write)}</label>
       <label class="field"><span>Zeit zum Antworten</span>${sel("fq-answer", FQ.ANSWER, fqOpts.answer)}</label>
       <button id="start" class="btn primary big" ${n < 2 ? "disabled" : ""}>Spiel starten</button>
@@ -3340,13 +3340,13 @@
   const fqRulesHtml = `
     <details class="rules"><summary>Regeln: Weißt du’s?</summary>
       <ul>
-        <li>Einer ist <b>Fragensteller</b>: Er bekommt eine <b>Kategorie</b>, z. B. „Sport“ – mit <b>„3 zur Auswahl“</b> (einstellbar in der Lobby) darf er sich eine von drei aussuchen.</li>
+        <li>Einer ist <b>Fragensteller</b>. Der andere schiebt ihm eine von drei <b>Kategorien</b> zu, z. B. „Sport“ – dazu muss er fragen. In der Lobby lässt sich auch „1 vorgegeben“ einstellen, dann wird die Kategorie ausgelost.</li>
         <li>Er tippt eine <b>Frage</b> und die <b>richtige Antwort</b> dazu – am besten etwas, das er selbst sicher weiß, der andere aber vielleicht nicht, z. B. „Wie viele Halswirbel hat eine Giraffe?“ – „7“. Die Frage muss eindeutig sein. Die Antwort sieht nur er.</li>
         <li>Der andere sieht die Frage und tippt seine <b>Antwort</b>. Stimmt sie, bekommt <b>er</b> den Punkt – sonst der <b>Fragensteller</b>.</li>
         <li>Wird die Antwort nicht erkannt (z. B. „die drei Könige“), sieht der Antwortende die Lösung: „Weiter“, wenn er danebenlag, oder „⚖️ Einspruch“ – dann entscheidet der Fragensteller ehrlich, ob sie zählt. Im selben Moment kann er auch „👎 Die Frage war unpassend“ melden.</li>
         <li>Fällt dem Fragensteller keine Frage ein, kann er <b>passen</b> – dann bekommt der andere den Punkt (ebenso, wenn die Zeit abläuft); antwortet der andere nicht rechtzeitig, der Fragensteller.</li>
         <li><b>Beschwerde:</b> Findet der Antwortende beim Ansehen der Lösung die Frage unpassend (passt nicht zur Antwort oder Kategorie, nicht eindeutig, Antwort falsch), tippt er „👎 Die Frage war unpassend“ (auch möglich, wenn seine Zeit abgelaufen ist). Gibt der Fragensteller ihm recht, zählt die Runde nicht.</li>
-        <li>Die Rollen wechseln jede Runde. Wer zuerst die Zielpunkte hat, gewinnt.</li>
+        <li>Die Rollen wechseln jede Runde (zählt eine Runde nicht, fragt derselbe noch einmal). Wer zuerst die Zielpunkte hat, gewinnt – hat der andere eine Frage weniger gestellt und kann noch <b>gleichziehen</b>, darf er sie noch stellen. Steht es danach gleich, teilt ihr euch den Sieg.</li>
       </ul>
     </details>`;
   function duSettingsHtml() {
