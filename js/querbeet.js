@@ -38,8 +38,8 @@
     siebzehn: { kind: "karten", name: "Siebzehn und Vier", short: "bis 3 Siege", rule: "Weitere Karte ziehen oder aufhören – wer am nächsten an 21 liegt, gewinnt die Runde. Wer zuerst 3 Runden gewinnt, gewinnt die Etappe – spätestens nach 8 Runden ist Schluss." },
     bus: { kind: "karten", name: "Busfahrt", short: "3 Runden à 5 Stationen", rule: "Station für Station tippen (Figur/Zahl, höher/tiefer, zwischen/außerhalb, Farbe genau, Wert genau) – nach jeder richtigen Station weiterfahren oder aussteigen. Falsch = Topf weg." },
     stich: { kind: "karten", minPlayers: 3, name: "Stichhaltig", short: "4 Runden (1 bis 4 Karten)", rule: "Stiche ansagen und genau so viele holen – Farbe bedienen, Trumpf sticht." },
-    alm: { kind: "wuerfel", name: "Almsommer", short: "8 Wochen, ohne Gewitter", rule: "Gemeinsame Würfel, jeder kreuzt auf seinem Tal an – fertige Flächen bringen Punkte." },
-    jagd: { kind: "taktik", min2: true, name: "Auf der Jagd", short: "12 Runden", rule: "Wild verstecken, dann im Revier des Nachbarn schießen – Treffer und erlegtes Wild bringen Punkte." },
+    alm: { kind: "wuerfel", name: "Almsommer", short: "ganzer Sommer", rule: "Gemeinsame Würfel, jeder kreuzt auf seinem Tal an – fertige Flächen bringen Punkte." },
+    jagd: { kind: "taktik", min2: true, name: "Auf der Jagd", short: "ganze Jagd", rule: "Wild verstecken, dann im Revier des Nachbarn schießen – bis einer dort alles Wild erlegt hat." },
     kurios: { kind: "wissen", min2: true, name: "Kaum zu glauben", short: "3 Fragen pro Spieler", rule: "Reihum ein Feld der Tafel wählen – von drei Aussagen stimmt nur eine. Richtig erkannt = 1 Punkt." },
     auktion: { kind: "wissen", min2: true, name: "Unterm Hammer", short: "5 Produkte", rule: "Produkte ersteigern, ohne die Preise zu kennen. Billiger gekauft = Gewinn, zu teuer = Verlust." },
     muenz: { kind: "wissen", min2: true, name: "Wer wagt, gewinnt", short: "4 Fragen + Masterfrage", rule: "Erst die Kategorie, dann 5 bis 20 Münzen setzen (bei Rückstand bis 50) und die Antwort eintippen. Richtig verdoppelt den Einsatz, zum Schluss alle Münzen auf die Masterfrage verteilen." },
@@ -63,12 +63,12 @@
     siebzehn: { steps: ["Jeder bekommt *zwei Karten* (Unter 2, Ober 3, König 4, Ass 11).", "*Weitere Karte* ziehen oder *genug* – alle gleichzeitig.", "*Am nächsten an 21* gewinnt die Runde. Über 21 = raus, Gleichstand vorne zählt für keinen."], win: "Wer zuerst *3 Runden* gewinnt – nach spätestens *8 Runden* zählen die meisten Rundensiege." },
     bus: { steps: ["An jeder Station *tippen alle*: Figur oder Zahl? Höher oder tiefer? Zwischen oder außerhalb? Farbe? Wert?", "Richtig = Punkte in deinen *Topf* – die Stationen werden immer wertvoller.", "Ab Station 2 kannst du *aussteigen* und den Topf sichern. Falsch = Topf weg."], win: "Die meisten Punkte nach der Fahrt." },
     stich: { steps: ["Runde 1 mit *1 Karte*, jede Runde *eine mehr*. Alle sagen *geheim* an, wie viele Stiche sie holen.", "*Farbe bedienen* – die höchste Karte holt den Stich, *Trumpf sticht*.", "*Genau getroffen* = Punkte, daneben = Abzug."], win: "Die meisten Punkte nach allen Runden." },
-    alm: { steps: ["*3 Würfel für alle* – jeder wählt einen (Gelände + Zahl).", "Bis zu *so viele Felder, wie der Würfel zeigt*, von diesem Gelände ankreuzen – zusammenhängend, Start am Hof.", "Ist eine Fläche *ganz angekreuzt*, bekommst du die Punkte, die in ihrer Ecke stehen."], win: "Die meisten Punkte nach 8 Wochen." },
+    alm: { steps: ["*3 Würfel für alle* – jeder wählt einen (Gelände + Zahl).", "Bis zu *so viele Felder, wie der Würfel zeigt*, von diesem Gelände ankreuzen – zusammenhängend, Start am Hof.", "Ist eine Fläche *ganz angekreuzt*, bekommst du die Punkte, die in ihrer Ecke stehen.", "Beim *5. Gewitter* ⚡ ist der Sommer vorbei – spätestens nach 14 Wochen."], win: "Die meisten Punkte am Ende des Sommers." },
     auktion: { steps: ["Alle bekommen gleich viel *Startgeld*. Die Produkte kommen *eins nach dem anderen* dran.", "*Biete*, so oft du willst. Wer als *Letzter* übrig bleibt, kauft das Produkt zu seinem Gebot.", "Dann kommt der *echte Preis*: billiger gekauft = *Gewinn*, zu teuer = *Verlust*."], win: "Der höchste Kontostand: übriges Geld + echter Preis von allem, was man gekauft hat." },
     muenz: { steps: ["Alle starten mit *50 Münzen*. Zuerst kommt nur die *Kategorie* – jeder setzt verdeckt *5 bis 20 Münzen* (bei Rückstand bis 50).", "Dann die Frage: Antwort *eintippen*. Richtig = Einsatz *verdoppelt*, falsch = Einsatz *weg* (bei 0 gibt es eine Trostmünze).", "Zum Schluss die *Masterfrage*: alle Münzen auf vier Antworten verteilen – nur was auf der *richtigen* liegt, bleibt."], win: "Die meisten Münzen nach der Masterfrage." },
     kurios: { steps: ["Reihum *wählt jeder ein Feld* der Tafel – zu sehen ist nur ein Stichwort.", "Dann kommen *drei Aussagen* – nur eine davon stimmt.", "Die wahre erkannt = *1 Punkt*. Danach gibt es die Erklärung."], win: "Die meisten richtig erkannten Aussagen." },
     wer: { steps: ["Jeder bekommt *geheim eine Person* – alle anderen sehen sie samt Steckbrief, nur du nicht.", "Wer dran ist, stellt *Ja/Nein-Fragen* über sich – die anderen antworten per Knopf.", "Bei *Ja* darfst du weiterfragen, bei *Nein* ist der Nächste dran. *Raten* geht, wenn du dran bist."], win: "Wer in der ersten erfolgreichen Runde richtig rät, *gewinnt mit*." },
-    jagd: { steps: ["*Versteck dein Wild* im eigenen Revier: Fuchs, Hirschpaar, Gamsrudel, Murmeltiere.", "Das Los bestimmt den Start. Ihr schießt *reihum* ins Revier des Nachbarn und spielt die letzte Runde zu Ende. *Angeschossen?* Schieß neben den Treffern dieses Tiers weiter, bis du daneben schießt oder es erlegst. Eine *Fuchsspur* 🐾 heißt: Der Fuchs steht direkt daneben.", "*Treffer* und *erlegtes Wild* bringen Punkte."], win: "Die meisten Punkte nach 12 Runden." },
+    jagd: { steps: ["*Versteck dein Wild* im eigenen Revier: Fuchs, Hirschpaar, Gamsrudel, Murmeltiere.", "Das Los bestimmt den Start. Ihr schießt *reihum* ins Revier des Nachbarn und spielt die letzte Runde zu Ende. *Angeschossen?* Schieß neben den Treffern dieses Tiers weiter, bis du daneben schießt oder es erlegst. Eine *Fuchsspur* 🐾 heißt: Der Fuchs steht direkt daneben.", "*Treffer* und *erlegtes Wild* bringen Punkte. Schluss ist, sobald einer *alles Wild* seines Nachbarn erlegt hat."], win: "Wer zuerst *alles Wild* seines Nachbarn erlegt." },
   };
   // „Etappensieg: …“ passend zur Kurzfassung (Rundenzahl usw. aus den Etappen-Einstellungen)
   function winText(game, o) {
@@ -88,8 +88,10 @@
       case "siebzehn": return `Wer zuerst ${n(o.wins || 3, "Runde", "Runden")} gewinnt – nach spätestens *${o.maxRounds || 8} Runden* zählen die meisten Rundensiege.`;
       case "bus": return `Die meisten Punkte nach ${n(o.rounds || 3, "Runde", "Runden")}.`;
       case "stich": return `Die meisten Punkte nach ${n(o.rounds || 4, "Runde", "Runden")} (1 bis ${o.rounds || 4} Karten).`;
-      case "alm": return `Die meisten Punkte nach ${n(o.weeks || 8, "Woche", "Wochen")}.`;
-      case "jagd": return `Die meisten Punkte für Treffer und erlegtes Wild nach ${n(o.rounds || 12, "Runde", "Runden")}.`;
+      case "alm": return o.weeks ? `Die meisten Punkte nach ${n(o.weeks, "Woche", "Wochen")}.` // Turniere, die noch mit Wochenzahl geplant wurden
+        : "Die meisten Punkte, wenn der Sommer vorbei ist – beim *5. Gewitter*, spätestens nach *14 Wochen*.";
+      case "jagd": return o.rounds ? `Die meisten Punkte für Treffer und erlegtes Wild nach ${n(o.rounds, "Runde", "Runden")}.` // Turniere, die noch mit Rundenzahl geplant wurden
+        : "Wer zuerst *alles Wild* seines Nachbarn erlegt – die laufende Runde wird zu Ende gespielt. Für die übrigen Plätze zählen die Punkte.";
       case "kurios": return `Die meisten richtig erkannten Aussagen – jeder wählt ${n(o.per || 3, "Feld", "Felder")}.`;
       case "muenz": return `Die meisten Münzen nach ${n(o.per || 4, "Frage", "Fragen")} und der Masterfrage.`;
       case "auktion": return `Der höchste Kontostand nach ${n(o.per || 5, "Produkt", "Produkten")}: übriges Geld + echter Preis von allem, was man gekauft hat.`;
@@ -241,8 +243,8 @@
       case "bus": return { mode: "bus", rounds: 3 };
       // Südtirol-Paket nur beim Thema Südtirol, sonst jedes Mal neu: sechs zufällige Kategorien
       case "slf": return { ...(st ? { preset: "suedtirol", rounds: 2, timer: "stopp" } : { preset: "zufall", rounds: 2, timer: "stopp" }), letters: level === "leicht" ? "leicht" : "alle" };
-      case "alm": return { weeks: 8, storms: 0, map: "zufall" }; // Kurzsommer: 8 Wochen ohne Gewitter, Tal ausgelost
-      case "jagd": return { rounds: 12, map: "zufall" }; // 12 Runden, Jagdgebiet ausgelost
+      case "alm": return { length: "normal", map: "zufall" }; // ganzer Sommer: bis zum 5. Gewitter, höchstens 14 Wochen, Tal ausgelost
+      case "jagd": return { length: "ganz", map: "zufall" }; // bis einer alles Wild seines Nachbarn erlegt hat, Jagdgebiet ausgelost
       case "kurios": return { per: 3 }; // jeder wählt 3 Felder
       // erster Treffer mit Nachzug, mit Bereich-Hinweis; nur sehr bekannte Personen (bei „Profi“ alle). Fragen laut oder getippt wie in der Lobby
       case "wer": return { theme: st ? "suedtirol" : "mix", level: pro ? "alle" : level === "leicht" ? "leicht" : "normal", hint: "bereich", end: "erster" };
