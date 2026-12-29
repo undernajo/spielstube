@@ -117,6 +117,15 @@
     return L().textMatches(item.a, t, item.alt || [], false);
   }
 
+  // Punkte der Textspiele aus den Antworten: Hinweis 5 … 1, Umriss 2 (+1 für den schnellsten von mehreren Richtigen)
+  function textPoints(st) {
+    const right = Object.keys(st.answers).filter((id) => st.answers[id].ok).sort((a, b) => st.answers[a].at - st.answers[b].at);
+    return Object.fromEntries(right.map((id) => {
+      const fast = st.mode === "umriss" && right[0] === id && right.length > 1;
+      return [id, { points: st.mode === "hinweis" ? 6 - st.answers[id].hint : 2 + (fast ? 1 : 0), fast }];
+    }));
+  }
+
   function reveal(s) {
     const st = s.quiz, item = keyItem(st.key), res = {};
     if (st.mode === "schaetzen") {
@@ -131,13 +140,12 @@
         res[p.id] = { given: a.n, diff: a.n - item.v, place: place + 1, points: ([3, 2, 1][place] || 0) + (exact ? 1 : 0), exact };
       });
     } else {
-      const right = Object.keys(st.answers).filter((id) => st.answers[id].ok).sort((a, b) => st.answers[a].at - st.answers[b].at);
+      const pts = textPoints(st);
       s.players.forEach((p) => {
         const a = st.answers[p.id];
         if (!a) { res[p.id] = { given: null, ok: false, points: 0 }; return; }
-        let pts = 0;
-        if (a.ok) pts = st.mode === "hinweis" ? 6 - a.hint : 2 + (right[0] === p.id && right.length > 1 ? 1 : 0);
-        res[p.id] = { given: a.t, ok: a.ok, hint: a.hint, points: pts, fast: st.mode === "umriss" && a.ok && right[0] === p.id && right.length > 1 };
+        const x = pts[p.id] || { points: 0, fast: false };
+        res[p.id] = { given: a.t, ok: a.ok, hint: a.hint, points: x.points, fast: x.fast };
       });
     }
     // Finalrunde: Punkte der letzten Runde zählen doppelt (mehr Spannung bis zum Schluss)
@@ -145,6 +153,26 @@
     Object.entries(res).forEach(([id, r]) => { st.total[id] = (st.total[id] || 0) + r.points; });
     st.result = res; st.step = "reveal"; st.ready = {}; st.hints = 5;
     st.history.push({ key: st.key, points: Object.fromEntries(Object.entries(res).map(([k, v]) => [k, v.points])) });
+  }
+
+  // ---------- Einspruch (Hinweis für Hinweis, Umriss-Rätsel): die eigene Antwort stimmt, wurde aber nicht erkannt ----------
+  // result[id].appeal: "open" (die anderen entscheiden) → "yes" / "no". Wer selbst Einspruch einlegt, ist bis dahin nicht „bereit“.
+  const appealOpen = (st, id) => !!(st.result && st.result[id] && st.result[id].appeal === "open");
+  // wie bei der Siegesserie: ist niemand sonst da, entscheidet man selbst
+  const appealJudges = (s, by) => { const o = activeIds(s).filter((id) => id !== by); return o.length ? o : [by]; };
+  // offene Einsprüche, über die pid entscheiden darf
+  const toJudge = (s, pid) => (s.quiz.result ? Object.keys(s.quiz.result) : []).filter((id) => appealOpen(s.quiz, id) && appealJudges(s, id).includes(pid));
+  // Anerkannt: Punkte, als wäre die Antwort sofort erkannt worden (Finalrunde doppelt). Die ganze Runde wird neu gewertet,
+  // denn beim Umriss-Rätsel kann der Bonus für den schnellsten Richtigen dadurch wechseln.
+  function acceptAppeal(s, by) {
+    const st = s.quiz, hist = st.history[st.history.length - 1].points;
+    st.answers[by].ok = true; st.result[by].ok = true; st.result[by].appeal = "yes";
+    const pts = textPoints(st);
+    Object.entries(st.result).forEach(([id, r]) => {
+      const x = pts[id] || { points: 0, fast: false }, p = x.points * (r.double ? 2 : 1);
+      st.total[id] = (st.total[id] || 0) + p - r.points;
+      r.points = p; r.fast = x.fast; hist[id] = p;
+    });
   }
 
   // true = Zustand geändert (neuer Hinweis, Auflösung)
@@ -179,15 +207,28 @@
         return true;
       }
       case "quizReady": {
-        if (st.step !== "reveal") return false;
+        if (st.step !== "reveal" || appealOpen(st, pid)) return false; // erst die Entscheidung abwarten (oder zurückziehen)
         st.ready[pid] = !st.ready[pid];
         const ids = activeIds(s);
         if (ids.length && ids.every((id) => st.ready[id])) nextRound(s, now);
         return true;
       }
       case "quizNext":
-        if (!isHost || st.step !== "reveal") return false;
+        if (!isHost || st.step !== "reveal" || toJudge(s, pid).length) return false; // erst über den Einspruch entscheiden
         nextRound(s, now); return true;
+      case "quizAppeal": { // eigene, nicht erkannte Antwort: Einspruch einlegen bzw. (undo) wieder zurückziehen
+        const r = st.result && st.result[pid];
+        if (st.mode === "schaetzen" || st.step !== "reveal" || a.round !== st.round || !r) return false;
+        if (a.undo) { if (r.appeal !== "open") return false; delete r.appeal; return true; }
+        if (r.given == null || r.ok || r.appeal) return false;
+        r.appeal = "open"; st.ready[pid] = false;
+        return true;
+      }
+      case "quizJudge": { // ein anderer Spieler entscheidet; wie bei der Fragewand gilt die erste Entscheidung
+        if (st.step !== "reveal" || a.round !== st.round || !toJudge(s, pid).includes(a.by)) return false;
+        if (a.ok === true) acceptAppeal(s, a.by); else st.result[a.by].appeal = "no";
+        return true;
+      }
       case "quizRestart":
         if (st.step !== "final") return false;
         return start(s, st.opts, now);
