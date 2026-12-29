@@ -1424,7 +1424,7 @@
       if (v.phase === "wer" && v.wer) return v.wer.turn;
       if (v.phase === "tick" && v.tick) return v.tick.giver;
       if (v.phase === "kurios" && v.kurios) return v.kurios.cur ? v.kurios.cur.by : v.kurios.chooser;
-      if (v.phase === "frage" && v.frage) { const f = v.frage; return f.step === "write" || f.step === "judge" ? f.asker : f.step === "answer" || f.step === "check" ? f.guesser : null; }
+      if (v.phase === "frage" && v.frage) { const f = v.frage; return f.step === "write" || f.step === "judge" ? f.asker : f.step === "choose" || f.step === "answer" || f.step === "check" ? f.guesser : null; }
       if (v.phase === "karten" && v.karten && v.karten.mode === "stich" && v.karten.step === "play") return v.karten.turn;
       if (v.phase === "watten" && v.watten) return v.watten.turn || null;
       if (v.phase === "schnapsen" && v.schnapsen) return v.schnapsen.turn || null;
@@ -3040,7 +3040,7 @@
       return `<p class="muted small">Ab 2 Spielern · ${lb.wer.ask === "tippen" ? "Fragen eintippen" : "laut fragen"} · ${esc((WER.THEMES[lb.wer.theme] || WER.THEMES.mix).name)} · ${esc((WER.LEVELS[lb.wer.level] || WER.LEVELS.normal).name)} · ${lb.wer.hint === "bereich" ? "Bereich wird verraten" : "ohne Hinweis"} · ${lb.wer.end === "erster" ? "erster Treffer mit Nachzug" : "bis alle erraten haben"}</p>`;
     }
     if (view.game === "frage" && lb.frage) {
-      return `<p class="muted small">Zu zweit · bis ${lb.frage.target} Punkte · ${lb.frage.choices === "1" ? "1 Kategorie vorgegeben" : "3 Kategorien zur Auswahl"} · ${esc((FQ.WRITE[lb.frage.write] || FQ.WRITE["0"]).name)} zum Ausdenken · ${esc((FQ.ANSWER[lb.frage.answer] || FQ.ANSWER["0"]).name)} zum Antworten</p>`;
+      return `<p class="muted small">Zu zweit · bis ${lb.frage.target} Punkte · ${lb.frage.choices === "1" ? "1 Kategorie vorgegeben" : "Mitspieler wählt aus 3 Kategorien"} · ${esc((FQ.WRITE[lb.frage.write] || FQ.WRITE["0"]).name)} zum Ausdenken · ${esc((FQ.ANSWER[lb.frage.answer] || FQ.ANSWER["0"]).name)} zum Antworten</p>`;
     }
     if (view.game === "wand" && lb.wand) {
       const names = lb.wand.cats.map((k) => { const c = WANDDATA.find((x) => x.key === k); return c ? c.ico + " " + esc(c.name) : ""; }).filter(Boolean);
@@ -3330,7 +3330,7 @@
     const sel = (id, obj, val) => `<select id="${id}">${Object.entries(obj).map(([k, t]) => `<option value="${k}" ${String(val) === k ? "selected" : ""}>${esc(t.name)}</option>`).join("")}</select>`;
     return `<label class="field"><span>Spielen bis</span><select id="fq-target">${FQ.TARGETS.map((t) =>
         `<option value="${t}" ${Number(fqOpts.target) === t ? "selected" : ""}>${t} Punkte</option>`).join("")}</select></label>
-      <label class="field"><span>Kategorien für den Fragensteller</span>${sel("fq-choices", FQ.CHOICES, fqOpts.choices)}</label>
+      <label class="field"><span>Kategorie</span>${sel("fq-choices", FQ.CHOICES, fqOpts.choices)}</label>
       <label class="field"><span>Zeit zum Frage-Ausdenken</span>${sel("fq-write", FQ.WRITE, fqOpts.write)}</label>
       <label class="field"><span>Zeit zum Antworten</span>${sel("fq-answer", FQ.ANSWER, fqOpts.answer)}</label>
       <button id="start" class="btn primary big" ${n < 2 ? "disabled" : ""}>Spiel starten</button>
@@ -3339,7 +3339,7 @@
   const fqRulesHtml = `
     <details class="rules"><summary>Regeln: Weißt du’s?</summary>
       <ul>
-        <li>Einer ist <b>Fragensteller</b>: Er bekommt eine <b>Kategorie</b>, z. B. „Sport“ – mit <b>„3 zur Auswahl“</b> (einstellbar in der Lobby) darf er sich eine von drei aussuchen.</li>
+        <li>Einer ist <b>Fragensteller</b>. Der andere schiebt ihm eine von drei <b>Kategorien</b> zu, z. B. „Sport“ – dazu muss er fragen. In der Lobby lässt sich auch „1 vorgegeben“ einstellen, dann wird die Kategorie ausgelost.</li>
         <li>Er tippt eine <b>Frage</b> und die <b>richtige Antwort</b> dazu – am besten etwas, das er selbst sicher weiß, der andere aber vielleicht nicht, z. B. „Wie viele Halswirbel hat eine Giraffe?“ – „7“. Die Frage muss eindeutig sein. Die Antwort sieht nur er.</li>
         <li>Der andere sieht die Frage und tippt seine <b>Antwort</b>. Stimmt sie, bekommt <b>er</b> den Punkt – sonst der <b>Fragensteller</b>.</li>
         <li>Wird die Antwort nicht erkannt (z. B. „die drei Könige“), sieht der Antwortende die Lösung: „Weiter“, wenn er danebenlag, oder „⚖️ Einspruch“ – dann entscheidet der Fragensteller ehrlich, ob sie zählt. Im selben Moment kann er auch „👎 Die Frage war unpassend“ melden.</li>
