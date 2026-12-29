@@ -2,6 +2,8 @@
 // Zwei Spieler. Der Fragensteller bekommt eine Kategorie (wahlweise drei zur Auswahl) und denkt sich eine Frage samt
 // Antwort aus – eine, die er selbst weiß, der andere aber vielleicht nicht. Der andere beantwortet sie:
 // richtig = Punkt für ihn, sonst Punkt für den Fragensteller. Die Antwort sieht bis zur Auflösung nur der Fragensteller.
+// Ende: Hat einer die Zielpunkte, darf der andere noch seine Frage stellen, wenn er damit gleichziehen kann (beide haben dann
+// gleich oft gefragt). Steht es danach gleich, ist es ein geteilter Sieg.
 (function (root) {
   const TARGETS = [3, 5, 7];
   const CHOICES = { "3": { name: "3 zur Auswahl", n: 3 }, "1": { name: "1 vorgegeben", n: 1 } };
@@ -52,7 +54,7 @@
     const order = shuffle(themes().map((_, i) => i));
     s.game = "frage"; s.phase = "frage";
     s.cardIdx = null; s.pending = null; s.undo = null; s.undoReq = null; s.winners = null;
-    s.frage = { opts: { target, write, answer, choices }, seats, score: { [seats[0]]: 0, [seats[1]]: 0 }, order, own: "", li: -1, cur: null, options: [], round: 0,
+    s.frage = { opts: { target, write, answer, choices }, seats, score: { [seats[0]]: 0, [seats[1]]: 0 }, order, asked: { [seats[0]]: 0, [seats[1]]: 0 }, own: "", li: -1, cur: null, options: [], round: 0,
       asker: seats[Math.random() < 0.5 ? 0 : 1], history: [] };
     s.players.forEach((p) => { p.waiting = false; p.status = "active"; });
     nextRound(s, now);
@@ -65,7 +67,8 @@
   function nextRound(s, now) {
     const st = s.frage;
     st.round++;
-    if (st.round > 1) st.asker = other(st, st.asker); // abwechselnd fragen
+    // abwechselnd fragen; hat eine Runde nicht gezählt, fragt derselbe noch einmal – so bleibt die Zahl der Fragen gleich
+    if (st.round > 1 && !(st.result && st.result.voided)) st.asker = other(st, st.asker);
     pick(st);
     st.own = ""; st.question = ""; st.guess = ""; st.result = null; st.step = "write"; st.appeal = false;
     setDeadline(st, now, "write");
@@ -82,14 +85,25 @@
     const ms = (kind === "write" ? WRITE[st.opts.write] : ANSWER[st.opts.answer]).ms;
     st.deadline = ms ? now + ms : 0;
   }
+  // gewertete Fragen je Spieler (fehlt bei Spielständen, die vor dieser Regel begonnen wurden)
+  const asked = (st, id) => (st.asked && st.asked[id]) || 0;
+  const reached = (st) => st.seats.some((id) => st.score[id] >= st.opts.target);
+  // Zielpunkte erreicht, aber der andere hat eine Frage weniger gestellt und kann damit noch gleichziehen: Wer? (sonst null)
+  function lastChance(st) {
+    if (!reached(st)) return null;
+    const [a, b] = st.seats, id = st.score[a] < st.score[b] ? a : b, o = other(st, id);
+    return st.score[o] > st.score[id] && st.score[o] - st.score[id] <= asked(st, o) - asked(st, id) ? id : null;
+  }
   function finish(s, winner, why) {
     const st = s.frage;
     st.score[winner]++;
+    st.asked = { ...st.asked, [st.asker]: asked(st, st.asker) + 1 };
     st.result = { winner, why };
     st.complaint = null; // Beschwerde über eine unpassende Frage: { state: "open" | "accepted" | "rejected" }
     st.history.push({ cat: cat(st), winner });
     st.deadline = 0;
-    st.step = st.score[winner] >= st.opts.target ? "final" : "reveal";
+    st.step = reached(st) && !lastChance(st) ? "final" : "reveal";
+    if (st.step === "final") { const max = Math.max(...st.seats.map((id) => st.score[id])); st.winners = st.seats.filter((id) => st.score[id] === max); }
   }
 
   function tick(s, now) {
@@ -145,9 +159,9 @@
       case "fqComplaint": // der Fragensteller nimmt die Beschwerde an (Runde zählt nicht) oder lehnt ab
         if (!st.complaint || st.complaint.state !== "open" || pid !== st.asker) return false;
         if (a.ok) {
-          st.score[st.asker]--; st.result.voided = true;
+          st.score[st.asker]--; st.asked[st.asker]--; st.result.voided = true;
           const h = st.history[st.history.length - 1]; if (h) h.winner = null;
-          st.step = "reveal"; // falls der Punkt das Spiel entschieden hatte, geht es weiter
+          st.step = "reveal"; st.winners = null; // falls der Punkt das Spiel entschieden hatte, geht es weiter
         }
         st.complaint.state = a.ok ? "accepted" : "rejected";
         return true;
@@ -173,7 +187,7 @@
     if (!st) return null;
     const open = st.step === "reveal" || st.step === "final";
     return {
-      step: st.step, round: st.round, seats: st.seats.slice(), score: { ...st.score }, target: st.opts.target, asker: st.asker, guesser: other(st, st.asker),
+      step: st.step, round: st.round, seats: st.seats.slice(), score: { ...st.score }, target: st.opts.target, winners: st.winners || null, lastChance: lastChance(st), asker: st.asker, guesser: other(st, st.asker),
       cat: st.step === "write" && multi(st) ? "" : cat(st), choices: st.options ? st.options.length : 1, question: st.step === "write" ? "" : st.question, guess: st.step === "judge" || st.step === "check" || open ? st.guess : "", li: st.li, appeal: !!st.appeal,
       deadlineIn: st.deadline ? Math.max(0, st.deadline - now) : 0,
       timerMs: (st.step === "write" ? WRITE[st.opts.write] : ANSWER[st.opts.answer]).ms,

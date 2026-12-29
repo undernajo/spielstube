@@ -41,7 +41,7 @@
     const side = (id) => { const on = activeId === id, ask = id === st.asker, role = ask ? "✍️ fragt" : "💡 antwortet", res = (st.step === "reveal" || st.step === "final") && st.result && !st.result.voided && !(st.complaint && st.complaint.state === "open");
       return `<div class="du-side ${on ? "turn" : ""} ${res ? (won(id) ? "won" : "dim") : ""}" style="--pc:${colorOf(id)}"><span class="du-av">${esc((nameOf(id)[0] || "?").toUpperCase())}</span>
         <b class="du-nm"><span class="fq-ri">${ask ? "✍️" : "💡"} </span>${esc(nameOf(id))}${id === G.myId ? " <em>(du)</em>" : ""}</b><span class="fq-role">${role}</span>
-        <span class="du-sc">${st.score[id]}<small>/${st.target}</small></span>
+        <span class="du-sc">${st.score[id]}${st.score[id] > st.target ? "" : `<small>/${st.target}</small>`}</span>
         <span class="du-tag">${on ? (id === G.myId ? "du bist dran" : "ist dran") : res ? (won(id) ? "Punkt!" : "–") : "wartet"}</span></div>`; };
     if (fqRendered === key && app.querySelector(".fq-main")) { const a = app.querySelector(".du-sa"), b = app.querySelector(".du-sb"); if (a) a.innerHTML = side(st.seats[0]); if (b) b.innerHTML = side(st.seats[1]); return; }
     const oldQuestion = window.S10Input.snapshot(app.querySelector("#fq-q"));
@@ -65,6 +65,10 @@
     const bubble = st.question ? `<div class="fq-bubble2" style="--pc:${colorOf(st.asker)}"><div class="who"><i>${esc(nameOf(st.asker).charAt(0).toUpperCase())}</i>${iAsk ? "Deine Frage" : esc(nameOf(st.asker)) + " fragt"}</div>
         <div class="q">${esc(st.question)}</div>${st.step === "check" && iGuess ? "" : help}</div>` : "";
     const waiting = (id, text, icon) => `<div class="fq-wait2" style="--pc:${colorOf(id)}"><span class="ico">${icon}</span><div><b>${esc(nameOf(id))}</b> ${text}<span class="fq-dotsanim"><i></i><i></i><i></i></span></div></div>`;
+    // Zielpunkte erreicht, aber der andere darf noch eine Frage stellen und kann damit gleichziehen
+    const overHtml = st.lastChance && st.step !== "final" && !(st.complaint && st.complaint.state === "open")
+      ? `<p class="muted small fq-hint fq-over">🏁 Letzte Runde: ${st.lastChance === G.myId ? "Du kannst" : esc(nameOf(st.lastChance)) + " kann"} noch gleichziehen.</p>` : "";
+    const wins = st.winners || (st.result ? [st.result.winner] : []), shared = wins.length > 1;
     let body = "";
     if (st.step === "write") {
       const choose = iAsk && priv && priv.options;
@@ -115,8 +119,8 @@
           <p>${appealTxt}${reason}${cp && cp.state === "rejected" ? ` Beschwerde abgelehnt – ${esc(nameOf(st.asker))} fand die Frage fair.` : ""}</p>
           <div class="du-score-nb">${cp && cp.state === "open" ? "" : seated || G.isHost ? `<button id="fq-next" class="btn primary next-btn">Nächste Runde</button>` : ""}
             ${iGuess && r.winner === st.asker && r.why === "time" && !cp ? `<button id="fq-complain" class="btn ghost">👎 Frage war unpassend</button>` : ""}<span class="du-stand">Stand ${st.score[st.seats[0]]} : ${st.score[st.seats[1]]}</span></div></div>`
-        : st.step === "final" && !r.voided && !v.qb ? G.podiumHtml({ items: st.seats.map((id) => ({ id, name: nameOf(id), pts: st.score[id] || 0, txt: `${st.score[id] || 0} Punkte` })), winners: [r.winner], restartId: "fq-restart", info: `${appealTxt}${reason}` })
-        : `<div class="banner fq-result ${iWon ? "win" : seated && !r.voided ? "lose" : ""}">${st.step === "final" ? `<div class="trophy">🏆</div><b>${iWon ? "Du gewinnst" : esc(nameOf(r.winner)) + " gewinnt"} ${st.score[r.winner]} : ${st.score[st.seats.find((x) => x !== r.winner)]}!</b>`
+        : st.step === "final" && !r.voided && !v.qb ? G.podiumHtml({ items: st.seats.map((id) => ({ id, name: nameOf(id), pts: st.score[id] || 0, txt: `${st.score[id] || 0} Punkte` })), winners: wins, restartId: "fq-restart", info: `${appealTxt}${reason}` })
+        : `<div class="banner fq-result ${iWon || (st.step === "final" && shared && seated) ? "win" : seated && !r.voided ? "lose" : ""}">${st.step === "final" ? `<div class="trophy">🏆</div><b>${shared ? `Geteilter Sieg ${st.score[st.seats[0]]} : ${st.score[st.seats[1]]}!` : `${iWon ? "Du gewinnst" : esc(nameOf(r.winner)) + " gewinnt"} ${st.score[r.winner]} : ${st.score[st.seats.find((x) => x !== r.winner)]}!`}</b>`
           : r.voided ? `<b>Diese Runde zählt nicht</b>` : `<b>${iWon ? "Punkt für dich!" : "Punkt für " + esc(nameOf(r.winner))}</b>`}
           <div class="small">${r.voided ? `Beschwerde angenommen – die Frage war unpassend.` : reason}${cp && cp.state === "rejected" ? ` Beschwerde abgelehnt – ${esc(nameOf(st.asker))} fand die Frage fair.` : ""}</div>
           <div class="banner-actions">${iGuess && r.winner === st.asker && r.why === "time" && !r.voided && !cp ? `<button id="fq-complain" class="btn ghost">👎 Frage war unpassend</button>` : ""}
@@ -133,7 +137,7 @@
         ${statusBarHtml()}
         <section class="fq-main du-main du-arena">
           <div class="du-sa">${side(st.seats[0])}</div><div class="du-sb">${side(st.seats[1])}</div>
-          <div class="du-mid"><div class="panel quiz-card qz-card fq-card">${head}${body}</div>
+          <div class="du-mid"><div class="panel quiz-card qz-card fq-card">${head}${body}${overHtml}</div>
           ${!seated ? `<p class="muted small du-watch">Du schaust zu – es spielen ${esc(nameOf(st.seats[0]))} und ${esc(nameOf(st.seats[1]))}.</p>` : ""}</div>
         </section>
       </main>`;

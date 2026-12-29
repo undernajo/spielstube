@@ -95,7 +95,8 @@
       case "kurios": return `Die meisten richtig erkannten Aussagen – jeder wählt ${n(o.per || 3, "Feld", "Felder")}.`;
       case "muenz": return `Die meisten Münzen nach ${n(o.per || 4, "Frage", "Fragen")} und der Masterfrage.`;
       case "auktion": return `Der höchste Kontostand nach ${n(o.per || 5, "Produkt", "Produkten")}: übriges Geld + echter Preis von allem, was man gekauft hat.`;
-      case "duell": case "frage": return `Wer zuerst ${n(o.target || 3, "Runde", "Runden")} gewinnt.`;
+      case "duell": return `Wer zuerst ${n(o.target || 3, "Runde", "Runden")} gewinnt.`;
+      case "frage": return `Wer zuerst ${n(o.target || 3, "Runde", "Runden")} gewinnt – der andere darf noch *ausgleichen*, wenn er eine Frage weniger gestellt hat. Gleichstand = geteilter Sieg.`;
       case "wer": return "Nach dem ersten Treffer dürfen die übrigen Spieler der Runde *gleichziehen*.";
     }
     return HOWTO[game] ? HOWTO[game].win : "";

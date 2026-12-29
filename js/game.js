@@ -1929,7 +1929,7 @@
       for (const [k, f] of [["duell", "duFin"], ["frage", "fqFin"]]) {
         if (!now[f] || prev[f]) continue;
         const st = v[k];
-        if (st.seats.includes(myId)) { if (st.score[myId] >= st.target) sfx.win(); else sfx.lose(); }
+        if (st.seats.includes(myId)) { if (st.seats.every((id) => id === myId || st.score[myId] >= st.score[id])) sfx.win(); else sfx.lose(); }
         confetti();
       }
       if (v.kurios) {
@@ -2775,7 +2775,7 @@
           : [["✓", "Richtig getippt <b>+1</b>"], ...(n > 1 ? [["🔥", "In der letzten Kategorie <b>+2</b>"]] : [])] }; }
     if (ph === "slf" && v.slf) return rounds(v.slf.rounds, ["Runde", "Runden"], false, "jede gültige Antwort bringt Punkte", [["✍️", "Eigene Antwort <b>+10</b>"], ["👥", "Gleiche Antwort wie jemand <b>+5</b>"], ["⭐", "Einzige gültige Antwort <b>+20</b>"], ["❌", "Falsch <b>−10</b> · leer <b>0</b>"]]);
     if (ph === "duell" && v.duell) return wins(v.duell.target, [["✗", "Eine Runde verliert, wer etwas Falsches nennt, etwas doppelt nennt oder keine Antwort mehr weiß"], ["🔁", "Jede Runde eine neue Liste"]]);
-    if (ph === "frage" && v.frage) return wins(v.frage.target, [["💡", "Richtig beantwortet: <b>der Antwortende</b> gewinnt die Runde"], ["✍️", "Nicht gewusst: <b>der Fragesteller</b> gewinnt die Runde"], ["🔁", "Die Rollen wechseln jede Runde"]]);
+    if (ph === "frage" && v.frage) return { ...wins(v.frage.target, [["💡", "Richtig beantwortet: <b>der Antwortende</b> gewinnt die Runde"], ["✍️", "Nicht gewusst: <b>der Fragesteller</b> gewinnt die Runde"], ["🔁", "Die Rollen wechseln jede Runde"], ["🤝", "Gleichstand am Ende = <b>geteilter Sieg</b>"]]), goal: `Wer zuerst <em>${N(v.frage.target, "Runde", "Runden")}</em> gewinnt – der andere darf aber noch <em>ausgleichen</em>, wenn er eine Frage weniger gestellt hat.` };
     if (ph === "wand" && v.wand) return { goal: "Alle Felder der Wand – eine richtige Antwort bringt die Punkte des Feldes. Wer am Ende die meisten Punkte hat, gewinnt.", path: { type: "wand", pts: v.wand.pts || [10, 20, 30, 50] },
       rules: [["🎯", "Richtig = <b>Punkte des Feldes</b>"], ["🙂", "Falsch kostet nichts"], ["🔁", "Reihum wählt jeder ein Feld"]] };
     if (ph === "karten" && v.karten) { const k = v.karten, n = k.rounds;
@@ -3345,7 +3345,7 @@
         <li>Wird die Antwort nicht erkannt (z. B. „die drei Könige“), sieht der Antwortende die Lösung: „Weiter“, wenn er danebenlag, oder „⚖️ Einspruch“ – dann entscheidet der Fragensteller ehrlich, ob sie zählt. Im selben Moment kann er auch „👎 Die Frage war unpassend“ melden.</li>
         <li>Fällt dem Fragensteller keine Frage ein, kann er <b>passen</b> – dann bekommt der andere den Punkt (ebenso, wenn die Zeit abläuft); antwortet der andere nicht rechtzeitig, der Fragensteller.</li>
         <li><b>Beschwerde:</b> Findet der Antwortende beim Ansehen der Lösung die Frage unpassend (passt nicht zur Antwort oder Kategorie, nicht eindeutig, Antwort falsch), tippt er „👎 Die Frage war unpassend“ (auch möglich, wenn seine Zeit abgelaufen ist). Gibt der Fragensteller ihm recht, zählt die Runde nicht.</li>
-        <li>Die Rollen wechseln jede Runde. Wer zuerst die Zielpunkte hat, gewinnt.</li>
+        <li>Die Rollen wechseln jede Runde (zählt eine Runde nicht, fragt derselbe noch einmal). Wer zuerst die Zielpunkte hat, gewinnt – hat der andere eine Frage weniger gestellt und kann noch <b>gleichziehen</b>, darf er sie noch stellen. Steht es danach gleich, teilt ihr euch den Sieg.</li>
       </ul>
     </details>`;
   function duSettingsHtml() {
