@@ -1850,7 +1850,7 @@
       wlKey: v.wl ? v.wl.impulse + ":" + v.wl.attempt + ":" + v.wl.step : null,
       geoKey: v.geo ? v.geo.round + ":" + v.geo.step : null,
       landKey: v.land ? v.land.round + ":" + v.land.step : null,
-      // Hinweis für Hinweis: über den Einspruch eines anderen entscheiden
+      // Hinweis für Hinweis, Umriss-Rätsel: über den Einspruch eines anderen entscheiden
       quizJudge: !!(v.quiz && v.quiz.step === "reveal" && v.quiz.result && Object.keys(v.quiz.result).some((id) => id !== myId && v.quiz.result[id].appeal === "open")),
       quizKey: v.quiz ? v.quiz.round + ":" + v.quiz.step : null,
       kgKey: v.karten ? v.karten.round + ":" + v.karten.step : null,
@@ -3511,6 +3511,7 @@
       <ul>
         <li>Man sieht nur den Umriss eines Landes – oder eines Bundeslandes, einer Region oder eines Kantons. Welches Gebiet ist das?</li>
         <li>Jeder hat einen Versuch (45 Sekunden). Richtig = 2 Punkte, wer als Erster richtig liegt, bekommt +1.</li>
+        <li>Erkennt das Spiel eine richtige Antwort nicht, tippst du bei der Auflösung auf <b>„⚖️ Einspruch“</b> – dann entscheiden die anderen, ob sie zählt. Zählt sie, wird die Runde neu gewertet, auch der Bonus für den Schnellsten.</li>
         <li>Karten: Europa, Welt, deutsche und österreichische Bundesländer, italienische Regionen, Schweizer Kantone.</li>
         <li>Schwierigkeit: „Leicht“ nimmt nur bekannte Gebiete, „Profi“ nur die schwereren, „Gemischt“ alle. Sehr kleine Gebiete kommen nicht vor.</li>
         <li><b>Finalrunde:</b> Die letzte Runde zählt doppelt.</li>

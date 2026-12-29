@@ -130,4 +130,30 @@ assert.equal(st.quiz.step,"final");
   assert.ok(act("a", { type:"quizAppeal" })); assert.ok(act("a", { type:"quizJudge", by:"a", ok:true }));
   assert.equal(st.total.a, 5);
 }
+// Einspruch beim Umriss-Rätsel: der Bonus für den Schnellsten wird neu vergeben; bei Schätzen gibt es keinen Einspruch
+{
+  require("../data/laender-data.js");
+  const play = (rounds, answers) => { // answers: [Spieler, richtig?] in Reihenfolge der Abgabe
+    const s = { players: ["a","b","c"].map(id => ({ id, connected:true })) };
+    assert.ok(Q.start(s, { mode:"umriss", region:"europa", rounds, free:true }, 0));
+    const sol = Q.keyItem(s.quiz.key).a;
+    answers.forEach(([id, ok], i) => assert.ok(Q.apply(s, id, { type:"quizAnswer", round:1, text: ok ? sol : "xyzxyz" }, false, 1000 * (i + 1))));
+    const act = (pid, a) => Q.apply(s, pid, { round:1, ...a }, false, 9000);
+    return { act, st: s.quiz, pts: () => ["a","b","c"].map(id => s.quiz.result[id].points), tot: () => ["a","b","c"].map(id => s.quiz.total[id]) };
+  };
+  let g = play(2, [["a", false], ["b", true], ["c", true]]);
+  assert.deepEqual(g.pts(), [0, 3, 2]);
+  assert.ok(g.act("a", { type:"quizAppeal" })); assert.ok(g.act("c", { type:"quizJudge", by:"a", ok:true }));
+  assert.deepEqual([g.pts(), g.tot(), Object.values(g.st.history[0].points)], [[3, 2, 2], [3, 2, 2], [3, 2, 2]]);
+  assert.deepEqual([g.st.result.a.fast, g.st.result.b.fast], [true, false]);
+  // langsamer anerkannt: der bisher einzige Richtige bekommt jetzt den Bonus
+  g = play(1, [["b", true], ["a", false], ["c", false]]);
+  assert.deepEqual(g.tot(), [0, 2, 0]);
+  assert.ok(g.act("a", { type:"quizAppeal" })); assert.ok(g.act("b", { type:"quizJudge", by:"a", ok:true }));
+  assert.deepEqual([g.pts(), g.tot()], [[2, 3, 0], [2, 3, 0]]);
+  const e = { players: ["a","b"].map(id => ({ id, connected:true })) };
+  assert.ok(Q.start(e, { mode:"schaetzen", rounds:1, free:true }, 0));
+  for (const id of ["a","b"]) Q.apply(e, id, { type:"quizAnswer", round:1, text:"1" }, false, 0);
+  assert.ok(!Q.apply(e, "a", { type:"quizAppeal", round:1 }, false, 0));
+}
 console.log("✓ "+active.length+" aktive Begriffe, "+(all.length-active.length)+" archiviert; je fünf Hinweise, Antworten, Punkte, Einspruch und Finale geprüft.");
