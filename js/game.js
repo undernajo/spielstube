@@ -666,7 +666,7 @@
       case "schaetzen": case "hinweis": case "umriss": return all(S.quiz.total);
       case "siebzehn": case "stich": case "bus": return all(S.karten.total);
       case "alm": return all(ALM.publicState(S).totals);
-      case "jagd": return all(S.jagd.pts);
+      case "jagd": return all(JG.standing(S.jagd)); // ganze Jagd: getroffene Tierfelder, sonst Punkte
       case "kurios": return all(S.kurios.score);
       case "auktion": return all(S.auktion.gain); // Gewinn/Verlust in Cent
       case "muenz": return all(S.muenz.coins);
@@ -1427,6 +1427,7 @@
       if (v.phase === "frage" && v.frage) { const f = v.frage; return f.step === "write" || f.step === "judge" ? f.asker : f.step === "choose" || f.step === "answer" || f.step === "check" ? f.guesser : null; }
       if (v.phase === "karten" && v.karten && v.karten.mode === "stich" && v.karten.step === "play") return v.karten.turn;
       if (v.phase === "watten" && v.watten) return v.watten.turn || null;
+      if (v.phase === "jagd" && v.jagd) return v.jagd.turn || null;
       if (v.phase === "schnapsen" && v.schnapsen) return v.schnapsen.turn || null;
     } catch {}
     return null;
@@ -1557,8 +1558,8 @@
   // In der Lobby (am Computer) sitzt das Kamerafenster fest in der linken Spalte statt über den Einstellungen zu schweben
   function camDockPlace() {
     if (camStage && !inLobby()) camStage = false; // beim Spielstart schließt das große Fenster
-    // nur andocken, wenn der Platz auch sichtbar ist (das Pult gibt es erst ab 1200 px)
-    const slot = app.querySelector("#camslot"), dock = !camStage && !!slot && innerWidth >= 1100 && (slot.parentElement || slot).offsetParent !== null;
+    // nur andocken, wenn der Platz auch sichtbar ist (das Pult gibt es erst ab 1200 px); data-dock="always": auch auf kleineren Bildschirmen
+    const slot = app.querySelector("#camslot"), dock = !camStage && !!slot && (slot.dataset.dock === "always" ? slot.getClientRects().length > 0 : innerWidth >= 1100 && (slot.parentElement || slot).offsetParent !== null);
     const target = dock ? slot : document.body;
     if (camDock.parentNode !== target) {
       // Beim Wechsel aus der Lobby ins Spiel: Kamera wieder unten rechts (danach weiter frei verschiebbar)
@@ -1673,7 +1674,7 @@
   const chipPts = new Map(), chipAnim = new Map();
   function chipFx() {
     const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, now = Date.now();
-    app.querySelectorAll(".geo-score, .jsrow").forEach((el) => {
+    app.querySelectorAll(".geo-score, .jsrow, .jduel").forEach((el) => {
       const nm = el.querySelector(".geo-score-name, .jsname"), b = el.querySelector(".geo-score > b, .jspts");
       if (!nm || !b) return;
       const key = view.phase + ":" + nm.textContent.replace(/\(du\)/, "").trim(), pts = Number(b.textContent);
@@ -2809,7 +2810,9 @@
     if (ph === "wer" && v.wer) return { goal: `Finde heraus, <em>wer du bist</em> – mit Ja/Nein-Fragen. Nach dem ersten Treffer wird die Runde zu Ende gespielt. Wer dann ebenfalls richtig rät, teilt den Sieg.`, path: null,
       rules: [["✓", "Bei <b>Ja</b> darfst du weiterfragen"], ["✗", "Bei <b>Nein</b> ist der Nächste dran"], ["🎯", "Raten, wenn du dran bist – falsch = der Nächste ist dran"]] };
     if (ph === "jagd" && v.jagd) { const n = v.jagd.rounds;
-      return { goal: `${n ? `<em>${n} Runden</em>` : "Bis einer das Revier seines Nachbarn leergejagt hat"} – Punkte gibt es für Treffer und erlegtes Wild. Die meisten Punkte gewinnen.`, path: n ? { type: "rounds", n, fin: false } : null,
+      if (!n) return { goal: `Wer zuerst <em>alles Wild</em> seines Nachbarn erlegt, gewinnt – das sind ${JG.FIELDS} Felder. Die laufende Runde wird zu Ende gespielt.`, path: null,
+        rules: [["🎯", "Treffer: gleich weiterschießen"], ["🐾", "Fuchsspur: Der Fuchs steht direkt daneben"], ["🔭", "Einmal den Hochsitz nutzen"]] };
+      return { goal: `<em>${n} Runden</em> – Punkte gibt es für Treffer und erlegtes Wild. Die meisten Punkte gewinnen.`, path: n ? { type: "rounds", n, fin: false } : null,
         rules: [["🎯", "Treffer <b>+1</b>"], ["🦌", "Tier ganz erlegt <b>+2</b> bis <b>+4</b>"], ["🔭", "Einmal den Hochsitz nutzen"]] }; }
     return null;
   }
@@ -3713,7 +3716,8 @@
         <li><b>Treffer</b> = Wild getroffen, <b>🐾 Fuchsspur</b> = direkt daneben (oben, unten, links, rechts) steht der Fuchs, sonst nichts. Nur der Fuchs hinterlässt Spuren.</li>
         <li><b>Punkte:</b> jeder Treffer +${JG.HIT}. Wer ein Tier fertig trifft, erlegt es und bekommt dazu ${JG.ANIMALS.map((a) => `${a.name} +${a.kill}`).join(", ")}.</li>
         <li><b>🔭 Hochsitz:</b> einmal pro Partie vor dem ersten Schuss deines Zugs kostenlos einen 3×3-Bereich im Revier deines Nachbarn beobachten. Nur du siehst das Ergebnis; gesichtetes Wild musst du danach noch schießen.</li>
-        <li>Die Jagd endet nach der Rundenzahl (kurz 12, lang 20) – oder sobald jemand das Revier seines Nachbarn leergejagt hat (am Ende dieser Runde); die <b>ganze Jagd</b> geht genau so lange. Wer die meisten Punkte hat, gewinnt.</li>
+        <li>Die Jagd endet nach der Rundenzahl (kurz 12, lang 20) – oder sobald jemand das Revier seines Nachbarn leergejagt hat (am Ende dieser Runde); wer dann die meisten Punkte hat, gewinnt.</li>
+        <li><b>Ganze Jagd</b> (auch im Stubenturnier): Sie dauert, bis jemand alles Wild seines Nachbarn erlegt hat – wer das schafft, gewinnt. Statt Punkten zählen die getroffenen Tierfelder (von ${JG.FIELDS}), auch für die übrigen Plätze.</li>
       </ul>
     </details>`;
   const almRulesHtml = `
