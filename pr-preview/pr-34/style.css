@@ -4740,7 +4740,9 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .jd-score { display: flex; align-items: center; gap: 12px; }
 .jd-score .jspts { font: 700 3.4rem/1 Fredoka, sans-serif; color: var(--pc); min-width: 0; text-align: left; font-variant-numeric: tabular-nums; }
 .jd-stand { font-weight: 700; color: var(--muted); line-height: 1.25; }
-.jduel.lead .jd-stand { color: var(--ink); }
+.jduel.lead .jd-stand { color: var(--accent); }
+.jd-unit { font-weight: 700; } .jd-stand { margin-left: auto; text-align: right; }
+.jd-wild small { align-self: center; margin-left: 4px; color: var(--muted); font-weight: 700; line-height: 1.15; }
 .jd-wild { display: flex; gap: 6px; }
 .jd-wild span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; border: 1.5px dashed var(--line); }
 .jd-wild svg { width: 80%; height: 80%; display: block; }
@@ -4781,7 +4783,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   .jtarget { grid-column: 1; grid-row: 1 / -1; }
   .jcol > * { grid-column: 2 / -1; } .jcol-l > .jduel { grid-column: 2; grid-row: 1; } .jcol-r > .jduel { grid-column: 3; grid-row: 1; }
   .jlayout:not(.duo) .jcol-l > .jduel { grid-column: 2 / -1; }
-  .jduel { padding: 10px 12px; } .jd-top { font-size: .98rem; } .jd-score { gap: 8px; } .jd-score .jspts { font-size: 2.6rem; } .jd-stand { font-size: .85rem; }
+  .jduel { padding: 10px 12px; } .jd-top { font-size: .98rem; } .jd-score { gap: 8px; } .jd-score .jspts { font-size: 2.6rem; } .jd-stand, .jd-unit { font-size: .8rem; }
   .jd-wild { gap: 4px; } .jd-wild span { width: 32px; height: 32px; } .jd-last { font-size: .84rem; }
   .jcam:empty { margin-bottom: -12px; }
 }
@@ -4796,7 +4798,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   .jcol { display: grid; }
   .jtarget { grid-column: 2; grid-row: 1; } .jcol-l { grid-column: 1; grid-row: 1; } .jcol-r { grid-column: 3; grid-row: 1; }
   .jlayout .jcol > * { grid-column: auto; grid-row: auto; }
-  .jduel { padding: 14px 16px; } .jd-top { font-size: 1.1rem; } .jd-score { gap: 12px; } .jd-score .jspts { font-size: 3.4rem; } .jd-stand { font-size: 1rem; }
+  .jduel { padding: 14px 16px; } .jd-top { font-size: 1.1rem; } .jd-score { gap: 12px; } .jd-score .jspts { font-size: 3.4rem; } .jd-stand, .jd-unit { font-size: 1rem; }
   .jd-wild { gap: 6px; } .jd-wild span { width: 42px; height: 42px; } .jd-last { font-size: .92rem; }
   .jcam { width: 100%; }
 }
@@ -4814,7 +4816,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   .jcol > * { grid-column: 1 / -1; } .jlayout.duo .jcol > .jduel { grid-column: auto; }
   .jdo { display: none; } .jmine { display: none; }
   .jturn { gap: 6px; padding: 4px 8px; } .jturn-who { font-size: .95rem; } .jturn-do { font-size: .8rem; } .jturn-rd { font-size: .75rem; }
-  .jduel { padding: 8px 10px; gap: 4px; } .jd-top { font-size: .92rem; } .jd-score { gap: 8px; } .jd-score .jspts { font-size: 2rem; } .jd-stand { font-size: .78rem; }
+  .jduel { padding: 8px 10px; gap: 4px; } .jd-top { font-size: .92rem; } .jd-score { gap: 8px; } .jd-score { gap: 5px; } .jd-score .jspts { font-size: 2rem; } .jd-stand, .jd-unit { font-size: .76rem; } .jd-wild small { margin-left: 1px; font-size: .68rem; }
   .jd-wild { gap: 3px; } .jd-wild span { width: 26px; height: 26px; border-radius: 7px; } .jd-last { font-size: .74rem; }
   .jd-turn { padding: 0 7px; font-size: .7rem; }
   .jrevs { display: none; }
