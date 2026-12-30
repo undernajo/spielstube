@@ -8,7 +8,8 @@
 //  3. Hochsitz: einmal pro Partie, kostet keinen Schuss – 3 × 3 beobachten (nur man selbst sieht das Ergebnis).
 //  4. Punkte: jeder Treffer +1, wer ein Tier fertig macht, erlegt es (+ Bonus je Tier). Ende nach der Rundenzahl (kurz 12,
 //     lang 20; „ganze Jagd“ ohne Grenze) oder sobald
-//     jemand das Revier seines Nachbarn leergejagt hat (am Ende dieser Runde). Meiste Punkte gewinnt.
+//     jemand das Revier seines Nachbarn leergejagt hat (am Ende dieser Runde). Meiste Punkte gewinnt;
+//     in der ganzen Jagd ist das immer, wer alles erlegt hat – dort zählen Anzeige und Plätze die getroffenen Tierfelder.
 (function (root) {
   // ---------- Revier ----------
   // Jagdgebiete (je 9 × 9, für alle Jäger einer Partie gleich): g Wiese, w Wald, f Fels
@@ -118,6 +119,10 @@
     return true;
   }
   const isOpen = (st) => !!LENGTHS[st.opts.length].open && st.rounds === CELLS; // ganze Jagd: keine Rundengrenze
+  // Was den Stand bestimmt: in der ganzen Jagd die getroffenen Tierfelder (von FIELDS), sonst die Punkte.
+  // Am Sieger ändert das nichts: Wer alles erlegt hat, hat als Einziger alle Felder und zugleich die Höchstzahl an Punkten.
+  const FIELDS = ANIMALS.reduce((n, a) => n + a.len, 0);
+  const standing = (st) => (isOpen(st) ? Object.fromEntries(st.seats.map((id) => [id, Object.values(st.shots[st.target[id]] || {}).filter((x) => x.r === "hit").length])) : st.pts);
   const activeSeats = (s) => s.jagd.seats.filter((id) => (s.players.find((p) => p.id === id) || {}).connected);
   const killed = (st, t, a) => st.kills.some((k) => k.t === t && k.a === a);
   const hasWild = (st, t) => ANIMALS.some((a) => !killed(st, t, a.id));
@@ -250,7 +255,7 @@
     const st = s.jagd;
     if (!st) return null;
     return {
-      step: st.step, turn: st.turn ?? null, round: st.round, rounds: isOpen(st) ? null : st.rounds, seats: st.seats, target: st.target, cleared: st.cleared || [], ready: Object.keys(st.ready), picked: Object.keys(st.pick), follow: st.follow || {},
+      step: st.step, turn: st.turn ?? null, round: st.round, rounds: isOpen(st) ? null : st.rounds, open: isOpen(st), standing: standing(st), seats: st.seats, target: st.target, cleared: st.cleared || [], ready: Object.keys(st.ready), picked: Object.keys(st.pick), follow: st.follow || {},
       shots: st.shots, kills: st.kills, pts: st.pts, last: st.last, cur: st.cur || [], news: st.news.slice(-8), scoutUsed: Object.keys(st.scout),
       left: Object.fromEntries(st.seats.map((t) => [t, ANIMALS.filter((a) => !killed(st, t, a.id)).map((a) => a.id)])),
       endReason: st.endReason, winners: st.winners, lengthName: st.free && !isOpen(st) ? `${st.rounds} Runden` : LENGTHS[st.opts.length].name, map: st.map, mapName: mapOf(st.map).name,
@@ -267,5 +272,5 @@
     return { jagd: true, hide: st.hide[pid] || null, scout: st.scout[pid] || null, pick: st.pick[pid] || null, round: st.round };
   }
 
-  root.S10Jagd = { start, apply, tick, publicState, privateState, MAPS, MAP_LIST, terrain, N, NAMES, ANIMALS, HIT, LENGTHS, nb4, area3, connected, fits, allPlacements, randomHide, validHide, ownerOf };
+  root.S10Jagd = { start, apply, tick, publicState, privateState, MAPS, MAP_LIST, terrain, N, NAMES, ANIMALS, HIT, FIELDS, standing, LENGTHS, nb4, area3, connected, fits, allPlacements, randomHide, validHide, ownerOf };
 })(typeof window !== "undefined" ? window : globalThis);
