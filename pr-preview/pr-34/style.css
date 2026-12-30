@@ -4741,7 +4741,7 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .jd-score .jspts { font: 700 3.4rem/1 Fredoka, sans-serif; color: var(--pc); min-width: 0; text-align: left; font-variant-numeric: tabular-nums; }
 .jd-stand { font-weight: 700; color: var(--muted); line-height: 1.25; }
 .jduel.lead .jd-stand { color: var(--accent); }
-.jd-unit { font-weight: 700; } .jd-stand { margin-left: auto; text-align: right; }
+.jd-unit { font-weight: 700; } .jd-unit i { font-style: normal; } .jd-stand { margin-left: auto; text-align: right; }
 .jd-wild small { align-self: center; margin-left: 4px; color: var(--muted); font-weight: 700; line-height: 1.15; }
 .jd-wild { display: flex; gap: 6px; }
 .jd-wild span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; border: 1.5px dashed var(--line); }
@@ -4827,3 +4827,5 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   .jcam { order: 1; justify-self: center; width: 170px; } .jcam:empty { margin-top: -6px; }
   .duo .jtabs-top .jtab-left { display: none; } /* erlegtes Wild steht zu zweit in den Punktekarten */
 }
+/* zwei schmale Punktekarten nebeneinander: kürzer („3 von 10“), sonst bricht die Zeile um */
+@media (max-width: 1199px), (max-aspect-ratio: 1299 / 1000) { .jlayout.duo .jd-unit i { display: none; } .jlayout.duo .jd-stand { white-space: nowrap; } }

@@ -182,6 +182,10 @@
     const me = G.myId, seated = st.seats.includes(me), priv = G.wattenPriv && G.wattenPriv.jagd ? G.wattenPriv : null;
     const myHide = priv && priv.hide;
     const others = st.seats.filter((id) => id !== me);
+    // Stand: in der ganzen Jagd die getroffenen Tierfelder („7 von 10 getroffen“), sonst Punkte
+    const score = (id) => ((st.open ? st.standing : st.pts)[id] || 0);
+    const unit = (n) => (st.open ? `von ${J.FIELDS} getroffen` : n === 1 ? "Punkt" : "Punkte");
+    const plus = (n) => (st.open ? "" : ` <b>+${n}</b>`);
     // ---- Klänge auslösen (nur Neues seit dem letzten Zeichnen) ----
     {
       const cur = st.cur || [], key = v.code + ":" + st.seats.join(",");
@@ -221,12 +225,12 @@
     const lastNews = st.news[st.news.length - 1], nk = lastNews ? lastNews.round + ":" + lastNews.t + ":" + lastNews.a : "";
     if (newsSeen !== null && nk && nk !== newsSeen) st.news.filter((n) => n.round === lastNews.round).forEach((n) => {
       const who = n.by.map((id) => (id === me ? "Du" : nameOf(v, id))).join(" & ");
-      toast(`🎯 ${who} ${n.by.length > 1 ? "haben" : n.by[0] === me ? "hast" : "hat"} ${n.t === me ? DEIN[n.a] : esc(gen(nameOf(v, n.t)))} ${AN[n.a].name} erlegt (+${n.pts})`, n.by.includes(me) ? "ok" : "info");
+      toast(`🎯 ${who} ${n.by.length > 1 ? "haben" : n.by[0] === me ? "hast" : "hat"} ${n.t === me ? DEIN[n.a] : esc(gen(nameOf(v, n.t)))} ${AN[n.a].name} erlegt${st.open ? "" : ` (+${n.pts})`}`, n.by.includes(me) ? "ok" : "info");
     });
     newsSeen = nk;
-    const chips = st.seats.slice().sort((a, b) => (st.pts[b] || 0) - (st.pts[a] || 0)).map((id) => `<span class="geo-score ${(st.step === "hide" ? st.ready.includes(id) : st.picked.includes(id)) ? "done" : ""}" style="--pc:${colorOf(v, id)}">
+    const chips = st.seats.slice().sort((a, b) => score(b) - score(a)).map((id) => `<span class="geo-score ${(st.step === "hide" ? st.ready.includes(id) : st.picked.includes(id)) ? "done" : ""}" style="--pc:${colorOf(v, id)}">
         <span class="pdot ${(v.players.find((p) => p.id === id) || {}).connected ? "" : "off"}"></span><span class="geo-score-name">${esc(nameOf(v, id))}${id === me ? " <em>(du)</em>" : ""}</span>
-        <b>${st.pts[id] || 0}</b>${st.step === "play" ? `<span class="geo-mark">${st.picked.includes(id) ? "✓" : "…"}</span>` : st.step === "hide" ? `<span class="geo-mark">${st.ready.includes(id) ? "✓" : "…"}</span>` : ""}</span>`).join("");
+        <b>${score(id)}</b>${st.step === "play" ? `<span class="geo-mark">${st.picked.includes(id) ? "✓" : "…"}</span>` : st.step === "hide" ? `<span class="geo-mark">${st.ready.includes(id) ? "✓" : "…"}</span>` : ""}</span>`).join("");
     let main = "", bar = "";
 
     if (st.step === "hide") {
@@ -275,7 +279,7 @@
       const shotOf = (id) => cur.slice().reverse().find((x) => x.by === id) || st.last.slice().reverse().find((x) => x.by === id);
       const killOf = (x) => st.kills.find((k) => k.t === x.t && k.cells.includes(x.i));
       const shotText = (x) => { const k = x.r === "hit" && killOf(x);
-        return k ? `${AN[k.a].name} erlegt <b>+${AN[k.a].kill + J.HIT}</b>` : x.r === "hit" ? `Treffer <b>+${J.HIT}</b>` : x.r === "track" ? "🐾 Fuchsspur" : "daneben"; };
+        return k ? `${AN[k.a].name} erlegt${plus(AN[k.a].kill + J.HIT)}` : x.r === "hit" ? `Treffer${plus(J.HIT)}` : x.r === "track" ? "🐾 Fuchsspur" : "daneben"; };
       const myTurn = seated && !review && st.turn === me;
       const revOf = (id) => (id === me ? "dein Revier" : esc(gen(nameOf(v, id))) + " Revier");
       // Zeile über dem Revier: wer ist dran, was ist zu tun
@@ -298,8 +302,8 @@
           <button type="button" class="btn primary" data-jact="observe" ${aim.sc != null ? "" : "disabled"}>🔭 Beobachten</button>`
         : `<button type="button" class="btn ghost" data-jact="scope" ${canScout ? "" : "disabled"} title="Einmal pro Partie, kostet keinen Schuss: 3×3 beobachten – nur du siehst das Ergebnis">🔭 Hochsitz<small class="jhs">${myScout ? "schon benutzt" : "1× pro Jagd: 3×3 Felder beobachten"}</small></button>
           ${fine() ? "" : `<button type="button" class="btn primary" data-jact="shoot" ${aim.i != null ? "" : "disabled"}>${RET} Schießen</button>`}`;
-      // Punktekarte eines Jägers: Punkte groß, wer führt, erlegtes Wild und was noch fehlt, letzter Schuss
-      const duo = st.seats.length === 2, pts = (id) => st.pts[id] || 0;
+      // Punktekarte eines Jägers: Punkte (ganze Jagd: Treffer) groß, wer führt, erlegtes Wild und was noch fehlt, letzter Schuss
+      const duo = st.seats.length === 2, pts = score;
       const leads = (id) => st.seats.every((x) => x === id || pts(x) < pts(id));
       // Stand in Worten – ohne Abstand in Punkten: neben dem Punktestand las sich „führt mit 4 Punkten“ wie ein zweiter Stand
       const standText = (id) => { const best = Math.max(...st.seats.map(pts)), place = st.seats.filter((x) => pts(x) > pts(id)).length + 1;
@@ -310,7 +314,7 @@
       const card = (id) => { const x = shotOf(id), on = (v.players.find((p) => p.id === id) || {}).connected;
         return `<section class="panel jduel ${leads(id) ? "lead" : ""} ${st.turn === id && !review ? "turn" : ""}" style="--pc:${colorOf(v, id)}">
           <div class="jd-top"><span class="pdot ${on ? "" : "off"}"></span><span class="jsname">${esc(nameOf(v, id))}${id === me ? " <em>(du)</em>" : ""}</span>${st.turn === id && !review ? `<span class="jd-turn">ist dran</span>` : ""}</div>
-          <div class="jd-score"><b class="jspts">${pts(id)}</b><span class="jd-unit">${pts(id) === 1 ? "Punkt" : "Punkte"}</span><span class="jd-stand">${standText(id)}</span></div>
+          <div class="jd-score"><b class="jspts">${pts(id)}</b><span class="jd-unit">${unit(pts(id)).replace(" getroffen", "<i> getroffen</i>")}</span><span class="jd-stand">${standText(id)}</span></div>
           <div class="jd-wild" aria-label="Erlegtes Wild">${trophies(id)}<small>${missing(id)}</small></div>
           <p class="jd-last">${x ? `Letzter Schuss: ${shotText(x)}` : "Noch kein Schuss"}</p></section>`; };
       // ab drei Jägern: alle anderen als kurze Rangliste
@@ -346,11 +350,11 @@
     } else {
       // Endstand: Jagdstrecke je Jäger, alle Reviere aufgedeckt
       if (confettiKey !== roundKey) { confettiKey = roundKey; if (st.winners && st.winners.includes(me)) confetti(); }
-      const rank = st.seats.slice().sort((a, b) => (st.pts[b] || 0) - (st.pts[a] || 0)), medal = ["🥇", "🥈", "🥉"];
-      main = G.podiumHtml({ items: rank.map((id) => ({ id, name: nameOf(v, id), pts: st.pts[id] || 0, txt: `${st.pts[id] || 0} ${st.pts[id] === 1 ? "Punkt" : "Punkte"}` })), winners: st.winners, restartId: "jg-restart", restartLabel: "Nochmal jagen",
+      const rank = st.seats.slice().sort((a, b) => score(b) - score(a)), medal = ["🥇", "🥈", "🥉"];
+      main = G.podiumHtml({ items: rank.map((id) => ({ id, name: nameOf(v, id), pts: score(id), txt: `${score(id)} ${unit(score(id))}` })), winners: st.winners, restartId: "jg-restart", restartLabel: "Nochmal jagen",
           info: st.endReason === "leer" ? `${(st.cleared || []).map((id) => (id === me ? "Du" : esc(nameOf(v, id)))).join(" & ")} ${(st.cleared || []).length > 1 ? "haben" : (st.cleared || [])[0] === me ? "hast" : "hat"} ein Revier leergejagt – die Jagd ist aus!` : "Die Jagd ist vorbei – die meisten Punkte gewinnen." }) + `
-        <div class="jfinal">${rank.map((id) => { const place = rank.filter((x) => (st.pts[x] || 0) > (st.pts[id] || 0)).length, kills = st.kills.filter((k) => k.by.includes(id));
-          return `<section class="panel jfp" style="--pc:${colorOf(v, id)}"><div class="jfh"><span>${medal[place] || place + 1 + "."}</span><b>${esc(nameOf(v, id))}${id === me ? " <em>(du)</em>" : ""}</b><span class="jpts">${st.pts[id] || 0}</span></div>
+        <div class="jfinal">${rank.map((id) => { const place = rank.filter((x) => score(x) > score(id)).length, kills = st.kills.filter((k) => k.by.includes(id));
+          return `<section class="panel jfp" style="--pc:${colorOf(v, id)}"><div class="jfh"><span>${medal[place] || place + 1 + "."}</span><b>${esc(nameOf(v, id))}${id === me ? " <em>(du)</em>" : ""}</b><span class="jpts">${score(id)}</span></div>
             <div class="jstrecke">${kills.length ? kills.map((k) => `<span title="${AN[k.a].name} aus ${esc(gen(nameOf(v, k.t)))} Revier">${ICON[k.a]}</span>`).join("") : `<span class="muted small">nichts erlegt</span>`}</div>
             ${boardHtml(v, { lost: id === me, shots: st.shots[id], kills: st.kills.filter((k) => k.t === id), hide: st.reveal && st.reveal[id], reveal: true, small: true })}</section>`; }).join("")}</div>`;
     }
