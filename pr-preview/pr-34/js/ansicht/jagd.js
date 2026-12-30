@@ -111,7 +111,7 @@
     return !cur.length || J.nb4(i).some((j) => cur.includes(j));
   }
 
-  // Ein Revier zeichnen. o: { shots, kills, hide (eigenes/aufgedeckt), scout, last, pick, aim, cand, click }
+  // Ein Revier zeichnen. o: { shots, kills, lost (eigenes Revier: erlegtes Wild mit roten Kreuzen), hide (eigenes/aufgedeckt), scout, last, pick, aim, cand, click }
   function boardHtml(v, o) {
     const killAt = {}, killK = {}; (o.kills || []).forEach((k) => k.cells.forEach((i, n) => { killAt[i] = k.a; killK[i] = n; }));
     const rev = o.rev || "", fxOn = !!o.rev; // Animationen nur in den großen, aktuellen Revieren
@@ -124,8 +124,10 @@
       if (killAt[i]) {
         // erlegt: Feld für Feld von links aufgedeckt (nach dem Treffer), kurz grün umrandet
         const e = fxOn ? age(rev + ":k" + i) : Infinity, d = 250 + killK[i] * 110 - e;
-        cls.push("down"); if (e < 1500) cls.push("fx-glow");
-        inner += `<span class="jico ${e < 900 ? "fx-wipe" : ""}" style="${e < 900 ? dl(d) : ""}">${ICON[killAt[i]]}${BRUCH}</span>`;
+        cls.push("down"); if (o.lost) cls.push("lost"); else if (e < 1500) cls.push("fx-glow");
+        inner += `<span class="jico ${e < 900 ? "fx-wipe" : ""}" style="${e < 900 ? dl(d) : ""}">${ICON[killAt[i]]}${o.lost ? "" : BRUCH}</span>`;
+        // im eigenen Revier ist erlegtes Wild ein Verlust: rote Kreuze bleiben, das Tier wird grau
+        if (o.lost) inner += `<span class="jmark hitx">✕</span>`;
       }
       else if (own) { inner += `<span class="jico ${o.reveal ? "rev" : ""}">${ICON[own]}</span>`; if (sh && sh.r === "hit") inner += `<span class="jmark hitx">✕</span>`; }
       else if (sh && sh.r === "hit") {
@@ -321,7 +323,7 @@
       const shooter = smallT && st.seats.find((id) => st.target[id] === smallT);
       const small = smallT ? `<section class="panel jmine ${!review && st.turn === shooter ? "live" : ""}" style="--pc:${colorOf(v, shooter)}">
           <div class="jhead"><h3>${smallT === me ? "Dein Revier" : esc(gen(nameOf(v, smallT))) + " Revier"}</h3><span class="muted small">hier jagt <b style="color:${colorOf(v, shooter)}">${shooter === me ? "du" : esc(nameOf(v, shooter))}</b></span></div>
-          ${boardHtml(v, { rev: smallT, shots: st.shots[smallT], kills: st.kills.filter((k) => k.t === smallT), hide: smallT === me ? myHide : st.reveal && st.reveal[smallT], last: recent(smallT), small: true })}</section>` : "";
+          ${boardHtml(v, { rev: smallT, lost: smallT === me, shots: st.shots[smallT], kills: st.kills.filter((k) => k.t === smallT), hide: smallT === me ? myHide : st.reveal && st.reveal[smallT], last: recent(smallT), small: true })}</section>` : "";
       // Knöpfe am PC: der Hochsitz bleibt auch im Zug des anderen stehen (ausgegraut), damit nichts verrutscht
       const sideActs = review ? acts : !seated ? "" : aim.scope && acts ? acts : `<button type="button" class="btn ghost jhsbtn" data-jact="scope" ${canScout ? "" : "disabled"} title="Einmal pro Partie, kostet keinen Schuss: 3×3 beobachten – nur du siehst das Ergebnis">🔭 Hochsitz<small class="jhs">${myScout ? "schon benutzt" : "1× pro Jagd: 3×3 Felder beobachten"}</small></button>`;
       const picker = playing || (seated && duo) ? "" : `<section class="panel jrevs"><span class="game-label">Reviere ansehen</span><div class="jtabs jtabs-side">${tabs}</div></section>`;
@@ -333,8 +335,8 @@
           <section class="panel jtarget ${myTurn && !mineView ? "j-active-target" : ""} ${aim.scope ? "scoping" : ""}">
             ${turnBar}
             <div class="jtabs jtabs-top">${tabs}</div>
-            ${mineView ? boardHtml(v, { rev: me, shots: st.shots[me], kills: st.kills.filter((k) => k.t === me), hide: myHide, last: recent(me) })
-              : t ? boardHtml(v, { rev: t, hide: review ? st.reveal[t] : null, reveal: review, shots: st.shots[t], kills: st.kills.filter((k) => k.t === t), scout: scoutHere, last: lastHere, pick: waiting ? null : pickHere, aim: waiting || aim.scope ? null : aim, scopeArea: aim.scope && aim.sc != null ? J.area3(aim.sc) : null,
+            ${mineView ? boardHtml(v, { rev: me, lost: true, shots: st.shots[me], kills: st.kills.filter((k) => k.t === me), hide: myHide, last: recent(me) })
+              : t ? boardHtml(v, { rev: t, lost: t === me, hide: review ? st.reveal[t] : null, reveal: review, shots: st.shots[t], kills: st.kills.filter((k) => k.t === t), scout: scoutHere, last: lastHere, pick: waiting ? null : pickHere, aim: waiting || aim.scope ? null : aim, scopeArea: aim.scope && aim.sc != null ? J.area3(aim.sc) : null,
               cand: follow && !waiting ? (i) => follow.includes(i) : null,
               click: (i) => seated && !waiting && (follow ? follow.includes(i) : aim.scope || !st.shots[t][i]) }) : `<p class="muted">Kein Revier mit Wild mehr.</p>`}
           </section>
@@ -350,7 +352,7 @@
         <div class="jfinal">${rank.map((id) => { const place = rank.filter((x) => (st.pts[x] || 0) > (st.pts[id] || 0)).length, kills = st.kills.filter((k) => k.by.includes(id));
           return `<section class="panel jfp" style="--pc:${colorOf(v, id)}"><div class="jfh"><span>${medal[place] || place + 1 + "."}</span><b>${esc(nameOf(v, id))}${id === me ? " <em>(du)</em>" : ""}</b><span class="jpts">${st.pts[id] || 0}</span></div>
             <div class="jstrecke">${kills.length ? kills.map((k) => `<span title="${AN[k.a].name} aus ${esc(gen(nameOf(v, k.t)))} Revier">${ICON[k.a]}</span>`).join("") : `<span class="muted small">nichts erlegt</span>`}</div>
-            ${boardHtml(v, { shots: st.shots[id], kills: st.kills.filter((k) => k.t === id), hide: st.reveal && st.reveal[id], reveal: true, small: true })}</section>`; }).join("")}</div>`;
+            ${boardHtml(v, { lost: id === me, shots: st.shots[id], kills: st.kills.filter((k) => k.t === id), hide: st.reveal && st.reveal[id], reveal: true, small: true })}</section>`; }).join("")}</div>`;
     }
 
     app.innerHTML = `

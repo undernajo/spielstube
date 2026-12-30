@@ -4768,6 +4768,10 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .jmine .jboard.small { max-width: 420px; }
 .jmine.live { border-color: var(--pc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 28%, transparent); }
 #camslot.jcam:empty { display: block; height: 0; } /* messbar bleiben, damit die Kamera hier andocken kann */
+/* eigenes Revier: vollständig erlegtes Wild grau auf Rot, die Kreuze bleiben stehen */
+.jcell.down.lost::before { background: rgba(200, 30, 50, .5); }
+.jcell.lost .jico svg { filter: grayscale(1) brightness(.8); opacity: .75; }
+.jcell.lost .jmark.hitx { color: #ff3347; text-shadow: 0 0 2px #fff, 0 0 4px #000; }
 .jcam { min-width: 0; } .jcam #camdock.docked { padding: 8px; } .jcam #camdock.docked .camtile { aspect-ratio: 4 / 3; }
 @media (min-width: 861px) {
   .jtabs-top, .jbar { display: none; }
