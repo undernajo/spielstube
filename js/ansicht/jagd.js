@@ -296,19 +296,20 @@
           <button type="button" class="btn primary" data-jact="observe" ${aim.sc != null ? "" : "disabled"}>🔭 Beobachten</button>`
         : `<button type="button" class="btn ghost" data-jact="scope" ${canScout ? "" : "disabled"} title="Einmal pro Partie, kostet keinen Schuss: 3×3 beobachten – nur du siehst das Ergebnis">🔭 Hochsitz<small class="jhs">${myScout ? "schon benutzt" : "1× pro Jagd: 3×3 Felder beobachten"}</small></button>
           ${fine() ? "" : `<button type="button" class="btn primary" data-jact="shoot" ${aim.i != null ? "" : "disabled"}>${RET} Schießen</button>`}`;
-      // Punktekarte eines Jägers: Punkte groß, Abstand in Worten, erlegtes Wild, letzter Schuss
+      // Punktekarte eines Jägers: Punkte groß, wer führt, erlegtes Wild und was noch fehlt, letzter Schuss
       const duo = st.seats.length === 2, pts = (id) => st.pts[id] || 0;
-      const standText = (id) => { const best = Math.max(...st.seats.filter((x) => x !== id).map(pts)), d = pts(id) - best, n = Math.abs(d), p = n === 1 ? "Punkt" : "Punkte";
-        if (review && d > 0) return `Sieg mit ${n} ${n === 1 ? "Punkt" : "Punkten"} Vorsprung`;
-        return d > 0 ? `führt mit ${n} ${n === 1 ? "Punkt" : "Punkten"}` : !d ? (duo ? "Gleichstand" : "gleichauf an der Spitze") : duo ? `${n} ${p} zurück` : `Platz ${st.seats.filter((x) => pts(x) > pts(id)).length + 1} · ${n} ${p} zurück`; };
       const leads = (id) => st.seats.every((x) => x === id || pts(x) < pts(id));
+      // Stand in Worten – ohne Abstand in Punkten: neben dem Punktestand las sich „führt mit 4 Punkten“ wie ein zweiter Stand
+      const standText = (id) => { const best = Math.max(...st.seats.map(pts)), place = st.seats.filter((x) => pts(x) > pts(id)).length + 1;
+        return leads(id) ? (review ? "👑 Gewonnen" : "👑 In Führung") : pts(id) === best ? "Gleichstand" : duo ? "" : `Platz ${place}`; };
+      const missing = (id) => { const n = ANIMALS.length - st.kills.filter((k) => k.by.includes(id)).length; return !n ? "alle erlegt" : `noch ${n} ${n === 1 ? "Tier" : "Tiere"}`; };
       const trophies = (id) => ANIMALS.map((a) => { const got = st.kills.some((k) => k.by.includes(id) && k.a === a.id);
         return `<span class="${got ? "got" : ""}" title="${a.name}${got ? " erlegt" : " noch nicht erlegt"}">${ICON[a.id]}</span>`; }).join("");
       const card = (id) => { const x = shotOf(id), on = (v.players.find((p) => p.id === id) || {}).connected;
         return `<section class="panel jduel ${leads(id) ? "lead" : ""} ${st.turn === id && !review ? "turn" : ""}" style="--pc:${colorOf(v, id)}">
           <div class="jd-top"><span class="pdot ${on ? "" : "off"}"></span><span class="jsname">${esc(nameOf(v, id))}${id === me ? " <em>(du)</em>" : ""}</span>${st.turn === id && !review ? `<span class="jd-turn">ist dran</span>` : ""}</div>
-          <div class="jd-score"><b class="jspts">${pts(id)}</b><span class="jd-stand">${leads(id) ? "👑 " : ""}${standText(id)}</span></div>
-          <div class="jd-wild" aria-label="Erlegtes Wild">${trophies(id)}</div>
+          <div class="jd-score"><b class="jspts">${pts(id)}</b><span class="jd-unit">${pts(id) === 1 ? "Punkt" : "Punkte"}</span><span class="jd-stand">${standText(id)}</span></div>
+          <div class="jd-wild" aria-label="Erlegtes Wild">${trophies(id)}<small>${missing(id)}</small></div>
           <p class="jd-last">${x ? `Letzter Schuss: ${shotText(x)}` : "Noch kein Schuss"}</p></section>`; };
       // ab drei Jägern: alle anderen als kurze Rangliste
       const ranking = () => { const rk = st.seats.slice().sort((a, b) => pts(b) - pts(a));
