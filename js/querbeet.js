@@ -68,7 +68,7 @@
     muenz: { steps: ["Alle starten mit *50 Münzen*. Zuerst kommt nur die *Kategorie* – jeder setzt verdeckt *5 bis 20 Münzen* (bei Rückstand bis 50).", "Dann die Frage: Antwort *eintippen*. Richtig = Einsatz *verdoppelt*, falsch = Einsatz *weg* (bei 0 gibt es eine Trostmünze).", "Zum Schluss die *Masterfrage*: alle Münzen auf vier Antworten verteilen – nur was auf der *richtigen* liegt, bleibt."], win: "Die meisten Münzen nach der Masterfrage." },
     kurios: { steps: ["Reihum *wählt jeder ein Feld* der Tafel – zu sehen ist nur ein Stichwort.", "Dann kommen *drei Aussagen* – nur eine davon stimmt.", "Die wahre erkannt = *1 Punkt*. Danach gibt es die Erklärung."], win: "Die meisten richtig erkannten Aussagen." },
     wer: { steps: ["Jeder bekommt *geheim eine Person* – alle anderen sehen sie samt Steckbrief, nur du nicht.", "Wer dran ist, stellt *Ja/Nein-Fragen* über sich – die anderen antworten per Knopf.", "Bei *Ja* darfst du weiterfragen, bei *Nein* ist der Nächste dran. *Raten* geht, wenn du dran bist."], win: "Wer in der ersten erfolgreichen Runde richtig rät, *gewinnt mit*." },
-    jagd: { steps: ["*Versteck dein Wild* im eigenen Revier: Fuchs, Hirschpaar, Gamsrudel, Murmeltiere.", "Das Los bestimmt den Start. Ihr schießt *reihum* ins Revier des Nachbarn und spielt die letzte Runde zu Ende. *Angeschossen?* Schieß neben den Treffern dieses Tiers weiter, bis du daneben schießt oder es erlegst. Eine *Fuchsspur* 🐾 heißt: Der Fuchs steht direkt daneben.", "*Treffer* und *erlegtes Wild* bringen Punkte. Schluss ist, sobald einer *alles Wild* seines Nachbarn erlegt hat."], win: "Wer zuerst *alles Wild* seines Nachbarn erlegt." },
+    jagd: { steps: ["*Versteck dein Wild* im eigenen Revier: Fuchs, Hirschpaar, Gamsrudel, Murmeltiere.", "Das Los bestimmt den Start. Ihr schießt *reihum* ins Revier des Nachbarn und spielt die letzte Runde zu Ende. *Angeschossen?* Schieß neben den Treffern dieses Tiers weiter, bis du daneben schießt oder es erlegst. Eine *Fuchsspur* 🐾 heißt: Der Fuchs steht direkt daneben.", "Schluss ist, sobald einer *alles Wild* seines Nachbarn erlegt hat."], win: "Wer zuerst *alles Wild* seines Nachbarn erlegt." },
   };
   // „Etappensieg: …“ passend zur Kurzfassung (Rundenzahl usw. aus den Etappen-Einstellungen)
   function winText(game, o) {
@@ -91,7 +91,7 @@
       case "alm": return o.weeks ? `Die meisten Punkte nach ${n(o.weeks, "Woche", "Wochen")}.` // Turniere, die noch mit Wochenzahl geplant wurden
         : "Die meisten Punkte, wenn der Sommer vorbei ist – beim *5. Gewitter*, spätestens nach *14 Wochen*.";
       case "jagd": return o.rounds ? `Die meisten Punkte für Treffer und erlegtes Wild nach ${n(o.rounds, "Runde", "Runden")}.` // Turniere, die noch mit Rundenzahl geplant wurden
-        : "Wer zuerst *alles Wild* seines Nachbarn erlegt – die laufende Runde wird zu Ende gespielt. Für die übrigen Plätze zählen die Punkte.";
+        : "Wer zuerst *alles Wild* seines Nachbarn erlegt – die laufende Runde wird zu Ende gespielt. Für die übrigen Plätze zählen die getroffenen Tierfelder.";
       case "kurios": return `Die meisten richtig erkannten Aussagen – jeder wählt ${n(o.per || 3, "Feld", "Felder")}.`;
       case "muenz": return `Die meisten Münzen nach ${n(o.per || 4, "Frage", "Fragen")} und der Masterfrage.`;
       case "auktion": return `Der höchste Kontostand nach ${n(o.per || 5, "Produkt", "Produkten")}: übriges Geld + echter Preis von allem, was man gekauft hat.`;
@@ -290,7 +290,8 @@
     q.target = Math.max(q.target, targetFor(q.opts.length, ids.length)); q.players = Math.max(q.players || 1, ids.length);
     const res = placePoints(scores, ids, jokers);
     Object.entries(res).forEach(([id, r]) => { q.pts[id] = (q.pts[id] || 0) + r.pts; });
-    q.stages.push({ game: q.plan[q.idx].game, res });
+    const now = q.plan[q.idx], hits = now.game === "jagd" && !(now.opts && now.opts.rounds); // ganze Jagd: Treffer statt Punkte
+    q.stages.push({ game: now.game, res, ...(hits ? { hits } : {}) });
     const top = Object.keys(q.pts).filter((id) => q.pts[id] >= q.target);
     if (top.length) { const best = Math.max(...top.map((id) => q.pts[id])); q.winners = top.filter((id) => q.pts[id] === best); q.step = "final"; }
     else { q.step = "break"; extendPlan(q); }

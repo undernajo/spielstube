@@ -92,3 +92,21 @@ for (const disconnect of [false, true]) {
   }
   check(s.jagd.step === "review" && s.jagd.endReason === "leer" && s.jagd.winners.join() === a, "Ende, wenn alles erlegt ist");
 }
+
+// Ganze Jagd: Der Stand sind die getroffenen Tierfelder; mit Rundenzahl bleiben es die Punkte
+{
+  const hide = { murmel:[12,13,14,21], gams:[6,7,8], hirsch:[75,76], fuchs:[38] };
+  const s = { players: ["a","b","c"].map(id => ({ id, connected: true })) };
+  check(J.start(s, {length:"ganz", map:"hochalm"}), "Start ganze Jagd");
+  for (const id of ["a","b","c"]) check(J.apply(s,id,{type:"jgHide",hide}), "Versteck");
+  const [a,b,c] = s.jagd.order;
+  check(fire(s,a,38), "Fuchs: 1 Treffer, 5 Punkte");
+  for (const i of [12,13,14]) check(fire(s,b,i), "3 Treffer, 3 Punkte");
+  check(fire(s,b,22) && fire(s,c,0), "Runde zu Ende");
+  const pub = J.publicState(s);
+  check(pub.open && pub.standing[a] === 1 && pub.standing[b] === 3 && pub.standing[c] === 0 && pub.pts[a] === 5, "Treffer statt Punkte");
+  check(J.FIELDS === 10, "10 Tierfelder");
+  const k = game(12), [x] = k.jagd.order;
+  fire(k,x,38);
+  check(!J.publicState(k).open && J.publicState(k).standing[x] === 5, "Mit Rundenzahl zählen Punkte");
+}

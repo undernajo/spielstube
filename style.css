@@ -2133,10 +2133,8 @@ body.qb-play .banner.win .trophy { display: none; }
 /* ---------- Auf der Jagd ---------- */
 .jlayout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
 .jlayout > * { min-width: 0; }
-.jside { display: grid; gap: 14px; }
 @media (max-width: 860px) { .jlayout { grid-template-columns: minmax(0, 1fr); } }
 .jboard { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); border-radius: 12px; overflow: hidden; border: 3px solid #0b0920; background: #0b0920; user-select: none; touch-action: manipulation; width: 100%; margin-inline: auto; }
-.jtarget .jboard { max-width: min(100%, calc(100vh - 250px)); }
 .jboard.small { max-width: 300px; border-width: 2px; border-radius: 9px; }
 .jcell { position: relative; aspect-ratio: 1; background-size: cover; box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .25); }
 .jcell.can { cursor: crosshair; } .jcell.can:hover { filter: brightness(1.12); }
@@ -2164,8 +2162,7 @@ body.qb-play .banner.win .trophy { display: none; }
 .jtab.on { border-color: var(--pc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc) 45%, transparent); }
 .jtab-name { display: flex; align-items: center; gap: 6px; } .jtab-name i { width: 9px; height: 9px; border-radius: 50%; background: var(--pc); }
 .jtab-left { display: flex; gap: 2px; } .jtab-left span { width: 18px; height: 18px; } .jtab-left span svg { width: 100%; height: 100%; } .jtab-left span.gone { opacity: .25; filter: grayscale(1); }
-.jinfo { display: grid; gap: 8px; } .jhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.jtask { margin: 0; font-weight: 700; } .jlastline { margin: 0; line-height: 1.5; }
+.jhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .jmine h3, .jsetup h3, .jwait h3 { margin: 0 0 8px; font-size: 1rem; }
 .jsetup, .jwait { display: grid; gap: 10px; max-width: 560px; margin-inline: auto; width: 100%; }
 .janimals { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -2189,9 +2186,6 @@ body.qb-play .banner.win .trophy { display: none; }
 @media (max-width: 860px) {
   .jtab.mine { display: grid; }
   .jmine { display: none; }
-  .jinfo { padding: 10px 12px; gap: 6px; }
-  .jinfo .geo-scores { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
-  .jtask { font-size: .92rem; } .jlastline { font-size: .78rem; line-height: 1.35; }
   .jtab { padding: 4px 8px; } .jtab-left span { width: 16px; height: 16px; }
 }
 /* Verstecken kompakt (passt ohne Scrollen) */
@@ -2206,7 +2200,6 @@ body.qb-play .banner.win .trophy { display: none; }
   .jhint { font-size: .78rem; line-height: 1.3; }
 }
 /* Jagd am PC: Reviere wählen und Knöpfe rechts, links das Revier in voller Fensterhöhe */
-.jpick { display: grid; gap: 8px; }
 .jtabs-side { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; overflow: visible; padding: 0; }
 .jacts { display: grid; grid-template-columns: 1fr 1.3fr; gap: 8px; } .jacts .btn { min-height: 44px; }
 @media (min-width: 861px) {
@@ -2215,7 +2208,6 @@ body.qb-play .banner.win .trophy { display: none; }
   .jtab.mine { display: none; }
   .screen.game.jagd:has(.jbar) { padding-bottom: 0; }
 }
-@media (max-width: 860px) { .jpick { display: none; } }
 /* Verstecken am PC: Revier links in voller Höhe, rechts Tiere, Hinweis, Knöpfe und wer schon fertig ist */
 .jsready { display: none; }
 @media (min-width: 861px) {
@@ -2227,7 +2219,6 @@ body.qb-play .banner.win .trophy { display: none; }
   .jhidebar { display: none; }
   .jsready { display: flex; flex-wrap: wrap; justify-content: flex-start; }
 }
-.jwho { margin: 0; line-height: 1.4; }
 /* Hochsitz zielen: 3×3-Bereich gelb markiert (gewählt) bzw. hell beim Überfahren mit der Maus */
 .jcell.scopearea { --sa: var(--accent); --st: 0px; --sb: 0px; --sl: 0px; --sr: 0px; filter: brightness(1.15); z-index: 4;
   box-shadow: inset 0 var(--st) 0 0 var(--sa), inset 0 calc(-1 * var(--sb)) 0 0 var(--sa), inset var(--sl) 0 0 0 var(--sa), inset calc(-1 * var(--sr)) 0 0 0 var(--sa); }
@@ -2286,8 +2277,8 @@ body.qb-play .banner.win .trophy { display: none; }
   .kg-bus .kg-hand { gap: 5px; }
 }
 /* einzeilige Spieler-Chips (Busfahren, Jagd am Handy) dürfen ihre Spalte nicht verbreitern – sie scrollen selbst seitlich */
-.kg-bus .slf-main > *, .kg-bus .geo-bar, .jlayout > *, .jside, .jinfo { min-width: 0; }
-.kg-bus .geo-bar .geo-scores, .jinfo .geo-scores { min-width: 0; max-width: 100%; }
+.kg-bus .slf-main > *, .kg-bus .geo-bar, .jlayout > * { min-width: 0; }
+.kg-bus .geo-bar .geo-scores { min-width: 0; max-width: 100%; }
 /* Busfahren am Handy: Runde steht in der Kopfzeile, die Station zeigt die Stationsleiste – die Zeile darüber spart sich die Beschriftung */
 .kg-meta-round { display: none; }
 @media (max-width: 640px) {
@@ -2362,13 +2353,6 @@ body.qb-play .banner.win .trophy { display: none; }
   .jtabs-top { padding-bottom: 6px; gap: 5px; }
   .jtabs-top .jtab { display: flex; align-items: center; gap: 6px; padding: 4px 8px; }
   .jtabs-top .jtab-left span { width: 14px; height: 14px; }
-  .jinfo { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 8px; padding: 8px 10px; }
-  .jinfo .jhead { display: grid; justify-items: start; gap: 0; line-height: 1.2; }
-  .jinfo .jhead .game-label { font-size: .68rem; }
-  .jinfo .jhead .small { font-size: .7rem; }
-  .jinfo .geo-scores { min-width: 0; }
-  .jinfo .jtask, .jinfo .jlastline { grid-column: 1 / -1; margin: 0; }
-  .jtask { font-size: .86rem; line-height: 1.3; }
   .jbar { padding: 6px 12px calc(6px + env(safe-area-inset-bottom)); }
   .jbar .btn { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
 }
@@ -2382,7 +2366,6 @@ body.qb-play .banner.win .trophy { display: none; }
   .jtabs-top .jtab-left { flex: none; gap: 1px; }
   .jtabs-top .jtab-left span { width: 13px; height: 13px; }
   .screen.game.jagd .top.topbar .meta { display: none; }
-  .jinfo .jlastline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 860px) {
   /* Platz für den Namen: Farbpunkt und Zielkreuz im Reiter weglassen (die Spielerfarbe zeigt der Rahmen) */
@@ -2540,19 +2523,6 @@ body.qb-play .banner.win .trophy { display: none; }
 @keyframes qb-gain { 0% { transform: translateY(6px); opacity: 0; } 20% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .qb-gain { display: none; } }
 
-/* Jagd, rechte Spalte: oben das Ziel (Revier, Wild dort, Aufgabe, Hochsitz), darunter die Jagdstrecke, unten dein Revier */
-.jpick { border-top: 3px solid var(--pc); }
-.jpick .game-label { margin: 0; }
-.jrevname { margin: -4px 0 0; font-size: 1.2rem; color: var(--pc); }
-.jpick .jtask { margin: 0; font-size: .92rem; line-height: 1.35; }
-.jwild { display: flex; gap: 6px; }
-.jwild span { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: rgba(255, 255, 255, .06); }
-.jwild span svg { width: 82%; height: 82%; display: block; }
-.jwild span.gone { opacity: .3; filter: grayscale(1); position: relative; }
-.jwild span.gone::after { content: ""; position: absolute; left: 10%; right: 10%; top: 50%; height: 2px; background: #ff8a8a; transform: rotate(-30deg); }
-.jmine .jwild span { width: 24px; height: 24px; }
-.jmine .jhead { margin-bottom: 6px; } .jmine .jhead h3 { margin: 0; }
-.jmine .jwild { margin-bottom: 8px; justify-content: center; }
 .jacts .btn { display: grid; justify-items: center; gap: 0; line-height: 1.15; }
 .jhs { font-size: .68rem; font-weight: 700; opacity: .75; }
 /* Jagdstrecke: Platz, Name, erlegte Tiere, Punkte, geschossen? */
@@ -2564,26 +2534,13 @@ body.qb-play .banner.win .trophy { display: none; }
 .jskills { display: flex; gap: 1px; } .jskills span { width: 20px; height: 20px; } .jskills svg { width: 100%; height: 100%; display: block; }
 .jspts { font-size: 1.05rem; min-width: 1.4em; text-align: right; }
 .jsst { width: 1.2em; text-align: center; color: var(--muted); } .jsst.ok { color: #7ee2b1; }
-@media (min-width: 861px) { .jinfo .jtask { display: none; } } /* am PC steht die Aufgabe oben beim Ziel */
 @media (max-width: 860px) {
   /* Handy: Jagdstrecke kompakt unter der Kopfzeile, Aufgabe und letzte Runde darunter */
   /* links „Jagdstrecke / Runde“, rechts die Jäger nebeneinander (seitlich wischbar) – so hoch wie vorher die Chips */
-  .jinfo { grid-template-columns: auto minmax(0, 1fr); }
   .jstand { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
   .jsrow { flex: none; display: flex; gap: 4px; padding: 3px 8px; border-left-width: 3px; }
   .jsplace { font-size: .8rem; } .jsname { font-size: .86rem; max-width: 7em; } .jskills span { width: 15px; height: 15px; } .jspts { font-size: .92rem; min-width: 0; }
   .jbar .jhs { display: none; } /* „1× pro Jagd“ passt in der Leiste nicht – der Knopf ist nach Gebrauch ausgegraut */
-}
-.jpick .jrevname { margin: -4px 0 0; font-size: 1.25rem; font-weight: 800; color: var(--pc); }
-/* Jagd, rechte Spalte am PC kompakt: Wild und Hochsitz-Knopf in einer Zeile, eigenes Wild in der Überschrift */
-@media (min-width: 861px) {
-  .jpick { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "label label" "name name" "wild acts" "task task"; gap: 6px 10px; align-items: center; }
-  .jpick > .game-label, .jpick > .jpick-heading { grid-area: label; } .jpick .jrevname { grid-area: name; margin: -2px 0 0; } .jpick .jwild { grid-area: wild; }
-  .jpick .jacts { grid-area: acts; display: flex; } .jpick .jacts .btn { min-height: 38px; padding: 4px 12px; }
-  .jpick .jtask { grid-area: task; }
-  .jmine .jhead { margin-bottom: 6px; } .jmine .jhead h3 { font-size: .95rem; }
-  .jmine .jwild { margin: 0; gap: 3px; } .jmine .jwild span { width: 20px; height: 20px; border-radius: 6px; }
-  .jinfo { gap: 6px; } .jstand { gap: 3px; } .jsrow { padding: 3px 8px; }
 }
 
 /* Siegesserie: Feld dreht sich beim Aufdecken um – richtig mit grünem Lichtring, falsch mit rotem Rucken (Verzögerung aus game.js) */
@@ -2607,11 +2564,11 @@ body.qb-play .banner.win .trophy { display: none; }
 @keyframes u-fill { to { fill-opacity: .9; } }
 
 /* Punkte-Chips: Zahl zählt hoch, Chip leuchtet in der Spielerfarbe, „+3“ steigt auf; Abzug ruckt rot (Verzögerung aus game.js) */
-.geo-score, .jsrow { position: relative; }
-.geo-score.fx-gain, .jsrow.fx-gain { animation: chip-glow 1.1s ease-out both; }
+.geo-score, .jsrow, .jduel { position: relative; }
+.geo-score.fx-gain, .jsrow.fx-gain, .jduel.fx-gain { animation: chip-glow 1.1s ease-out both; }
 @keyframes chip-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pc) 80%, transparent); background-color: color-mix(in srgb, var(--pc) 35%, #15123a); }
   100% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--pc) 0%, transparent); } }
-.geo-score.fx-gain > b, .jsrow.fx-gain .jspts { animation: chip-num .5s cubic-bezier(.2, 1.8, .4, 1) both; animation-delay: inherit; display: inline-block; }
+.geo-score.fx-gain > b, .jsrow.fx-gain .jspts, .jduel.fx-gain .jspts { animation: chip-num .5s cubic-bezier(.2, 1.8, .4, 1) both; animation-delay: inherit; display: inline-block; }
 @keyframes chip-num { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .chip-plus { position: absolute; right: 4px; top: -4px; z-index: 3; padding: 0 6px; border-radius: 99px; background: var(--pc); color: #15123a; font: 800 .72rem Nunito, sans-serif;
   pointer-events: none; animation: chip-plus 1.3s ease-out both; }
@@ -4714,13 +4671,6 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
 .mz-given .mz-judge { margin-left: 6px; padding: 2px 8px; font-size: .8rem; }
 
 /* Auf der Jagd – Zugwechsel ohne Verschieben des Spielfelds */
-.jturn-badge {
-  display: inline-flex; align-items: center; gap: .35em; vertical-align: middle;
-  background: var(--accent); color: var(--accent-ink); border-radius: 999px;
-  padding: 0 .65em; line-height: 1.3; font-weight: 900; white-space: nowrap;
-  box-shadow: 0 0 0 2px var(--accent);
-}
-.jturn-badge .jret { width: 1em; height: 1em; color: inherit; }
 .j-active-target .jboard {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent), 0 0 16px #ffc83d66;
@@ -4730,12 +4680,6 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   background: color-mix(in srgb, var(--accent) 15%, transparent);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-
-.jpick-heading {
-  display: flex; align-items: center; justify-content: space-between;
-  flex-wrap: wrap; gap: 6px; min-width: 0;
-}
-.jpick-heading .jturn-badge { margin-left: auto; font-size: .92rem; }
 
 /* Anrufdiagnose */
 #camdock .camhead { gap: 4px; }
@@ -4784,3 +4728,104 @@ body.qb-play .zk-score.qb-more #next, body.qb-play .zk-score.qb-more #next-now {
   .quiz-form:has(.quiz-unit) .quiz-unit { max-width: 26vw; }
   .quiz-form:has(.quiz-unit) .btn { grid-column: 1 / -1; width: 100%; }
 }
+
+/* ---------- Auf der Jagd: Spielansicht ----------
+   links deine Jagd (Punkte, Hochsitz, Kamera), Mitte das Revier, rechts die Jagd des anderen (Punkte, dein Revier) */
+.jcol { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.jduel { padding: 14px 16px; gap: 8px; border: 2px solid var(--line); }
+.jduel.turn { border-color: var(--pc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 28%, transparent); }
+.jd-top { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 1.1rem; min-height: 1.6em; }
+.jd-top .pdot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--pc); } .jd-top .pdot.off { opacity: .3; }
+.jd-turn { margin-left: auto; flex: none; padding: 1px 10px; border-radius: 99px; background: var(--pc); color: #15123a; font: 800 .8rem Nunito, sans-serif; }
+.jd-score { display: flex; align-items: center; gap: 12px; }
+.jd-score .jspts { font: 700 3.4rem/1 Fredoka, sans-serif; color: var(--pc); min-width: 0; text-align: left; font-variant-numeric: tabular-nums; }
+.jd-stand { font-weight: 700; color: var(--muted); line-height: 1.25; }
+.jduel.lead .jd-stand { color: var(--accent); }
+.jd-unit { font-weight: 700; } .jd-unit i { font-style: normal; } .jd-stand { margin-left: auto; text-align: right; }
+.jd-wild small { align-self: center; margin-left: 4px; color: var(--muted); font-weight: 700; line-height: 1.15; }
+.jd-wild { display: flex; gap: 6px; }
+.jd-wild span { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; border: 1.5px dashed var(--line); }
+.jd-wild svg { width: 80%; height: 80%; display: block; }
+.jd-wild span:not(.got) svg { filter: brightness(0) invert(1); opacity: .16; }
+.jd-wild span.got { border: 1.5px solid #5fd38d; background: rgba(95, 211, 141, .2); }
+.jd-last { margin: 0; font-size: .92rem; color: var(--muted); } .jd-last b { color: var(--ink); }
+.jdo { padding: 12px; gap: 6px; } .jdo p { margin: 0; text-align: center; }
+.jdo .jacts { grid-template-columns: 1fr; } .jdo .jacts .btn { width: 100%; }
+.jdo .jhsbtn:not(:disabled) { color: var(--ink); border-color: var(--accent); }
+.jrank, .jrevs { padding: 12px 14px; gap: 8px; }
+.jrank .jsrow { grid-template-columns: 22px auto minmax(0, 1fr) auto auto; }
+/* Zeile über dem Revier: wer ist dran, was ist zu tun */
+.jtarget { gap: 8px; }
+.jturn { display: flex; align-items: center; gap: 10px; height: 44px; padding: 4px 12px; border-radius: 10px; background: color-mix(in srgb, var(--pc) 16%, #15123a); font-weight: 700; line-height: 1.2; min-width: 0; }
+.jturn-who { flex: none; display: inline-flex; align-items: center; gap: 6px; color: var(--pc); font: 700 1.05rem Fredoka, sans-serif; }
+.jturn-who .jret { width: 1.1em; height: 1.1em; }
+.jturn-do { flex: 1; min-width: 0; font-size: .95rem; }
+.jturn-rd { flex: none; font-size: .85rem; opacity: .8; }
+.jturn.mine { background: var(--accent); color: var(--accent-ink); } .jturn.mine .jturn-who { color: inherit; }
+.jturn.mine.follow { background: #5fd38d; color: #06281a; }
+/* kleines Revier: leuchtet in der Farbe des Jägers, solange er dort schießt */
+.jmine { padding: 12px; gap: 8px; border: 2px solid var(--line); } .jmine .jhead h3 { margin: 0; font-size: 1rem; color: var(--ink); font-weight: 700; }
+.jmine .jboard.small { max-width: 420px; }
+.jmine.live { border-color: var(--pc); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pc) 28%, transparent); }
+#camslot.jcam:empty { display: block; height: 0; } /* messbar bleiben, damit die Kamera hier andocken kann */
+/* eigenes Revier: vollständig erlegtes Wild grau auf Rot, die Kreuze bleiben stehen */
+.jcell.down.lost::before { background: rgba(200, 30, 50, .5); }
+.jcell.lost .jico svg { filter: grayscale(1) brightness(.8); opacity: .75; }
+.jcell.lost .jmark.hitx { color: #ff3347; text-shadow: 0 0 2px #fff, 0 0 4px #000; }
+.jcam { min-width: 0; } .jcam #camdock.docked { padding: 8px; } .jcam #camdock.docked .camtile { aspect-ratio: 4 / 3; }
+@media (min-width: 861px) {
+  .jtabs-top, .jbar { display: none; }
+  .screen.game.jagd.jwide { max-width: 1800px; padding-top: 12px; padding-bottom: 12px; }
+  .screen.game.jagd.jwide > .top { margin-bottom: 10px; }
+  .jwide .jtarget { padding: 8px; }
+  /* Meldungen oben in der Mitte: unten rechts lägen sie auf dem eigenen Revier */
+  body:has(.jlayout) .toast { left: 50%; right: auto; top: 14px; bottom: auto; transform: translate(-50%, -160%); }
+  body:has(.jlayout) .toast.show { transform: translate(-50%, 0); }
+  /* schmale Fenster und Tablets: Revier links, daneben beide Punktekarten nebeneinander, darunter der Rest */
+  .jlayout { grid-template-columns: minmax(0, var(--jw, 100vh)) minmax(150px, 190px) minmax(150px, 190px); grid-template-rows: auto auto auto 1fr; justify-content: center; gap: 12px; }
+  .jcol { display: contents; }
+  .jtarget { grid-column: 1; grid-row: 1 / -1; }
+  .jcol > * { grid-column: 2 / -1; } .jcol-l > .jduel { grid-column: 2; grid-row: 1; } .jcol-r > .jduel { grid-column: 3; grid-row: 1; }
+  .jlayout:not(.duo) .jcol-l > .jduel { grid-column: 2 / -1; }
+  .jduel { padding: 10px 12px; } .jd-top { font-size: .98rem; } .jd-score { gap: 8px; } .jd-score .jspts { font-size: 2.6rem; } .jd-stand, .jd-unit { font-size: .8rem; }
+  .jd-wild { gap: 4px; } .jd-wild span { width: 32px; height: 32px; } .jd-last { font-size: .84rem; }
+  .jcam:empty { margin-bottom: -12px; }
+}
+/* dort die Kamera neben dem Hochsitz, damit darunter Platz für das eigene Revier bleibt */
+@media (min-width: 861px) and (max-width: 1199px), (min-width: 861px) and (max-aspect-ratio: 1299 / 1000) {
+  .jcol-l:has(#camdock.show) > .jdo { grid-column: 2; grid-row: 2; }
+  .jcol-l > .jcam:has(#camdock.show) { grid-column: 3; grid-row: 2; }
+}
+/* breite Fenster: drei Spalten */
+@media (min-width: 1200px) and (min-aspect-ratio: 13 / 10) {
+  .jlayout { grid-template-columns: minmax(0, 400px) min(var(--jw, 100vh), calc(100% - 2 * var(--jside) - 32px)) minmax(0, 400px); --jside: clamp(270px, 22vw, 340px); grid-template-rows: none; gap: 16px; }
+  .jcol { display: grid; }
+  .jtarget { grid-column: 2; grid-row: 1; } .jcol-l { grid-column: 1; grid-row: 1; } .jcol-r { grid-column: 3; grid-row: 1; }
+  .jlayout .jcol > * { grid-column: auto; grid-row: auto; }
+  .jduel { padding: 14px 16px; } .jd-top { font-size: 1.1rem; } .jd-score { gap: 12px; } .jd-score .jspts { font-size: 3.4rem; } .jd-stand, .jd-unit { font-size: 1rem; }
+  .jd-wild { gap: 6px; } .jd-wild span { width: 42px; height: 42px; } .jd-last { font-size: .92rem; }
+  .jcam { width: 100%; }
+}
+/* niedrige Fenster (Laptop): Punktekarten flacher, damit das kleine Revier groß genug bleibt */
+@media (min-width: 1200px) and (min-aspect-ratio: 13 / 10) and (max-height: 760px) {
+  .jcol { gap: 10px; } .jduel { padding: 8px 14px; gap: 4px; } .jd-top { font-size: 1rem; } .jd-score .jspts { font-size: 2.6rem; }
+  .jd-wild span { width: 32px; height: 32px; } .jd-last { font-size: .85rem; } .jmine { padding: 8px 10px; gap: 6px; } .jdo { padding: 8px; }
+  .jcam #camdock.docked.docked .camtile { aspect-ratio: 16 / 10; }
+}
+/* Handy: oben das Revier, darunter beide Punktekarten nebeneinander und die Kamera */
+@media (max-width: 860px) {
+  .jlayout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+  .jcol { display: contents; }
+  .jtarget { grid-column: 1 / -1; grid-row: 1; }
+  .jcol > * { grid-column: 1 / -1; } .jlayout.duo .jcol > .jduel { grid-column: auto; }
+  .jdo { display: none; } .jmine { display: none; }
+  .jturn { gap: 6px; padding: 4px 8px; } .jturn-who { font-size: .95rem; } .jturn-do { font-size: .8rem; } .jturn-rd { font-size: .75rem; }
+  .jduel { padding: 8px 10px; gap: 4px; } .jd-top { font-size: .92rem; } .jd-score { gap: 8px; } .jd-score { gap: 5px; } .jd-score .jspts { font-size: 2rem; } .jd-stand, .jd-unit { font-size: .76rem; } .jd-wild small { margin-left: 1px; font-size: .68rem; }
+  .jd-wild { gap: 3px; } .jd-wild span { width: 26px; height: 26px; border-radius: 7px; } .jd-last { font-size: .74rem; }
+  .jd-turn { padding: 0 7px; font-size: .7rem; }
+  .jrevs { display: none; }
+  .jcam { order: 1; justify-self: center; width: 170px; } .jcam:empty { margin-top: -6px; }
+  .duo .jtabs-top .jtab-left { display: none; } /* erlegtes Wild steht zu zweit in den Punktekarten */
+}
+/* zwei schmale Punktekarten nebeneinander: kürzer („3 von 10“), sonst bricht die Zeile um */
+@media (max-width: 1199px), (max-aspect-ratio: 1299 / 1000) { .jlayout.duo .jd-unit i { display: none; } .jlayout.duo .jd-stand { white-space: nowrap; } }
